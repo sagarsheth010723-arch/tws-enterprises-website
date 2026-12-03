@@ -1,159 +1,155 @@
-const el = id => document.getElementById(id)
-function add(parent, tag, text, href) {
-  const item = document.createElement(tag)
-  item.textContent = text
-  if (href) item.href = href
-  parent.append(item)
-  return item
+const el=id=>document.getElementById(id)
+function add(parent,tag,text,url){
+  const node=document.createElement(tag)
+  node.textContent=text
+  if(url) node.href=url
+  parent.append(node)
+  return node
 }
-el('brand').textContent = settings.brand
-document.title = settings.brand + ' | Market Intelligence'
-function menu(open) {
-  el('nav').classList.toggle('show', open)
-  el('menu').setAttribute('aria-expanded', String(open))
+function menu(open){
+  el('menu').setAttribute('aria-expanded',String(open))
+  el('nav').classList.toggle('show',open)
 }
-el('menu').onclick = () => menu(!el('nav').classList.contains('show'))
-document.addEventListener('click', e => {
-  if (!e.target.closest('#menu')) menu(false)
-})
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && el('nav').classList.contains('show')) {
-    menu(false)
-    el('menu').focus()
+document.onclick=e=>menu(!!e.target.closest('#menu')&&!el('nav').classList.contains('show'))
+document.onkeydown=e=>{if(e.key==='Escape') menu(false)}
+const instruments=[
+  ['XAUUSD','OANDA:XAUUSD','Gold / US Dollar','Au'],
+  [settings.goldLabel,settings.goldSymbol,settings.goldLabel,'Au'],
+  ['DXY','TVC:DXY','US Dollar Index','$'],
+  ['USDINR','FX_IDC:USDINR','US Dollar / Indian Rupee','₹'],
+  ['Nifty 50','NSE:NIFTY','Nifty 50','50'],
+  ['Bank Nifty','NSE:BANKNIFTY','Bank Nifty','BN']
+]
+if(location.pathname.endsWith('metals.html')){
+  instruments.splice(4,2,['XAGUSD','OANDA:XAGUSD','Silver / US Dollar','Ag'],['MCX Silver','MCX:SILVER1!','MCX Silver continuous','Ag'])
+}
+function widget(host,type,options,url){
+  const box=document.createElement('div')
+  box.className='tradingview-widget-container'
+  if(type==='advanced-chart') box.setAttribute('aria-label','TradingView chart')
+  host.replaceChildren(box)
+  const area=add(box,'div','')
+  area.className='tradingview-widget-container__widget'
+  const script=document.createElement('script')
+  script.src='https://s3.tradingview.com/external-embedding/embed-widget-'+type+'.js'
+  script.async=true
+  script.textContent=JSON.stringify({locale:'en',theme:'light',width:'100%',height:'100%',...options})
+  function failed(){
+    if(!box.isConnected || box.querySelector('iframe')) return
+    const note=document.createElement('div')
+    note.className='failure'
+    add(note,'a','Open on TradingView ↗',url)
+    add(note,'button','Retry').onclick=()=>widget(host,type,options,url)
+    host.replaceChildren(note)
   }
-})
-function activeLink() {
-  for (const link of document.querySelectorAll('nav a')) {
-    link.classList.toggle('active', link.hash === (location.hash || '#home'))
+  script.onerror=failed
+  box.append(script)
+  setTimeout(failed,18000)
+}
+function select(index){
+  const [name,symbol,title]=instruments[index]
+  const url='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(symbol)
+  el('external').href=url
+  el('name').textContent=title
+  Array.from(el('choices').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)))
+  el('credit').replaceChildren()
+  add(el('credit'),'a',name+' chart by TradingView',url)
+  add(el('credit'),'span',symbol.startsWith('MCX:')?'MCX may require TradingView sign-in':'15 min default · IST')
+  widget(el('plot'),'advanced-chart',{autosize:true,symbol,interval:'15',timezone:'Asia/Kolkata',style:'1',allow_symbol_change:false,hide_side_toolbar:innerWidth<700,calendar:false,backgroundColor:'#ffffff'},url)
+}
+if(el('choices')){
+  instruments.forEach(([name,symbol,title,icon],i)=>{
+    const btn=add(el('choices'),'button','')
+    add(btn,'i',icon)
+    const text=add(btn,'span',name)
+    add(text,'small',symbol.split(':')[0])
+    add(btn,'b','›')
+    btn.onclick=()=>select(i)
+  })
+  select(Math.max(0,instruments.findIndex(row=>row[1]===new URLSearchParams(location.search).get('symbol'))))
+}
+if(el('tape')){
+  widget(el('tape'),'ticker-tape',{symbols:instruments.map(([title,proName])=>({title,proName})),height:46,displayMode:'compact',colorTheme:'light',showSymbolLogo:true},'https://www.tradingview.com/markets/')
+  add(el('tape'),'a','Quotes by TradingView ↗','https://www.tradingview.com/markets/')
+}
+if(el('feed')){
+  widget(el('feed'),'timeline',{feedMode:'all_symbols',displayMode:'regular',colorTheme:'light'},'https://www.tradingview.com/news/')
+  add(el('feed'),'a','Headlines by TradingView ↗','https://www.tradingview.com/news/')
+}
+function card(host,title,body,label,url){
+  const c=add(host,'article','')
+  add(c,'h2',title)
+  add(c,'p',body)
+  add(c,'a',label,url)
+}
+if(el('symbols')) for(const [name,symbol] of instruments) card(el('symbols'),name,symbol,'View chart ↗','index.html?symbol='+encodeURIComponent(symbol))
+if(el('offers')) for(const [title,body,url] of settings.services) card(el('offers'),title,body,'Explore ↗',url)
+if(el('contacts')){
+  for(const n of [settings.phone,settings.whatsapp]){
+    const number='+91 '+n.slice(2,7)+' '+n.slice(7)
+    card(el('contacts'),'Phone',number,'Call now ↗','tel:+'+n)
+    if(n===settings.whatsapp) card(el('contacts'),'WhatsApp',number,'Start chat ↗','https://wa.me/'+n)
   }
+  card(el('contacts'),'Email',settings.email,'Write to us ↗','mailto:'+settings.email)
 }
-window.onhashchange = activeLink
-activeLink()
-for (const [title, body, link] of settings.services) {
-  const card = add(el('offers'), 'article', '')
-  add(card, 'h3', title)
-  add(card, 'p', body)
-  add(card, 'a', link ? 'Explore ↗' : 'Enquire ↗', link || '#contact')
+const sessions = [
+  ['Mumbai','🇮🇳','Asia/Kolkata',[[555,930]]],
+  ['Tokyo','🇯🇵','Asia/Tokyo',[[540,690],[750,930]]],
+  ['London','🇬🇧','Europe/London',[[480,990]]],
+  ['New York','🇺🇸','America/New_York',[[570,960]]]
+]
+const india = 'Asia/Kolkata'
+const format = (date,options) => new Date(date).toLocaleString('en-GB',{timeZone:india,...options})
+const hm = date => format(date,{hour:'2-digit',minute:'2-digit'})
+const pad = n => String(n).padStart(2,'0')
+function wallTime(date,timeZone) {
+  const parts = new Intl.DateTimeFormat('en-GB',{timeZone,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(date)
+  const t = Object.fromEntries(parts.map(p=>[p.type,Number(p.value)]))
+  return new Date(Date.UTC(t.year,t.month-1,t.day,t.hour,t.minute,date.getUTCSeconds()))
 }
-function displayNumber(digits) {
-  return '+' + digits.slice(0,2) + ' ' + digits.slice(2,7) + ' ' + digits.slice(7)
-}
-for (const number of [settings.phone, settings.whatsapp]) {
-  if (number) add(el('links'),'a','Call ' + displayNumber(number),'tel:+' + number)
-}
-if (settings.whatsapp) {
-  add(el('links'),'a','WhatsApp ' + displayNumber(settings.whatsapp),'https://wa.me/' + settings.whatsapp)
-}
-if (settings.email) add(el('links'),'a',settings.email,'mailto:' + settings.email)
-const contacts = {
-  YouTube: settings.youtube, Instagram: settings.instagram, Telegram: settings.telegram
-}
-for (const [name,url] of Object.entries(contacts)) {
-  if (url) add(el('links'),'a',name + ' ↗',url)
-}
-if (!el('links').children.length) add(el('links'),'p','Contact details will be available soon.')
-
-function globe() {
-  const canvas=el('globe')
-  canvas.width=canvas.height=840
-  const ctx=canvas.getContext('2d')
-  ctx.translate(420,420)
-  ctx.rotate(-0.28)
-  const radius=332
-  const glow=ctx.createRadialGradient(0,0,120,0,0,370)
-  glow.addColorStop(0,'#00271544')
-  glow.addColorStop(.85,'#22bf6355')
-  glow.addColorStop(.86,'#8cff9e99')
-  glow.addColorStop(1,'#147d4200')
-  ctx.fillStyle=glow
-  ctx.fillRect(-420,-420,840,840)
-  for(let j=-37;j<=37;j++){
-    const lat=j*Math.PI/76
-    for(let i=-54;i<=54;i++){
-      const lon=i*Math.PI/108
-      const x=radius*Math.cos(lat)*Math.sin(lon)
-      const y=radius*Math.sin(lat)
-      ctx.fillStyle='rgba(143,247,163,'+(.48+.28*Math.sin(i*.18+j*.27))+')'
-      ctx.beginPath()
-      ctx.arc(x,y,2.6,0,Math.PI*2)
-      ctx.fill()
+let nextBell = null
+function updateSessions(now) {
+  el('hours').replaceChildren()
+  nextBell = null
+  for (const [city,flag,zone,ranges] of sessions) {
+    const local = wallTime(now,zone)
+    const offset = Math.round((local-now)/60000)
+    const day = Date.UTC(local.getUTCFullYear(),local.getUTCMonth(),local.getUTCDate())
+    let open = false
+    let hours = ''
+    for (let d=0;d<10;d++) {
+      const date = new Date(day+d*86400000)
+      const workday = date.getUTCDay()%6 && !settings.closures?.[city]?.includes(date.toISOString().slice(0,10))
+      const noon = new Date(+date+43200000)
+      const delta = d ? Math.round((wallTime(noon,zone)-noon)/60000) : offset
+      const stamp = minute => +date+(minute-delta)*60000
+      for (const [start,end] of ranges) {
+        const a = stamp(start), b = stamp(end)
+        if (!d && (!hours || now>=stamp(ranges[0][1]))) hours = hm(a)+' – '+hm(b)
+        if (!workday) continue
+        if (now>=a && now<b) open = true
+        for (const at of [a,b]) {
+          if (at>now && (!nextBell || at<nextBell.at)) nextBell={at,title:city+(at===a?' opens':' closes')}
+        }
+      }
     }
-  }
-  for(const [x,y,u,v] of [[-244,90,126,-156],[-160,-120,208,106],[-260,0,205,106],[-244,90,170,210],[126,-156,170,210]]){
-    ctx.strokeStyle='#dcff9aba'
-    ctx.lineWidth=2
-    ctx.beginPath()
-    ctx.moveTo(x,y)
-    ctx.quadraticCurveTo((x+u)/2,Math.min(y,v)-164,u,v)
-    ctx.stroke()
-    for(const [a,b] of [[x,y],[u,v]]){
-      ctx.shadowBlur=24
-      ctx.shadowColor='#86ff95'
-      ctx.fillStyle='white'
-      ctx.beginPath()
-      ctx.arc(a,b,7,0,Math.PI*2)
-      ctx.fill()
-      ctx.shadowBlur=0
-    }
+    const row = add(el('hours'),'div','')
+    row.className = 'row'
+    add(row,'strong',flag+'  '+city)
+    add(row,'time',hours)
+    add(row,'em',open?'● Open':'● Closed').classList.toggle('open',open)
   }
 }
-globe()
-
-const base = 'https://in.investing.com'
-function widget(host,url,title,path) {
-  if (url && /^https:\/\/([a-z0-9-]+\.)*investing\.com\//i.test(url)) {
-    const frame = add(host,'iframe','')
-    frame.title=title
-    frame.src=url
-  }
-  add(host,'a',title+' on Investing.com ↗',base+path).className='source'
-}
-widget(el('events'),settings.calendarWidget,'Economic calendar','/economic-calendar/')
 const ist = (stamp,options) => new Date(stamp).toLocaleString('en-GB',{timeZone:'Asia/Kolkata',...options})
 const dateTime = stamp => ist(stamp,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' IST'
 const list = value => Array.isArray(value) ? value.filter(v=>v && typeof v==='object') : []
-let snapshot = {}
-let preview = null
-let connected = false
-let lastRender = ''
-function renderMarket() {
-  for (const id of ['rows','chart','tape','feed']) el(id).replaceChildren()
-  const quotes=list(snapshot.quotes)
-  const sessions=list(snapshot.sessions)
-  const news=list(snapshot.news)
-  if (connected) add(el('tape'),'small','Investing.com · '+dateTime(snapshot.asOf))
-  for (const q of quotes) {
-    const line=q.symbol+'   '+q.price+'   '+(q.changePct==null?'':q.changePct+'%')
-    add(el('tape'),'span',line)
-    add(el('chart'),'div',line).className='row'
-  }
-  if (!quotes.length) {
-    add(el('tape'),'a','Investing.com · Open market quotes ↗',base+'/markets/')
-    add(el('chart'),'p','On-site quotes awaiting provider connection.')
-    add(el('chart'),'a','Gold ↗',base+'/commodities/gold')
-    add(el('chart'),'span','   ·   ')
-    add(el('chart'),'a','Silver ↗',base+'/commodities/silver')
-  }
-  for (const s of sessions) {
-    const row=add(el('rows'),'div','')
-    add(row,'strong',s.name)
-    add(row,'span',s.status)
-    if (Date.parse(s.nextAt)) add(row,'time',dateTime(s.nextAt))
-  }
-  if (!sessions.length) add(el('rows'),'p','Check exchange openings, breaks and closing times on Investing.com. On-site status is awaiting the provider feed.')
-  for (const n of news) {
-    if (/^https:\/\/([a-z0-9-]+\.)*investing\.com\//i.test(n.url)) add(el('feed'),'a',n.title+' ↗',n.url)
-  }
-  widget(el('feed'),el('feed').children.length?'':settings.newsWidget,'Market news','/news/')
-}
 const valid = n => typeof n==='number' && Number.isFinite(n)
-function explain(e,now) {
-  const box=el('analysis')
+function explain(e,now,box) {
   const released = Date.parse(e.at)<=now
   const actual = released && valid(e.actual)
   add(box,'h3',e.title+' · '+dateTime(e.at))
   const unit=e.unit || ''
-  add(box,'p','Forecast '+(valid(e.forecast)?e.forecast+unit:'unavailable')+'   |   Actual '+(actual?e.actual+unit:released?'awaiting release':'pending'))
+  if(valid(e.forecast)||actual) add(box,'p','Forecast '+(valid(e.forecast)?e.forecast+unit:'unavailable')+'   |   Actual '+(actual?e.actual+unit:released?'awaiting release':'pending'))
   const inverse=e.type==='Unemployment Rate'
   if (!['CPI','PPI','Nonfarm Payrolls','Fed Rate Decision'].includes(e.type) && !inverse) {
     add(box,'p','No directional model for this release. Check the dollar, real yields and USD/INR.')
@@ -169,69 +165,71 @@ function explain(e,now) {
   if (e.type==='Fed Rate Decision') add(box,'p','Policy guidance can outweigh the rate decision.')
   if (e.type==='Nonfarm Payrolls') add(box,'p','Check wage growth, unemployment and revisions alongside payrolls.')
 }
-function tick() {
-  const now=Date.now()
-  el('clock').textContent=dateTime(now)
-  if (connected && now-Date.parse(snapshot.asOf)>90000) disconnect()
-  const events=(preview?[preview]:list(connected?snapshot.events:settings.events))
-    .filter(e=>Number.isFinite(Date.parse(e.at)) && e.title && e.impact==='high')
-    .sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))
-  const next=events.find(e=>Date.parse(e.at)>now)
-  const recent=events.filter(e=>Date.parse(e.at)<=now && now-Date.parse(e.at)<3600000)
-  const featured=next || recent.at(-1) || preview
-  const mode=preview?'PREVIEW':connected?'INVESTING.COM':'MANUAL SCHEDULE'
-  const key=JSON.stringify([mode,next,recent,featured])
-  if (lastRender!==key) {
-    lastRender=key
-    el('kind').textContent=featured?mode+' / HIGH IMPACT':'ECONOMIC EVENTS'
-    el('headline').textContent=featured?.title || 'Upcoming releases'
-    el('when').textContent=featured?dateTime(featured.at):connected?'No upcoming high-impact event in feed':'Automatic countdown awaiting event feed'
-    el('jump').href='#calendar'
-    el('jump').textContent='View economic calendar →'
-    const box=el('analysis')
-    box.replaceChildren()
-    add(box,'small',featured?mode:'SCENARIOS')
-    if (!featured) add(box,'h3','What can move local prices?')
-    for(const e of events.filter(e=>e===featured || recent.includes(e) || e.at===next?.at)) explain(e,now)
-    add(box,'p','MCX Gold · A rise in USD/INR can cushion a fall in dollar gold. A stronger rupee can reduce local gains.')
-    add(box,'p','MCX Silver · Currency moves matter here too. Weaker industrial demand can limit gains even when gold rises.')
-    add(box,'p','Rule-based scenarios. Simultaneous releases can conflict. Check observed prices for the actual reaction.')
+let events=settings.events
+let feedTime=0
+function renderEvents(){
+  if(!el('events')) return
+  el('source').replaceChildren()
+  if(feedTime) el('source').textContent='Investing.com · Updated '+dateTime(feedTime)
+  else add(el('source'),'a','Selected US releases · December 2026 BLS schedule ↗','https://www.bls.gov/schedule/2026/12_sched.htm')
+  const filter=el('filter').value
+  const host=el('events')
+  const expanded=new Set(Array.from(host.querySelectorAll('details[open]')).map(d=>d.dataset.id))
+  host.replaceChildren()
+  for(const e of events){
+    const past=Date.parse(e.at)<=Date.now()
+    if((filter==='past'&&!past)||(filter==='future'&&past)) continue
+    const d=add(host,'details','')
+    d.dataset.id=e.title+e.at
+    d.open=expanded.has(d.dataset.id)
+    const row=add(d,'summary','')
+    add(row,'time',dateTime(e.at))
+    add(row,'strong',e.title)
+    add(row,'span',past?'Past':'Upcoming')
+    explain(e,Date.now(),d)
+    add(d,'a','Compare MCX prices and USD/INR ↗','metals.html')
   }
-  const seconds=next?Math.ceil((Date.parse(next.at)-now)/1000):0
-  el('count').textContent=next?[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(v=>String(v).padStart(2,'0')).join(':'):featured?'Release time passed':''
+  if(!host.children.length) add(host,'p','No releases in this selection. Check the full calendar below.')
 }
-const form=el('demo')
-form.elements.date.value=new Date(Date.now()+19800000).toISOString().slice(0,10)+'T20:00'
-form.onsubmit=event=>{
-  event.preventDefault()
-  const f=form.elements
-  const type=f.type.value
-  preview={title:'US '+type,type,impact:'high',at:f.date.value+'+05:30',forecast:f.forecast.valueAsNumber,actual:f.actual.valueAsNumber,unit:type==='Nonfarm Payrolls'?'K':'%'}
-  tick()
-  el('home').scrollIntoView()
+if(el('filter')) el('filter').onchange=renderEvents
+let lastKey=''
+function tick(){
+  const now=Date.now()
+  if(feedTime && now-feedTime>90000){feedTime=0;events=settings.events;lastKey=''}
+  el('clock').textContent=ist(now,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' IST'
+  const upcoming=events.filter(e=>Date.parse(e.at)>now)
+  const key=Math.floor(now/60000)+'/'+upcoming.length
+  if(key!==lastKey){
+    renderEvents()
+    if(el('hours')) updateSessions(new Date(now))
+    lastKey=key
+  }
+  if(!el('release')) return
+  const next=upcoming.find(e=>!e.impact||e.impact==='high')
+  el('release').textContent=next?next.title:'View economic calendar'
+  el('date').textContent=next?dateTime(next.at):'See the full release schedule'
+  const s=next?Math.ceil((Date.parse(next.at)-now)/1000):0
+  el('timer').textContent=next?[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':'):''
 }
-el('clear').onclick=()=>{preview=null;tick()}
-function disconnect() {
-  connected=false
-  snapshot={}
-  renderMarket()
-}
-renderMarket()
 tick()
 setInterval(tick,1000)
-if (settings.streamURL) {
+if(settings.streamURL){
   const stream=new EventSource(settings.streamURL)
   stream.onmessage=message=>{
-    try {
-      const data=JSON.parse(message.data)
-      const time=Date.parse(data.asOf)
-      if (!Number.isFinite(time) || Math.abs(Date.now()-time)>90000) throw Error('Stale feed')
-      if (connected && time<Date.parse(snapshot.asOf)) return
-      snapshot=data
-      connected=true
-      renderMarket()
+    let data
+    try{data=JSON.parse(message.data)}catch{return}
+    const at=Date.parse(data?.asOf)
+    if(!Number.isFinite(at)||at<feedTime||Math.abs(Date.now()-at)>90000)return
+    if(Array.isArray(data.events)){
+      events=list(data.events).filter(e=>e.title&&Number.isFinite(Date.parse(e.at))).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))
+      feedTime=at
+      lastKey=''
       tick()
-    } catch { disconnect() }
+    }
+    const items=list(data.news).filter(n=>n.title&&/^https:\/\/([a-z0-9-]+\.)*investing\.com\//i.test(n.url))
+    if(el('feed')&&items.length){
+      el('feed').replaceChildren()
+      for(const n of items) add(el('feed'),'a',n.title,n.url)
+    }
   }
-  stream.onerror=disconnect
 }

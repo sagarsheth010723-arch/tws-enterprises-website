@@ -1,39 +1,16 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trade With Saagar | Market Intelligence</title>
-<meta name="description" content="Follow Indian and global markets, gold, silver, economic releases and exchange hours in Indian Standard Time.">
-<link rel="stylesheet" href="./style.css">
-<script defer src="./config.js"></script><script defer src="./app.js"></script>
-</head><body id="home">
-<header><div class="wrap bar"><a class="logo" href="#home"><img src="./tws-logo.webp" alt="Trade With Saagar, since 2016"></a>
-<nav id="nav" aria-label="Main menu"><a href="#home">Home</a><a href="#markets">Markets</a><a href="#impact">Gold &amp; Silver</a><a href="#calendar">Economic Calendar</a><a href="#news">Market News</a><a href="#services">Our Services</a><a href="#about">About Us</a></nav>
-<a class="cta" href="#contact">Contact Us ↗</a><button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰ Menu</button></div></header>
-<div id="tape"></div>
-<main class="wrap">
-<div class="title"><h1>Market overview</h1><time id="clock"></time></div>
-<div class="top">
-<article class="hero"><canvas id="globe" aria-hidden="true"></canvas><div class="copy">
-<div class="eyebrow" id="kind"></div><h2 id="headline"></h2>
-<div id="count"></div><p id="when"></p><a id="jump"></a></div></article>
-<article class="sessions"><h2>Market sessions <small>IST</small></h2><div id="rows"></div>
-<a href="https://in.investing.com/tools/market-hours">View Investing.com market hours ↗</a></article></div>
-<section id="impact"><h2>MCX Gold &amp; Silver</h2><article id="analysis"></article>
-<details><summary>Test an event on this device</summary>
-<form id="demo">
-<label>US release<select name="type"><option>CPI</option><option>PPI</option><option>Nonfarm Payrolls</option><option>Unemployment Rate</option><option>Fed Rate Decision</option></select></label>
-<label>Date and time (IST)<input type="datetime-local" name="date" required></label>
-<label>Forecast<input type="number" step="any" name="forecast" required></label>
-<label>Actual (optional)<input type="number" step="any" name="actual"></label>
-<button class="cta">Preview</button><button type="button" id="clear">End preview</button></form>
-<p>Use the same units for both values. Enter percentages as 3.2 and payrolls in thousands. Preview values stay in this tab.</p></details></section>
-<section id="calendar"><h2>Economic calendar</h2><article id="events"></article>
-<p>Check the time zone inside the calendar. The featured countdown uses a separate event feed.</p></section>
-<section id="markets"><h2>Market quotes</h2><article id="chart"></article></section>
-<section id="news"><h2>Market news</h2><article id="feed"></article></section>
-<section id="services"><h2>Our services</h2><div class="cards" id="offers"></div></section>
-<div class="grid"><section id="about"><h2 id="brand">Trade With Saagar</h2><p>We bring Indian and international market information together for traders who follow more than one exchange. Track Mumbai’s opening bell, check gold and silver, and plan around major economic releases in one place.</p></section>
-<section id="contact"><h2>Contact us</h2><div id="links"></div></section></div>
-<footer><a class="logo" href="#home"><img src="./tws-logo.webp" alt="Trade With Saagar, since 2016"></a><details><summary>Disclaimer</summary><p>For educational use. Market information and automated summaries can contain errors. Verify releases and prices with the original source. Trading involves risk of loss.</p></details>
-<details><summary>Privacy</summary><p>This site loads Investing.com widgets and, when configured, a market feed. These providers receive network details such as your IP address. Investing.com may use cookies under its <a href="https://www.investing.com/about-us/privacy-policy">privacy policy</a>. External contact links open third-party services.</p></details><a href="#home">Back to top ↑</a></footer>
-</main></body></html>
+<title>Market dashboard | Trade With Saagar</title>
+<link rel="stylesheet" href="style.css"><script defer src="config.js"></script><script defer src="app.js"></script>
+</head><body>
+<header><div class="wrap bar"><a class="logo" href="index.html"><img src="tws-logo.webp" alt="Trade With Saagar since 2016"></a>
+<nav id="nav"><a href="index.html" aria-current="page">Home</a><a href="markets.html">Markets</a><a href="metals.html">Gold & Silver</a><a href="calendar.html">Economic Calendar</a><a href="news.html">Market News</a><a href="services.html">Our Services</a><a href="about.html">About Us</a></nav><a class="cta" href="contact.html">Contact Us ↗</a><button id="menu" aria-controls="nav" aria-expanded="false">☰ Menu</button></div></header>
+<main class="wrap"><div class="heading"><h1>Market dashboard</h1><time id="clock"></time></div>
+<div class="desk">
+<section class="panel chart"><div class="line"><h2 id="name">Gold / US Dollar</h2><a id="external" target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD">TradingView ↗</a></div>
+<div id="plot"><p>Loading TradingView chart…</p></div><div class="credit" id="credit"></div></section>
+<aside><section class="panel"><h2 class="label">Watchlist</h2><div id="choices"></div></section>
+<a class="next" href="calendar.html"><span>Next featured release ↗</span><strong id="release">Economic calendar</strong><b id="timer"></b><small id="date"></small></a></aside></div><div id="tape"></div></main>
+<footer><div class="wrap"><strong>Trade With Saagar</strong><a href="contact.html">Contact</a><a href="about.html#privacy">Privacy &amp; disclaimer</a><span>Educational use · Data may be delayed</span></div></footer>
+</body></html>
