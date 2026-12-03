@@ -1,18 +1,15 @@
-# TWS Market Intelligence
+# Trade With Saagar V3
+Extract into a separate preview branch. Keep V1 available until your feeds work. Serve index.html, style.css, app.js, tws-logo.webp and config.js together. No build step.
 
-Extract the archive. Upload index.html, app.js, config.js and style.css together at the root of your GitHub Pages publishing branch. Commit. In Settings > Pages select Deploy from a branch, main, /(root), Save. Open the URL GitHub displays once deployment completes. No build step. Use a dedicated repository or back up conflicting files before uploading.
+The calendar iframe uses an Investing.com widget URL. Verify the provider terms, generated URL, branding and timezone at https://in.investing.com/webmaster-tools/economic-calendar before publishing. Replace calendarWidget with the generated src when needed. The site cannot read events from the cross-origin iframe. Check the provider display directly if it fails. Request news access at https://www.investing.com/webmaster-tools/real-time-news-feed and use an approved iframe URL in newsWidget if supplied.
 
-## Personalize in config.js
-- Enter your public WhatsApp digits including country code, email and full HTTPS social links. Blank links stay hidden. The default contact message appears until you add one.
-- Each services entry contains title, description and link. Use "#contact" for enquiries. The initial cards describe dashboard features. Replace them with your actual offerings.
-- Review About, Privacy and Disclaimer in index.html for your business before launch.
-- Check all four market tabs, ticker, calendar and news on the published URL. Widgets require TradingView access. Exchange permissions, region and device settings can affect availability and delays. Provider links open directly if embedding fails. Check provider terms for your intended use.
-- Regular stock exchange sessions use local time zones and weekdays. Tokyo displays the current or next segment. Maintain closures by exchange-local date. Only selected December 2026 closures are included. Early closes and special sessions require manual changes. Use the exchange links on the page.
-- The featured countdown uses selected US releases from https://www.bls.gov/schedule/2026/12_sched.htm (December 4, 10 and 15, 2026). Keep events updated with ISO timestamps including timezone. After the last release, the countdown switches to the next regular session change. The embedded calendar is independent.
+Without a configured feed the ticker, markets, sessions and news offer source links. No TradingView feeds or fabricated market data. Contact links are configured in config.js. The phone field is for calls and the whatsapp field is for both calls and chat. Replace the service descriptions with your offerings. In the MCX section choose Test an event, set an IST date and time, enter a forecast and preview. After release enter actual and preview again. End preview restores the original schedule. For a manual public schedule add event objects matching the example to settings.events. Use the impact and type fields exactly as shown.
 
-## Optional news analysis feed
-Set eventsURL to a public HTTPS endpoint that allows your Pages origin via CORS and returns an array like this:
+## Provider connection
+Ask tools@investing.com about authorised redistribution, India and MCX instrument coverage, timestamps, delays, events including revisions, news and exchange hours. No public API or private feed credentials are bundled. Only use a provider-approved backend. Keep secrets on that server. Set streamURL to its HTTPS Server-Sent Events endpoint allowing the published origin. This is a custom input format, not an Investing.com endpoint. Send a full JSON snapshot as an SSE data message on each update and at least every 30 seconds. Refresh asOf on verified snapshots. After 90 seconds without fresh data, the dashboard drops stale values. Do not send delayed quotes as live.
 
-    [{"title":"Release name","at":"2026-12-04T13:30:00Z","analysis":"Your verified AI summary","source":"https://www.bls.gov/"}]
-
-The site checks every five minutes. Supply only featured high-impact events and omit analysis until available. The feed replaces the manual list when reachable. Your backend must generate the summaries. API keys must stay on that backend. All repository content served by Pages is public.
+Example schema with fictional values, for testing only
+```json
+{"asOf":"2026-12-03T14:29:30Z","events":[{"title":"US CPI YoY","type":"CPI","impact":"high","at":"2026-12-03T14:30:00Z","forecast":3.2,"actual":null,"unit":"%"}],"quotes":[{"symbol":"Example","price":100,"changePct":0.1}],"sessions":[{"name":"Example","status":"Open","nextAt":"2026-12-03T16:00:00Z"}],"news":[{"title":"Example","url":"https://in.investing.com/news/"}]}
+```
+Use numeric forecast and actual in identical units. Include the last hour of releases and future events. Supported US types are CPI, PPI, Nonfarm Payrolls, Unemployment Rate and Fed Rate Decision. Other types show neutral context. The countdown advances at release time. The prior release stays in the impact panel for an hour. The scenarios are conditional editorial rules, not Investing.com forecasts or measured price changes.
