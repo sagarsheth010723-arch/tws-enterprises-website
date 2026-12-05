@@ -104,3 +104,15 @@ output{min-width:60px;text-align:right;font-variant-numeric:tabular-nums}
 #taSelect{max-width:100%;font-size:14px;background:var(--mint);color:var(--accent)}
 .usReleases{overflow:hidden}
 @media(max-width:650px){.usReleases{padding:12px 4px}.usReleases .spread{padding:0 8px;flex-wrap:wrap}.attribution a{font-size:11px;max-width:72%}#technical .providerSlot{height:550px}.market .line{flex-wrap:wrap}}
+
+.chartRoom{margin-bottom:22px;min-width:0;background:var(--card,#fff)}
+#symbolForm{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+#symbolForm input{flex:1;min-width:0;padding:12px;border:1px solid #879e93;border-radius:8px;font:inherit}
+#symbolForm button{background:#08683d;color:white;border-radius:8px;padding:12px 16px;font-weight:700}
+#workspaceChart .providerSlot{height:clamp(490px,70dvh,1000px)}
+.chartExpanded{overflow:hidden}
+.chartRoom.expanded{position:fixed;inset:0;z-index:99999;margin:0;border-radius:0;display:flex;flex-direction:column;padding:12px;overflow:auto}
+.expanded #workspaceChart{flex:1;display:flex;flex-direction:column;min-height:260px}
+.expanded #workspaceChart .providerSlot{flex:1;height:auto}
+.expanded .providerNote{display:none}
+@media(max-width:650px){.chartRoom{padding:8px}#symbolForm label{display:none}#symbolForm input{flex-basis:100%;font-size:16px}#symbolForm button{flex:1}}

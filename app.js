@@ -337,10 +337,10 @@ function tradingWidget(host,type,params,url,title){
   box.className='tradingview-widget-container'
   add(box,'div','').className='tradingview-widget-container__widget'
   const watcher=new MutationObserver(()=>{
-    const frame=box.querySelector('iframe')
+    const frame=slot.querySelector('iframe')
     if(frame){observe(frame);watcher.disconnect()}
   })
-  watcher.observe(box,{childList:true,subtree:true})
+  watcher.observe(slot,{childList:true,subtree:true})
   const script=document.createElement('script')
   script.async=true
   script.src='https://s3.tradingview.com/external-embedding/embed-widget-'+type+'.js'
@@ -373,3 +373,46 @@ new MutationObserver(()=>{
   if(el('fullList'))el('impactFilter').onchange()
   if(el('majorList')?.children.length)calendar(el('majorList'),'in,us','1')
 }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
+
+if(el('workspaceChart')){
+  const room=document.querySelector('.chartRoom')
+  const input=el('symbolSearch')
+  const expand=el('expandChart')
+  const instrumentsList=Array.from(el('taSelect').options)
+  for(const item of instrumentsList){
+    el('symbols').append(new Option(item.textContent,item.value))
+  }
+  function openChart(symbol){
+    const url='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(symbol)
+    tradingWidget(el('workspaceChart'),'advanced-chart',{
+      symbol,autosize:true,interval:'15',timezone:'Asia/Kolkata',theme:widgetTheme(),
+      style:'1',allow_symbol_change:true,hide_side_toolbar:false,hide_top_toolbar:false,
+      withdateranges:true,save_image:true,hide_volume:false
+    },url,'Advanced chart')
+  }
+  input.oninput=()=>input.setCustomValidity('')
+  el('symbolForm').onsubmit=event=>{
+    event.preventDefault()
+    const query=input.value.trim().toUpperCase()
+    const match=instrumentsList.find(item=>item.textContent.toUpperCase()===query)
+    const symbol=match?.value || query
+    if(!/^(?:[A-Z0-9_]+:)?[A-Z0-9_&.!-]+$/.test(symbol)){
+      input.setCustomValidity('Choose a suggestion or use the search inside the chart for company names.')
+      input.reportValidity()
+      return
+    }
+    openChart(symbol)
+    input.value=''
+  }
+  function toggleSize(){
+    const large=room.classList.toggle('expanded')
+    expand.textContent=large?'Restore':'Expand'
+    expand.setAttribute('aria-pressed',String(large))
+    document.body.classList.toggle('chartExpanded',large)
+  }
+  expand.onclick=toggleSize
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && room.classList.contains('expanded'))toggleSize()
+  })
+  openChart('OANDA:XAUUSD')
+}

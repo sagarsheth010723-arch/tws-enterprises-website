@@ -9,6 +9,17 @@
 <script defer src="studio.js"></script></head><body>
 <div id="india"><strong>India</strong><div id="ticker"></div><button id="pause" aria-label="Pause ticker">Ⅱ</button></div><header><div class="wrap bar"><a class="logo" href="index.html"><img src="tws-logo.webp" alt="Trade With Saagar since 2016"></a>
 <nav id="nav"><a href="index.html">Home</a><details class="drop"><summary>About</summary><div><a href="about.html">About Us</a><a href="why.html">Why Us</a><a href="vision.html">Our Vision</a></div></details><details class="drop"><summary>Services</summary><div><a href="funded.html">Funded Accounts</a><a href="risk.html">Risk Management</a><a href="education.html">Stock Market Education</a><a href="advisory.html">Advisory Services</a><a href="live.html">Live Trading</a></div></details><a href="lab.html">Market Lab</a><a href="charting.html">Charting</a><a href="calendar.html">Economic Calendar</a><a href="book.html">TWS Course Book</a></nav><a class="cta" href="contact.html">Contact ↗</a><button id="theme" aria-label="Toggle dark mode">☾</button><button id="menu" aria-expanded="false" aria-controls="nav">☰ Menu</button></div></header><main class="wrap"><div class="heading"><h1>Charting</h1><time id="clock"></time></div>
+<section class="panel chartRoom">
+<form id="symbolForm">
+<label for="symbolSearch">Instrument</label>
+<input id="symbolSearch" type="search" list="symbols" required maxlength="70" placeholder="Search symbol or exchange:ticker" autocomplete="off">
+<datalist id="symbols"></datalist>
+<button>Load chart</button>
+<button type="button" id="expandChart" aria-pressed="false">Expand</button>
+</form>
+<div id="workspaceChart"></div>
+<p class="providerNote">Click the symbol inside the chart to search by company, exchange or contract. Check the data status and latest timestamp before using a quote. Some feeds are delayed or restricted.</p>
+</section>
 <div class="desk">
 <section class="panel market">
 <div class="line"><h2>Technical summary</h2><select id="taSelect" aria-label="Technical analysis instrument">
