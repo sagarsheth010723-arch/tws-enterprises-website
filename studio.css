@@ -76,3 +76,9 @@ output{min-width:60px;text-align:right;font-variant-numeric:tabular-nums}
 .eventHero{position:relative;isolation:isolate;overflow:hidden}
 .eventHero:before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9px,#afffd7 9px 11px,transparent 11px 20px) center/100% 100%,repeating-linear-gradient(90deg,transparent 0 5px,#afffd7 5px 15px,transparent 15px 20px) center/100% 42% no-repeat;opacity:.075;clip-path:polygon(0 50%,8% 15%,15% 44%,20% 3%,30% 45%,40% 10%,50% 33%,60% 1%,73% 20%,80% 0,90% 22%,100% 5%,100% 55%,90% 70%,80% 51%,73% 80%,60% 60%,50% 90%,40% 61%,30% 100%,20% 65%,15% 90%,8% 70%,0 100%);animation:drift 14s ease-in-out alternate infinite}
 @keyframes drift{to{transform:translateY(12px)}}
+
+.unavailable .arc{filter:grayscale(1);opacity:.3}
+.unavailable #needle{display:none}
+.unavailable #score{font-size:34px;bottom:5px}
+.world .Holiday{color:#ffd28d}
+#sliders label{border-bottom:1px solid var(--edge);padding:6px 0}

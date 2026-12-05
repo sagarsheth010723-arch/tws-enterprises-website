@@ -185,3 +185,7 @@ form{margin-top:25px}
 .homeBook .cta{display:inline-block;margin-top:6px}
 @media(max-width:630px){.homeBook{flex-direction:column;text-align:center;padding:26px 16px}.homeBook img{width:125px}.homeBook p{font-size:15px}}
 @media(min-width:1141px) and (max-width:1280px){nav{gap:14px}}
+
+.priceBox{display:flex;align-items:center;gap:15px;margin-top:22px;padding:12px 16px;background:var(--mint);border-radius:12px;color:var(--accent);flex-wrap:wrap}
+.priceBox strong{font-size:29px}
+.priceBox span{font-weight:600;font-size:14px}

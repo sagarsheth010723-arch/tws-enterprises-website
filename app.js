@@ -57,9 +57,10 @@ if(el('buy')){
   }
   el('prev').onclick=()=>show(page-1)
   el('next').onclick=()=>show(page+1)
-  const ready=settings.priceINR>0 && settings.qrImage && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(settings.ordersURL)
+  const gateway=settings.priceINR>0 && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(settings.gatewayURL)
+  const ready=!gateway && settings.priceINR>0 && settings.qrImage && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(settings.ordersURL)
   const modal=el('payment')
-  el('availability').textContent=ready?'Payment is checked before email delivery.':'Checkout opening soon. The sample is available now.'
+  el('availability').textContent=ready?'Payment is checked before email delivery.':'Checkout opening soon. Contact us for availability.'
   if(ready){
     const price='₹'+settings.priceINR.toLocaleString('en-IN')
     el('amount').textContent='Pay '+price+' via Google Pay'
@@ -68,7 +69,27 @@ if(el('buy')){
     el('qr').src=settings.qrImage
     el('receipt').action=settings.ordersURL
   }
+  if(gateway){
+    el('buy').textContent='Continue to checkout'
+    const showPrice=async()=>{
+      try{
+        const res=await fetch(settings.gatewayURL,{cache:'no-store'})
+        const {price}=await res.json()
+        if([0,499,999].includes(price))el('priceLabel').textContent=price?'₹'+price:'Reserved'
+      }catch{el('priceLabel').textContent='Check price'}
+    }
+    el('priceLabel').textContent='Check price'
+    showPrice()
+    el('availability').textContent='Delivery by email after payment verification.'
+    el('pay').hidden=true
+    el('offline').hidden=true
+    el('receipt').action=settings.gatewayURL
+    el('receipt').elements.utr.parentElement.remove()
+    el('receipt').querySelector('p').textContent='Check your delivery email before continuing to Razorpay.'
+    el('receipt').querySelector('button').textContent='Continue to payment'
+  }
   el('buy').onclick=()=>{
+    if(gateway){el('receipt').hidden=false;modal.showModal();return}
     el('pay').hidden=!ready
     el('receipt').hidden=true
     el('offline').hidden=!!ready
@@ -188,9 +209,8 @@ function refreshPrices(){
   }
   showMarket()
 }
-if(settings.marketStream){
-  const stream=new EventSource(settings.marketStream)
-  stream.onmessage=message=>{
+if(settings.marketStream||settings.snapshotURL){
+  function ingest(message){
     let data
     try{data=JSON.parse(message.data)}catch{return}
     const at=Date.parse(data?.asOf)
@@ -200,6 +220,19 @@ if(settings.marketStream){
     stamp=at
     quotes=new Map(data.quotes.filter(q=>Number.isFinite(q?.price)).map(q=>[q.id,q]))
     refreshPrices()
+  }
+  if(settings.marketStream){
+    const stream=new EventSource(settings.marketStream)
+    stream.onmessage=ingest
+  }else{
+    async function poll(){
+      try{
+        const response=await fetch(settings.snapshotURL,{cache:'no-store',signal:AbortSignal.timeout(10000)})
+        if(response.ok) ingest({data:await response.text()})
+      }catch{ /* Existing quotes expire below. */ }
+      finally{setTimeout(poll,15000)}
+    }
+    poll()
   }
   setInterval(()=>{
     if(quotes.size && Date.now()-stamp>90000){quotes.clear();refreshPrices()}

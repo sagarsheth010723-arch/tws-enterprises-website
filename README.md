@@ -1,16 +1,11 @@
-# TWS V9
-Extract the entire ZIP and upload its contents at the GitHub Pages publishing root. Preserve your existing domain configuration. Use HTTPS for installation. Install app is in the footer. Home and Market Lab assets are cached after a successful first visit. Third-party feeds and checkout require internet access.
-
-Global sessions use normal weekday schedules and local time zones. Market Pulse uses the three configured Indian indices when all have a fresh changePct, otherwise it runs in practice mode. The local daily challenge uses historical Apple OHLC (2015-2017) via https://github.com/plotly/datasets/blob/master/finance-charts-apple.csv. Difficulty changes visible history. Theme, score and streak are browser-local. World outline: Natural Earth via world-atlas 110m. Inter and Manrope licenses included.
-
-Existing feed, checkout and calendar notes follow.
-# V8
-Upload the extracted files together, including charting.html. Charts and watchlist are on Charting. Home contains releases and the course sample.
-
-# TWS V6
-Extract to the GitHub Pages root. This replaces the dashboard and navigation strip. Keep your domain configuration and any local checkout settings.
-
-Default mode shows Investing.com links and a scrolling Indian instrument list. Standard MCX Gold and Silver open provider searches; confirm the contract and exchange. GIFT Nifty is listed alongside its previous SGX name. Nasdaq uses the Composite. The website contains no sample prices.
+# TradeWithSaagar V10
+Extract this archive into the publishing root. Keep your CNAME and existing deployment settings. Public settings live in config.js. Do not publish server secrets, the order sheet or the full PDF.
+Use the private setup package to enable the Razorpay option and market feed. Live prices require a licensed provider. Pulse is offline until all three Indian index changes arrive. Chart input schema follows below.
+Map exceptions cover December 2026 for NSE and December 2026 through December 2027 for NYSE, LSE and Tokyo. Update settings.sessions with new notices. Dates are local to each exchange.
+https://www.nyse.com/markets/hours-calendars
+https://www.londonstockexchange.com/en/resources/markets-products/business-days
+https://www.jpx.co.jp/english/corporate/about-jpx/calendar/
+https://www.nseindia.com/resources/exchange-communication-holidays
 
 Live mode needs authorised Investing.com data and an HTTPS server bridge. Request terms, exchange coverage and permissions at tools@investing.com. In config.js set marketStream to your bridge URL. Never put credentials in public files. This input schema belongs to this site, not to Investing.com.
 

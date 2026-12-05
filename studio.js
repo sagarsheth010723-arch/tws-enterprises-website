@@ -69,19 +69,27 @@ if(el('earth')){
       const today=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(t.weekday)
       const minute=Number(t.hour)*60+Number(t.minute)
       const dayStart=+now-minute*60000-now.getSeconds()*1000-now.getMilliseconds()
-      let next,open=false
-      for(let d=0;d<5&&!next;d++){
-        if([0,6].includes((today+d)%7)) continue
+      const calendar=settings.sessions[code]
+      let next,open=false,periods=[],dateKey='',nextDate=''
+      for(let d=0;d<15&&!next;d++){
         const probe=new Date(dayStart+86400000*d+43200000)
+        const key=new Intl.DateTimeFormat('sv-SE',{timeZone:zone}).format(probe)
         const local=probe.toLocaleTimeString('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit'}).split(':')
         const base=dayStart+86400000*d+(720-Number(local[0])*60-Number(local[1]))*60000
-        for(const [a,b] of hours){
-          if(+now<base+a*60000){next=base+a*60000;break}
-          if(+now<base+b*60000){open=true;next=base+b*60000;break}
+        const closed=[0,6].includes((today+d)%7)||calendar.closed.includes(key)
+        const ranges=calendar.special[key]??(closed?[]:hours)
+        if(!d) {dateKey=key;periods=ranges}
+        for(const [a,b] of ranges){
+          if(+now<base+b*60000){
+            open=+now>=base+a*60000
+            next=base+(open?b:a)*60000
+            nextDate=key
+            break
+          }
         }
       }
       const secs=Math.ceil((next-now)/1000)
-      const state=open?'Open':secs<=3600?'Soon':'Closed'
+      const state=open?'Open':secs<=3600?'Soon':calendar.closed.includes(dateKey)?'Holiday':'Closed'
       const {pin,btn,label}=nodes[i]
       pin.className='pin '+state
       btn.setAttribute('aria-pressed',String(active===i))
@@ -89,8 +97,11 @@ if(el('earth')){
       label.textContent=state
       label.className=state
       if(i===active){
-        const trading=hours.map(([a,b])=>indianTime(dayStart+a*60000)+' to '+indianTime(dayStart+b*60000)).join(' / ')
-        el('session').textContent=code+' · '+t.hour+':'+t.minute+' local · '+trading+' IST · '+(open?'Closes':'Opens')+' in '+[Math.floor(secs/3600),Math.floor(secs/60)%60,secs%60].map(pad).join(':')
+        const trading=periods.map(([a,b])=>indianTime(dayStart+a*60000)+' to '+indianTime(dayStart+b*60000)).join(' / ')
+        const todayText=trading?trading+' IST':state==='Holiday'?'Exchange holiday':'Closed today'
+        const countdown=next?(open?'Closes':'Opens')+' in '+[Math.floor(secs/3600),Math.floor(secs/60)%60,secs%60].map(pad).join(':'):'Check exchange'
+        el('session').textContent=code+' · '+t.hour+':'+t.minute+' local · '+todayText+' · '+countdown
+        el('coverage').textContent=nextDate>calendar.through?'Regular hours estimate · Holiday schedule pending':'Scheduled hours · Holiday calendar through '+calendar.through
       }
     })
   }
@@ -98,21 +109,22 @@ if(el('earth')){
   setInterval(tickMap,1000)
   const controls=['NIFTY','BANKNIFTY','SENSEX'].map((id,i)=>{
     const label=add(el('sliders'),'label',['Nifty 50','Bank Nifty','Sensex'][i])
-    const slider=add(label,'input','')
-    Object.assign(slider,{type:'range',min:-2,max:2,step:0.05,value:[.5,.85,.25][i]})
-    slider.oninput=pulse
-    return {id,slider,output:add(label,'output','')}
+    return {id,output:add(label,'output','')}
   })
   function pulse(){
-    const available=controls.every(c=>Number.isFinite(quotes.get(c.id)?.changePct))
-    el('mode').textContent=available?'Feed · '+indianTime(stamp)+' IST':'Practice'
+    const available=Date.now()-stamp<90000 && controls.every(c=>Number.isFinite(quotes.get(c.id)?.changePct))
+    el('mode').textContent=available?'As of '+indianTime(stamp)+' IST':'Offline'
     let total=0
     for(const c of controls){
-      const value=available?quotes.get(c.id).changePct:Number(c.slider.value)
-      c.slider.disabled=available
-      c.slider.hidden=available
-      c.output.textContent=(value>0?'+':'')+value.toFixed(2)+'%'
-      total+=value
+      const value=quotes.get(c.id)?.changePct
+      c.output.textContent=Number.isFinite(value)?(value>0?'+':'')+value.toFixed(2)+'%':'N/A'
+      if(available) total+=value
+    }
+    document.querySelector('.meter').classList.toggle('unavailable',!available)
+    if(!available){
+      el('score').textContent='N/A'
+      el('feeling').textContent='Awaiting three current quotes'
+      return
     }
     const score=Math.max(0,Math.min(100,Math.round(50+25*total/3)))
     el('score').textContent=score
