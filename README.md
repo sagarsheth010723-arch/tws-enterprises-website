@@ -1,9 +1,9 @@
-# Trade With Saagar V4
+# TWS V6
+Extract to the GitHub Pages root. This replaces the dashboard and navigation strip. Keep your domain configuration and any local checkout settings.
 
-Extract the ZIP. Upload all files together at your existing GitHub Pages publishing root, overwriting matching V3 files. Keep your existing CNAME and repository settings. No build step. Open the published URL and hard refresh once.
+Default mode shows Investing.com links and a scrolling Indian instrument list. Standard MCX Gold and Silver open provider searches; confirm the contract and exchange. GIFT Nifty is listed alongside its previous SGX name. Nasdaq uses the Composite. The website contains no sample prices.
 
-Each of the eight navigation destinations has its own HTML file. The home chart opens on OANDA:XAUUSD at 15 minutes. Watchlist selections request an exact TradingView symbol. MCX:GOLDG2027 means February 2027 and must be changed in config.js after expiry. TradingView controls availability, permissions and delays. Some symbols can be restricted in public widgets even if available directly. Use the TradingView link above the chart to open that instrument directly.
+Live mode needs authorised Investing.com data and an HTTPS server bridge. Request terms, exchange coverage and permissions at tools@investing.com. In config.js set marketStream to your bridge URL. Never put credentials in public files. This input schema belongs to this site, not to Investing.com.
 
-Check the published page with third-party scripts enabled. Select each instrument and confirm the symbol and chart data in the widget. Retry handles external script failures. The site cannot read errors inside the provider iframe.
-
-The calendar is a custom IST page. The bundled selected December 2026 BLS events are static. Update settings.events with ISO timestamps or connect an authorised Investing.com server-sent events bridge using settings.streamURL. Send a full JSON snapshot with current asOf timestamp every 30 seconds, events array containing title, at, type, impact, numeric forecast and actual in matching units, and optional news array containing title and Investing.com url. Only send verified fresh snapshots. After 90 seconds without an event snapshot the schedule falls back to the bundled events. TradingView supplies the default news and ticker. Sessions use regular local weekdays, including automatic timezone conversion. Special trading days are not included. Edit settings.services for your own services.
+Send a full server-sent event snapshot every 30 seconds with asOf (current ISO timestamp) and quotes (array). Each quote needs id, numeric price, optional numeric changePct, interval label, and points (2 to 5000 evenly spaced numeric prices, oldest first). Only transmit fresh data. The site removes prices after 90 seconds without a fresh snapshot.
+IDs: NIFTY BANKNIFTY SENSEX GIFTNIFTY DJI IXIC USDINR DXY GC SI GOLDM SILVERM GOLD SILVER.

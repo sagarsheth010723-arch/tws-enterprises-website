@@ -25,63 +25,6 @@ document.onkeydown=e=>{
 for(const a of document.querySelectorAll('header a')){
   if(a.pathname===location.pathname || (location.pathname.endsWith('/') && a.getAttribute('href')==='index.html')) a.setAttribute('aria-current','page')
 }
-const instruments=[
-  ['XAUUSD','OANDA:XAUUSD','Gold / US Dollar','Au'],
-  [settings.goldLabel,settings.goldSymbol,settings.goldLabel,'Au'],
-  ['DXY','TVC:DXY','US Dollar Index','$'],
-  ['USDINR','FX_IDC:USDINR','US Dollar / Indian Rupee','₹'],
-  ['Nifty 50','NSE:NIFTY','Nifty 50','50'],
-  ['Bank Nifty','NSE:BANKNIFTY','Bank Nifty','BN']
-]
-function widget(host,type,options,url){
-  const box=document.createElement('div')
-  box.className='tradingview-widget-container'
-  if(type==='advanced-chart') box.setAttribute('aria-label','TradingView chart')
-  host.replaceChildren(box)
-  const area=add(box,'div','')
-  area.className='tradingview-widget-container__widget'
-  const script=document.createElement('script')
-  script.src='https://s3.tradingview.com/external-embedding/embed-widget-'+type+'.js'
-  script.async=true
-  script.textContent=JSON.stringify({locale:'en',theme:'light',width:'100%',height:'100%',...options})
-  function failed(){
-    if(!box.isConnected || box.querySelector('iframe')) return
-    const note=document.createElement('div')
-    note.className='failure'
-    add(note,'a','Open on TradingView ↗',url)
-    add(note,'button','Retry').onclick=()=>widget(host,type,options,url)
-    host.replaceChildren(note)
-  }
-  script.onerror=failed
-  box.append(script)
-  setTimeout(failed,18000)
-}
-function select(index){
-  const [name,symbol,title]=instruments[index]
-  const url='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(symbol)
-  el('external').href=url
-  el('name').textContent=title
-  Array.from(el('choices').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)))
-  el('credit').replaceChildren()
-  add(el('credit'),'a',name+' chart by TradingView',url)
-  add(el('credit'),'span',symbol.startsWith('MCX:')?'MCX may require TradingView sign-in':'15 min default · IST')
-  widget(el('plot'),'advanced-chart',{autosize:true,symbol,interval:'15',timezone:'Asia/Kolkata',style:'1',allow_symbol_change:false,hide_side_toolbar:innerWidth<700,calendar:false,backgroundColor:'#ffffff'},url)
-}
-if(el('choices')){
-  instruments.forEach(([name,symbol,title,icon],i)=>{
-    const btn=add(el('choices'),'button','')
-    add(btn,'i',icon)
-    const text=add(btn,'span',name)
-    add(text,'small',symbol.split(':')[0])
-    add(btn,'b','›')
-    btn.onclick=()=>select(i)
-  })
-  select(Math.max(0,instruments.findIndex(row=>row[1]===new URLSearchParams(location.search).get('symbol'))))
-}
-if(el('tape')){
-  widget(el('tape'),'ticker-tape',{symbols:instruments.map(([title,proName])=>({title,proName})),height:46,displayMode:'compact',colorTheme:'light',showSymbolLogo:true},'https://www.tradingview.com/markets/')
-  add(el('tape'),'a','Quotes by TradingView ↗','https://www.tradingview.com/markets/')
-}
 function card(host,title,body,label,url){
   const c=add(host,'article','')
   add(c,'h2',title)
@@ -137,4 +80,125 @@ if(el('buy')){
     el('receipt').hidden=false
     el('receipt').elements.utr.focus()
   }
+}
+
+const instruments=[
+  ['NIFTY','Nifty 50','NSE','indices/s-p-cnx-nifty'],
+  ['BANKNIFTY','Bank Nifty','NSE','indices/bank-nifty'],
+  ['SENSEX','Sensex','BSE','indices/sensex'],
+  ['GIFTNIFTY','GIFT Nifty (SGX Nifty)','NSE IX','indices/gift-nifty-50-c1-futures'],
+  ['DJI','Dow Jones','US','indices/us-30'],
+  ['IXIC','Nasdaq Composite','US','indices/nasdaq-composite'],
+  ['USDINR','USD/INR','FX','currencies/usd-inr'],
+  ['DXY','Dollar Index','DXY','indices/usdollar'],
+  ['GC','Gold COMEX','COMEX','commodities/gold'],
+  ['SI','Silver COMEX','COMEX','commodities/silver'],
+  ['GOLDM','Gold Mini MCX','MCX','commodities/gold-mini?cid=1219746'],
+  ['SILVERM','Silver Mini MCX','MCX','commodities/silver-mini?cid=1219743'],
+  ['GOLD','Gold MCX','MCX','search/?q=MCX%20Gold%20Futures'],
+  ['SILVER','Silver MCX','MCX','search/?q=MCX%20Silver%20Futures']
+].map(([id,name,exchange,path])=>({id,name,exchange,url:'https://in.investing.com/'+path}))
+const indian=instruments.filter(i=>['NSE','BSE','NSE IX','MCX'].includes(i.exchange))
+let selected=instruments[0]
+let quotes=new Map()
+let stamp=0
+const prices=new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:4})
+function format(q){
+  return q?prices.format(q.price)+(Number.isFinite(q.changePct)?'  '+(q.changePct>0?'+':'')+q.changePct.toFixed(2)+'%':''):''
+}
+function marketLink(parent,item){
+  const a=add(parent,'a',item.name,item.url)
+  a.target='_blank'
+  a.rel='noopener'
+  return a
+}
+for(let copy=0;copy<2;copy++){
+  const group=add(el('ticker'),'div','')
+  if(copy) group.setAttribute('aria-hidden','true')
+  for(const item of indian){
+    const link=marketLink(group,item)
+    if(copy) link.tabIndex=-1
+    add(link,'span','').dataset.price=item.id
+  }
+}
+el('pause').onclick=()=>{
+  const paused=el('ticker').classList.toggle('paused')
+  el('pause').textContent=paused?'▶':'Ⅱ'
+  el('pause').setAttribute('aria-label',paused?'Play ticker':'Pause ticker')
+}
+function drawChart(points){
+  const canvas=el('graph')
+  const width=canvas.width=Math.max(320,canvas.clientWidth)*2
+  const height=canvas.height=600
+  const ctx=canvas.getContext('2d')
+  const low=Math.min(...points),high=Math.max(...points)
+  const y=value=>high===low?height/2:50+(high-value)/(high-low)*(height-100)
+  ctx.font='24px Arial'
+  ctx.fillStyle='#52675d'
+  ctx.strokeStyle='#dfe9e3'
+  for(let i=0;i<=4;i++){
+    const value=low+(high-low)*i/4
+    ctx.fillText(prices.format(value),8,y(value)+8)
+    ctx.fillRect(175,y(value),width-190,1)
+    if(low===high) break
+  }
+  ctx.beginPath()
+  points.forEach((v,i)=>ctx.lineTo(175+i*(width-200)/(points.length-1),y(v)))
+  ctx.strokeStyle=points.at(-1)>=points[0]?'#008448':'#bc3434'
+  ctx.lineWidth=4
+  ctx.stroke()
+}
+function showMarket(){
+  if(!el('choices')) return
+  const q=quotes.get(selected.id)
+  el('instrument').textContent=selected.name
+  el('external').href=selected.url
+  el('quote').textContent=q?format(q):'Explore markets'
+  for(const btn of el('choices').children) btn.setAttribute('aria-pressed',String(btn.dataset.id===selected.id))
+  const chart=q && Array.isArray(q.points) && q.points.length>=2 && q.points.length<=5000 && q.points.every(Number.isFinite)
+  el('graph').hidden=!chart
+  el('directory').hidden=!!chart
+  if(chart) drawChart(q.points)
+  el('status').textContent=q?'Investing.com · '+new Date(stamp).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST'+(chart?' · '+(q.interval||'Intraday'):''):'Open an instrument on Investing.com to view prices. On-site quotes are offline.'
+}
+if(el('choices')){
+  for(const item of instruments){
+    const btn=add(el('choices'),'button','')
+    btn.dataset.id=item.id
+    add(btn,'span',item.name)
+    const tag=add(btn,'small',item.exchange)
+    tag.dataset.price=item.id
+    tag.dataset.fallback=item.exchange
+    btn.onclick=()=>{selected=item;showMarket()}
+  }
+  for(const [title,items] of [['Indian indices',instruments.slice(0,4)],['US indices & currencies',instruments.slice(4,8)],['COMEX metals',instruments.slice(8,10)],['MCX metals',instruments.slice(10)]]){
+    const group=add(el('directory'),'section','')
+    add(group,'h3',title)
+    for(const item of items) marketLink(group,item)
+  }
+  showMarket()
+  window.addEventListener('resize',showMarket)
+}
+function refreshPrices(){
+  for(const tag of document.querySelectorAll('[data-price]')){
+    const q=quotes.get(tag.dataset.price)
+    tag.textContent=format(q)||tag.dataset.fallback||''
+    tag.className=q?.changePct<0?'down':q?.changePct>0?'up':''
+  }
+  showMarket()
+}
+if(settings.marketStream){
+  const stream=new EventSource(settings.marketStream)
+  stream.onmessage=message=>{
+    let data
+    try{data=JSON.parse(message.data)}catch{return}
+    const at=Date.parse(data?.asOf)
+    if(!Number.isFinite(at)||at<=stamp||Math.abs(Date.now()-at)>90000||!Array.isArray(data.quotes)) return
+    stamp=at
+    quotes=new Map(data.quotes.filter(q=>Number.isFinite(q?.price)).map(q=>[q.id,q]))
+    refreshPrices()
+  }
+  setInterval(()=>{
+    if(quotes.size && Date.now()-stamp>90000){quotes.clear();refreshPrices()}
+  },1000)
 }

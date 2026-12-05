@@ -4,11 +4,15 @@
 <title>Market dashboard | Trade With Saagar</title>
 <link rel="stylesheet" href="style.css"><script defer src="config.js"></script><script defer src="app.js"></script>
 </head><body>
-<header><div class="wrap bar"><a class="logo" href="index.html"><img src="tws-logo.webp" alt="Trade With Saagar since 2016"></a>
+<div id="india"><strong>India</strong><div id="ticker"></div><button id="pause" aria-label="Pause ticker">Ⅱ</button></div><header><div class="wrap bar"><a class="logo" href="index.html"><img src="tws-logo.webp" alt="Trade With Saagar since 2016"></a>
 <nav id="nav"><a href="index.html">Home</a><details class="drop"><summary>About</summary><div><a href="about.html">About Us</a><a href="why.html">Why Us</a><a href="vision.html">Our Vision</a></div></details><details class="drop"><summary>Services</summary><div><a href="funded.html">Funded Accounts</a><a href="risk.html">Risk Management</a><a href="education.html">Stock Market Education</a><a href="advisory.html">Advisory Services</a><a href="live.html">Live Trading</a></div></details><a href="book.html">TWS Course Book</a></nav><a class="cta" href="contact.html">Contact ↗</a><button id="menu" aria-expanded="false" aria-controls="nav">☰ Menu</button></div></header><main class="wrap"><div class="heading"><h1>Market dashboard</h1><time id="clock"></time></div>
 <div class="desk">
-<section class="panel chart"><div class="line"><h2 id="name">Gold / US Dollar</h2><a id="external" target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD">TradingView ↗</a></div>
-<div id="plot"><p>Loading TradingView chart…</p></div><div class="credit" id="credit"></div></section>
-<aside><section class="panel"><h2 class="label">Watchlist</h2><div id="choices"></div></section>
-<a class="promo" href="book.html"><img src="page1.jpg" alt=""><div><small>TWS COURSE BOOK</small><strong>Liquidity Masterclass</strong><span>Read the sample ↗</span></div></a></aside></div><div id="tape"></div></main>
+<section class="panel market">
+<div class="line"><h2 id="instrument"></h2><a id="external" target="_blank" rel="noopener">Investing.com ↗</a></div>
+<div id="quote" aria-live="polite"></div>
+<canvas id="graph" height="300" hidden></canvas>
+<div id="directory"></div>
+<p id="status"></p></section>
+<aside><section class="panel"><h2 class="label">Watchlist <small>14</small></h2><div id="choices"></div></section>
+<a class="promo" href="book.html"><img src="page1.jpg" alt=""><div><small>TWS COURSE BOOK</small><strong>Liquidity Masterclass</strong><span>Read the sample ↗</span></div></a></aside></div></main>
 <footer><div class="wrap"><strong>TradeWithSaagar</strong><a href="contact.html">Contact</a><a href="about.html#privacy">Privacy &amp; disclaimer</a><span>Educational use · Market data may be delayed</span></div></footer></body></html>
