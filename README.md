@@ -1,3 +1,9 @@
+# TWS V9
+Extract the entire ZIP and upload its contents at the GitHub Pages publishing root. Preserve your existing domain configuration. Use HTTPS for installation. Install app is in the footer. Home and Market Lab assets are cached after a successful first visit. Third-party feeds and checkout require internet access.
+
+Global sessions use normal weekday schedules and local time zones. Market Pulse uses the three configured Indian indices when all have a fresh changePct, otherwise it runs in practice mode. The local daily challenge uses historical Apple OHLC (2015-2017) via https://github.com/plotly/datasets/blob/master/finance-charts-apple.csv. Difficulty changes visible history. Theme, score and streak are browser-local. World outline: Natural Earth via world-atlas 110m. Inter and Manrope licenses included.
+
+Existing feed, checkout and calendar notes follow.
 # V8
 Upload the extracted files together, including charting.html. Charts and watchlist are on Charting. Home contains releases and the course sample.
 

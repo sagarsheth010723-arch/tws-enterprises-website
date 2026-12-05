@@ -180,6 +180,7 @@ if(el('choices')){
   window.addEventListener('resize',showMarket)
 }
 function refreshPrices(){
+  window.dispatchEvent(new Event('prices'))
   for(const tag of document.querySelectorAll('[data-price]')){
     const q=quotes.get(tag.dataset.price)
     tag.textContent=format(q)||tag.dataset.fallback||''
