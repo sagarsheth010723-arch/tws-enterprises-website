@@ -244,18 +244,7 @@ if(settings.marketStream||settings.snapshotURL){
 }
 
 function calendar(host,countries,impact){
-  const embed='https://sslecal2.investing.com/?columns=exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous&features=datepicker,timeselector&countries='+countries+'&importance='+impact+'&calType=week&timeZone=23&lang=1'
-  const frame=document.createElement('iframe')
-  frame.title='Investing.com economic calendar in Indian Standard Time'
-  frame.src=embed
-  const scroller=document.createElement('div')
-  scroller.className='calendarScroll'
-  scroller.append(frame)
-  host.replaceChildren(scroller)
-  const caption=add(host,'div','')
-  caption.className='attribution'
-  add(caption,'a','Real Time Economic Calendar provided by Investing.com','https://www.investing.com/economic-calendar/').target='_blank'
-  add(caption,'a','Open in new tab ↗',embed).target='_blank'
+  tradingWidget(host,'events',{countryFilter:countries,importanceFilter:impact},'https://www.tradingview.com/economic-calendar/','Economic calendar')
 }
 if(el('fullList')){
   const buttons=document.querySelectorAll('[data-country]')
@@ -273,7 +262,7 @@ if(el('fullList')){
 if(el('majorList')){
   const panel=el('majorList').parentElement
   panel.ontoggle=()=>{
-    if(panel.open && !el('majorList').children.length) calendar(el('majorList'),'14,5','3')
+    if(panel.open && !el('majorList').children.length) calendar(el('majorList'),'in,us','1')
   }
 }
 if(el('eventName')){
@@ -312,3 +301,75 @@ if(el('eventName')){
   countdown()
   setInterval(countdown,1000)
 }
+
+function widgetTheme(){
+  return document.documentElement.dataset.theme==='dark'?'dark':'light'
+}
+function providerFrame(host,title,url,reload){
+  const slot=document.createElement('div')
+  slot.className='providerSlot'
+  host.replaceChildren(slot)
+  const loading=add(slot,'span','Loading '+title+'…')
+  loading.className='providerLoading'
+  const bar=add(host,'div','')
+  bar.className='attribution'
+  const link=add(bar,'a',title+' ↗',url)
+  link.target='_blank'
+  link.rel='noopener'
+  add(bar,'button','Reload').onclick=reload
+  function failed(){
+    if(!slot.isConnected)return
+    loading.textContent='Widget unavailable. Open the provider link below or reload.'
+    loading.hidden=false
+  }
+  const timer=setTimeout(failed,20000)
+  function observe(frame){
+    frame.title=title
+    frame.addEventListener('load',()=>{clearTimeout(timer);loading.hidden=true})
+    frame.addEventListener('error',()=>{clearTimeout(timer);failed()})
+  }
+  return {slot,observe,failed}
+}
+function tradingWidget(host,type,params,url,title){
+  const reload=()=>tradingWidget(host,type,params,url,title)
+  const {slot,observe,failed}=providerFrame(host,title+' by TradingView',url,reload)
+  const box=add(slot,'div','')
+  box.className='tradingview-widget-container'
+  add(box,'div','').className='tradingview-widget-container__widget'
+  const watcher=new MutationObserver(()=>{
+    const frame=box.querySelector('iframe')
+    if(frame){observe(frame);watcher.disconnect()}
+  })
+  watcher.observe(box,{childList:true,subtree:true})
+  const script=document.createElement('script')
+  script.async=true
+  script.src='https://s3.tradingview.com/external-embedding/embed-widget-'+type+'.js'
+  script.textContent=JSON.stringify({width:'100%',height:'100%',locale:'en',colorTheme:widgetTheme(),isTransparent:false,...params})
+  script.onerror=()=>{watcher.disconnect();failed()}
+  box.append(script)
+}
+function showAnalysis(){
+  const select=el('taSelect')
+  const symbol=select.value
+  const name=select.selectedOptions[0].textContent
+  const url='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(symbol)
+  tradingWidget(el('technical'),'technical-analysis',{symbol,interval:'15m',showIntervalTabs:true,displayMode:'single'},url,name+' technical analysis')
+}
+function showUS(){
+  const {slot,observe}=providerFrame(el('marlin'),'Economic calendar by MarlinFx','https://marlinfx.com/calendar/',showUS)
+  const frame=document.createElement('iframe')
+  observe(frame)
+  frame.src='https://marlinfx.com/embed/calendar/?rows=8&theme='+widgetTheme()
+  slot.append(frame)
+}
+if(el('taSelect')){
+  el('taSelect').onchange=showAnalysis
+  showAnalysis()
+}
+if(el('marlin'))showUS()
+new MutationObserver(()=>{
+  if(el('marlin'))showUS()
+  if(el('taSelect'))showAnalysis()
+  if(el('fullList'))el('impactFilter').onchange()
+  if(el('majorList')?.children.length)calendar(el('majorList'),'in,us','1')
+}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})

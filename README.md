@@ -1,18 +1,8 @@
-# TradeWithSaagar V12 | Free widgets
-Extract the entire ZIP at your GitHub Pages publishing root. Keep your CNAME and custom domain settings. No private market backend, provider login, API key or monthly data subscription required for these widgets. Leave marketStream and snapshotURL empty.
+# TradeWithSaagar V13
+Extract the ZIP and upload its contents to the GitHub Pages publishing folder with index.html at the root. Preserve your custom domain settings and CNAME. Refresh once after the new service worker installs.
 
-The homepage uses ChartMine’s end-of-day India sentiment and institutional activity. Charting uses the Investing.com Technical Summary widget. The links in the India ticker and watchlist open provider pages. There is no custom real-time quote feed. Check dates, delays and availability with the provider. External widgets require internet access. Course payment remains pending.
+Charting uses TradingView Technical Analysis. The TradingView calendar defaults to India and the US. Widget data and symbol availability depend on the provider and exchange. Use Reload or the provider link if blocked. Check the timezone shown by each widget.
 
-https://chartmine.ai/widgets/
-https://in.investing.com/webmaster-tools/technical-summary
-https://in.investing.com/webmaster-tools/economic-calendar
+MarlinFX supplies the US calendar with relative times. The separate featured countdown uses the dated December 2026 schedule in config.js. Update those dates from official release schedules when they change or expire. Use ISO dates with timezone offsets.
 
-
-The Investing.com calendar uses countries 14 and 5 and time zone 23. It opens in weekly mode at all impact levels. The home page has a second expandable high-impact view. The embedded calendar controls its own updates and styling.
-
-The separate second-by-second countdown uses selected scheduled releases in config.js. Review and update dates as schedules change. The India CPI release hour uses the usual 4 PM slot and should be reconfirmed. When the list ends, the high-impact widget opens. For automatic updates add events to your authorised marketStream snapshots, including asOf and events with country IN or US, title, at ISO timestamp with offset, and impact "high". The site cannot read the cross-origin calendar directly.
-
-Schedule references
-https://www.federalreserve.gov/newsevents/2026-december.htm
-https://www.bls.gov/schedule/2026/12_sched_list.htm
-https://www.mospi.gov.in/
+ChartMine supplies daily India summaries. Ticker and watchlist links open Investing.com. Course payment is pending. Only the sample PDF is public. No API keys are needed.

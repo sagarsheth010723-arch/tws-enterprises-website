@@ -93,3 +93,14 @@ output{min-width:60px;text-align:right;font-variant-numeric:tabular-nums}
 .world{display:flex;flex-direction:column;justify-content:center}
 .world .atlas{margin:auto}
 @media(max-width:480px){.freeMarket{padding:8px}.pulse.module{padding:15px 8px}.pulse .spread{padding:0 6px}.indiaWidgets iframe{height:226px}}
+.providerSlot{height:clamp(520px,72vh,860px);position:relative;isolation:isolate;overflow:hidden}
+#technical .providerSlot{height:510px}
+#majorList .providerSlot{height:390px}
+#marlin .providerSlot{height:504px;margin-top:14px}
+.providerSlot .tradingview-widget-container,.providerSlot .tradingview-widget-container__widget,.providerSlot iframe,#fullList .providerSlot iframe,#majorList .providerSlot iframe{height:100%;width:100%;border:0;display:block}
+.providerLoading{position:absolute;left:5%;width:90%;top:42%;text-align:center;color:var(--soft);z-index:-1}
+.providerNote{font-size:13px;margin:14px 20px}
+.attribution button{padding:6px 9px;font-size:12px}
+#taSelect{max-width:100%;font-size:14px;background:var(--mint);color:var(--accent)}
+.usReleases{overflow:hidden}
+@media(max-width:650px){.usReleases{padding:12px 4px}.usReleases .spread{padding:0 8px;flex-wrap:wrap}.attribution a{font-size:11px;max-width:72%}#technical .providerSlot{height:550px}.market .line{flex-wrap:wrap}}

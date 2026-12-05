@@ -11,16 +11,17 @@
 <nav id="nav"><a href="index.html">Home</a><details class="drop"><summary>About</summary><div><a href="about.html">About Us</a><a href="why.html">Why Us</a><a href="vision.html">Our Vision</a></div></details><details class="drop"><summary>Services</summary><div><a href="funded.html">Funded Accounts</a><a href="risk.html">Risk Management</a><a href="education.html">Stock Market Education</a><a href="advisory.html">Advisory Services</a><a href="live.html">Live Trading</a></div></details><a href="lab.html">Market Lab</a><a href="charting.html">Charting</a><a href="calendar.html">Economic Calendar</a><a href="book.html">TWS Course Book</a></nav><a class="cta" href="contact.html">Contact ↗</a><button id="theme" aria-label="Toggle dark mode">☾</button><button id="menu" aria-expanded="false" aria-controls="nav">☰ Menu</button></div></header><main class="wrap"><div class="heading"><h1>Charting</h1><time id="clock"></time></div>
 <div class="desk">
 <section class="panel market">
-<div class="line"><h2 id="instrument"></h2><a id="external" target="_blank" rel="noopener">Investing.com ↗</a></div>
-<div class="freeMarket"><div class="freeWidget">
-<iframe title="Investing.com technical summary" width="300" height="510" src="https://ssltsw.investing.com/?lang=56&amp;tabs=3,2,1,4"></iframe>
-<small>Technical Summary Widget powered by <a href="https://in.investing.com/" rel="nofollow">Investing.com</a></small></div>
-<div class="freeInfo"><h2>Global markets</h2><p>Use the widget tabs to check international indices, gold and silver futures, or USD/INR. Quotes may be delayed.</p>
-<h3>Indian index charts</h3><p>Historical charts and daily performance on ChartMine</p>
-<a href="https://chartmine.ai/nifty-50/" target="_blank" rel="noopener">Nifty 50 ↗</a>
-<a href="https://chartmine.ai/bank-nifty/" target="_blank" rel="noopener">Bank Nifty ↗</a>
-<a href="https://chartmine.ai/sensex/" target="_blank" rel="noopener">Sensex ↗</a>
-</div></div><div id="quote" aria-live="polite"></div>
+<div class="line"><h2>Technical summary</h2><select id="taSelect" aria-label="Technical analysis instrument">
+<option value="OANDA:XAUUSD">Gold · XAU/USD</option><option value="OANDA:XAGUSD">Silver · XAG/USD</option>
+<option value="FX_IDC:USDINR">USD/INR</option><option value="TVC:DXY">Dollar Index</option>
+<option value="NSE:NIFTY">Nifty 50</option><option value="NSE:BANKNIFTY">Bank Nifty</option><option value="BSE:SENSEX">Sensex</option>
+<option value="TVC:DJI">Dow Jones</option><option value="NASDAQ:IXIC">Nasdaq Composite</option>
+<option value="COMEX:GC1!">Gold COMEX</option><option value="COMEX:SI1!">Silver COMEX</option>
+<option value="MCX:GOLD1!">Gold MCX</option><option value="MCX:SILVER1!">Silver MCX</option>
+<option value="MCX:GOLDM1!">Gold Mini MCX</option><option value="MCX:SILVERM1!">Silver Mini MCX</option>
+</select></div><div id="technical"></div>
+<p class="providerNote">Some exchanges limit embedded data. Use the TradingView link for the selected instrument if its rating is unavailable.</p>
+<div class="line"><h2 id="instrument"></h2><a id="external" target="_blank" rel="noopener">Investing.com ↗</a></div><div id="quote" aria-live="polite"></div>
 <canvas id="graph" height="300" hidden></canvas>
 <div id="directory"></div>
 <p id="status"></p></section>
