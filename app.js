@@ -120,7 +120,7 @@ const instruments=[
   ['SILVER','Silver MCX','MCX','search/?q=MCX%20Silver%20Futures']
 ].map(([id,name,exchange,path])=>({id,name,exchange,url:'https://in.investing.com/'+path}))
 const indian=instruments.filter(i=>['NSE','BSE','NSE IX','MCX'].includes(i.exchange))
-let selected=instruments[0]
+
 let quotes=new Map()
 let stamp=0
 const prices=new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:4})
@@ -137,7 +137,8 @@ for(let copy=0;copy<2;copy++){
   const group=add(el('ticker'),'div','')
   if(copy) group.setAttribute('aria-hidden','true')
   for(const item of indian){
-    const link=marketLink(group,item)
+    const link=el('workspaceChart') ? add(group,'a',item.name,'#symbolForm') : marketLink(group,item)
+    if(el('workspaceChart'))link.dataset.chartId=item.id
     if(copy) link.tabIndex=-1
     add(link,'span','').dataset.price=item.id
   }
@@ -147,59 +148,6 @@ el('pause').onclick=()=>{
   el('pause').textContent=paused?'▶':'Ⅱ'
   el('pause').setAttribute('aria-label',paused?'Play ticker':'Pause ticker')
 }
-function drawChart(points){
-  const canvas=el('graph')
-  const width=canvas.width=Math.max(320,canvas.clientWidth)*2
-  const height=canvas.height=600
-  const ctx=canvas.getContext('2d')
-  const low=Math.min(...points),high=Math.max(...points)
-  const y=value=>high===low?height/2:50+(high-value)/(high-low)*(height-100)
-  ctx.font='24px Arial'
-  ctx.fillStyle='#52675d'
-  ctx.strokeStyle='#dfe9e3'
-  for(let i=0;i<=4;i++){
-    const value=low+(high-low)*i/4
-    ctx.fillText(prices.format(value),8,y(value)+8)
-    ctx.fillRect(175,y(value),width-190,1)
-    if(low===high) break
-  }
-  ctx.beginPath()
-  points.forEach((v,i)=>ctx.lineTo(175+i*(width-200)/(points.length-1),y(v)))
-  ctx.strokeStyle=points.at(-1)>=points[0]?'#008448':'#bc3434'
-  ctx.lineWidth=4
-  ctx.stroke()
-}
-function showMarket(){
-  if(!el('choices')) return
-  const q=quotes.get(selected.id)
-  el('instrument').textContent=selected.name
-  el('external').href=selected.url
-  el('quote').textContent=q?format(q):'Explore markets'
-  for(const btn of el('choices').children) btn.setAttribute('aria-pressed',String(btn.dataset.id===selected.id))
-  const chart=q && Array.isArray(q.points) && q.points.length>=2 && q.points.length<=5000 && q.points.every(Number.isFinite)
-  el('graph').hidden=!chart
-  el('directory').hidden=!!chart
-  if(chart) drawChart(q.points)
-  el('status').textContent=q?(['TrueData','Twelve Data'].includes(q.provider)?q.provider:'Market feed')+' · '+new Date(q.observed?q.observed*1000:stamp).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST'+(chart?' · '+(q.interval||'Intraday'):''):'Watchlist links open the selected market on Investing.com. Confirm the contract and timestamp there.'
-}
-if(el('choices')){
-  for(const item of instruments){
-    const btn=add(el('choices'),'button','')
-    btn.dataset.id=item.id
-    add(btn,'span',item.name)
-    const tag=add(btn,'small',item.exchange)
-    tag.dataset.price=item.id
-    tag.dataset.fallback=item.exchange
-    btn.onclick=()=>{selected=item;showMarket();if(!quotes.has(item.id)) window.open(item.url,'_blank','noopener,noreferrer')}
-  }
-  for(const [title,items] of [['Indian indices',instruments.slice(0,4)],['US indices & currencies',instruments.slice(4,8)],['COMEX metals',instruments.slice(8,10)],['MCX metals',instruments.slice(10)]]){
-    const group=add(el('directory'),'section','')
-    add(group,'h3',title)
-    for(const item of items) marketLink(group,item)
-  }
-  showMarket()
-  window.addEventListener('resize',showMarket)
-}
 function refreshPrices(){
   window.dispatchEvent(new Event('prices'))
   for(const tag of document.querySelectorAll('[data-price]')){
@@ -207,7 +155,7 @@ function refreshPrices(){
     tag.textContent=format(q)||tag.dataset.fallback||''
     tag.className=q?.changePct<0?'down':q?.changePct>0?'up':''
   }
-  showMarket()
+
 }
 if(settings.marketStream||settings.snapshotURL){
   function ingest(message){
@@ -244,7 +192,37 @@ if(settings.marketStream||settings.snapshotURL){
 }
 
 function calendar(host,countries,impact){
-  tradingWidget(host,'events',{countryFilter:countries,importanceFilter:impact},'https://www.tradingview.com/economic-calendar/','Economic calendar')
+  host.replaceChildren()
+  const releases=impact==='1' ? settings.featuredEvents : settings.featuredEvents.concat(settings.otherEvents)
+  const upcoming=releases.filter(event=>countries.split(',').includes(event.country.toLowerCase()) && Date.parse(event.at)>Date.now())
+    .sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))
+  const fmt=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true})
+  const list=add(host,'div','')
+  list.className='twsAgenda'
+  for(const event of upcoming){
+    const row=add(list,'div','')
+    const time=add(row,'time',fmt.format(new Date(event.at))+' IST')
+    time.dateTime=event.at
+    add(row,'b',event.country==='IN'?'India':'US')
+    add(row,'strong',event.title)
+    add(row,'small',settings.featuredEvents.includes(event)?'High':'Other')
+  }
+  if(!upcoming.length)add(list,'p','No upcoming entries in the saved schedule. Check the full calendar below.')
+  const source='https://www.tradingview.com/economic-calendar/'
+  const link=add(host,'a','Full calendar on TradingView ↗',source)
+  link.target='_blank'
+  link.rel='noopener'
+  link.className='agendaLink'
+  if(host.id==='fullList'){
+    const panel=add(host,'details','')
+    add(panel,'summary','More releases and results · TradingView')
+    const view=add(panel,'div','')
+    panel.ontoggle=()=>{
+      if(panel.open && !view.children.length)tradingWidget(view,'events',{countryFilter:countries,importanceFilter:impact},source,'Economic calendar')
+    }
+  }
+  clearTimeout(host.nextRefresh)
+  if(upcoming.length)host.nextRefresh=setTimeout(()=>calendar(host,countries,impact),Math.min(2147483000,Math.max(1000,Date.parse(upcoming[0].at)-Date.now()+100)))
 }
 if(el('fullList')){
   const buttons=document.querySelectorAll('[data-country]')
@@ -374,45 +352,3 @@ new MutationObserver(()=>{
   if(el('majorList')?.children.length)calendar(el('majorList'),'in,us','1')
 }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
 
-if(el('workspaceChart')){
-  const room=document.querySelector('.chartRoom')
-  const input=el('symbolSearch')
-  const expand=el('expandChart')
-  const instrumentsList=Array.from(el('taSelect').options)
-  for(const item of instrumentsList){
-    el('symbols').append(new Option(item.textContent,item.value))
-  }
-  function openChart(symbol){
-    const url='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(symbol)
-    tradingWidget(el('workspaceChart'),'advanced-chart',{
-      symbol,autosize:true,interval:'15',timezone:'Asia/Kolkata',theme:widgetTheme(),
-      style:'1',allow_symbol_change:true,hide_side_toolbar:false,hide_top_toolbar:false,
-      withdateranges:true,save_image:true,hide_volume:false
-    },url,'Advanced chart')
-  }
-  input.oninput=()=>input.setCustomValidity('')
-  el('symbolForm').onsubmit=event=>{
-    event.preventDefault()
-    const query=input.value.trim().toUpperCase()
-    const match=instrumentsList.find(item=>item.textContent.toUpperCase()===query)
-    const symbol=match?.value || query
-    if(!/^(?:[A-Z0-9_]+:)?[A-Z0-9_&.!-]+$/.test(symbol)){
-      input.setCustomValidity('Choose a suggestion or use the search inside the chart for company names.')
-      input.reportValidity()
-      return
-    }
-    openChart(symbol)
-    input.value=''
-  }
-  function toggleSize(){
-    const large=room.classList.toggle('expanded')
-    expand.textContent=large?'Restore':'Expand'
-    expand.setAttribute('aria-pressed',String(large))
-    document.body.classList.toggle('chartExpanded',large)
-  }
-  expand.onclick=toggleSize
-  document.addEventListener('keydown',event=>{
-    if(event.key==='Escape' && room.classList.contains('expanded'))toggleSize()
-  })
-  openChart('OANDA:XAUUSD')
-}

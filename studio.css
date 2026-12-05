@@ -116,3 +116,19 @@ output{min-width:60px;text-align:right;font-variant-numeric:tabular-nums}
 .expanded #workspaceChart .providerSlot{flex:1;height:auto}
 .expanded .providerNote{display:none}
 @media(max-width:650px){.chartRoom{padding:8px}#symbolForm label{display:none}#symbolForm input{flex-basis:100%;font-size:16px}#symbolForm button{flex:1}}
+
+.twsAgenda{margin:14px 0;border:1px solid #709f8b55;border-radius:14px;box-shadow:0 6px 22px #0528190a;overflow:hidden}
+.twsAgenda>div{display:grid;grid-template-columns:2fr .6fr 2.5fr .6fr;gap:10px;align-items:center;padding:16px;font-size:14px}
+.twsAgenda>div+div{border-top:1px solid #709f8b42}
+.twsAgenda>div:nth-child(odd){background:#22945c09}
+.twsAgenda small{background:#41b87922;padding:5px 8px;border-radius:8px;text-align:center}
+.twsAgenda p,.agendaLink,#fullList summary{display:block;padding:14px}
+#fullList summary{cursor:pointer;font-weight:700}
+#fullList summary:before{content:'＋ '}
+#fullList details[open] summary:before{content:'− '}
+@media(max-width:760px){.twsAgenda>div{grid-template-columns:1fr auto;padding:12px;font-size:13px}}
+
+.chartRoom{scroll-margin-top:100px}
+#chartPicks{display:grid;gap:4px}
+#chartPicks button{padding:10px;text-align:left;color:inherit;background:transparent;border-bottom:1px solid #879e9344}
+#chartPicks button:hover{background:#149d6722}

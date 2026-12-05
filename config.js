@@ -10,7 +10,7 @@ const settings = {
   ordersURL: ""
 }
 
-// Featured times in IST. The embedded Investing.com calendar refreshes independently.
+// Featured times in IST. Selected releases. Review dates against the official calendars.
 settings.featuredEvents = [
   {country:'US',title:'Federal Reserve rate decision',at:'2026-12-10T00:30:00+05:30'},
   {country:'US',title:'FOMC press conference',at:'2026-12-10T01:00:00+05:30'},
@@ -18,6 +18,19 @@ settings.featuredEvents = [
   {country:'IN',title:'India Consumer Price Index',at:'2026-12-12T16:00:00+05:30'},
   {country:'US',title:'US Producer Price Index',at:'2026-12-15T19:00:00+05:30'},
   {country:'US',title:'FOMC meeting minutes',at:'2026-12-31T00:30:00+05:30'}
+]
+
+for(const date of ['2027-01-12','2027-02-12','2027-03-12']){
+  settings.featuredEvents.push({country:'IN',title:'India Consumer Price Index',at:date+'T16:00:00+05:30'})
+}
+for(const date of ['2027-01-13','2027-02-11','2027-03-10']){
+  settings.featuredEvents.push({country:'US',title:'US Consumer Price Index',at:date+'T19:00:00+05:30'})
+}
+settings.otherEvents=[
+  {country:'US',title:'Productivity and costs',at:'2026-12-08T19:00:00+05:30'},
+  {country:'US',title:'Real earnings',at:'2026-12-10T19:00:00+05:30'},
+  {country:'US',title:'Import and export prices',at:'2026-12-17T19:00:00+05:30'},
+  ...['2026-12-28','2027-01-28','2027-02-28'].map(date=>({country:'IN',title:'Index of Industrial Production',at:date+'T16:00:00+05:30'}))
 ]
 
 // Local exchange dates. Entries override the normal session, including weekends.

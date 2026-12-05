@@ -1,5 +1,5 @@
-const cacheName='tws-v14-'+self.registration.scope
-const assets=['index.html','lab.html','style.css','studio.css','studio.js','app.js','config.js','candles.js','land.js','manrope.woff2','inter.woff2','tws-logo.webp','founder.png','page1.jpg','icon192.png','icon512.png','manifest.webmanifest']
+const cacheName='tws-v16-'+self.registration.scope
+const assets=['charts16.js','charting.html','index.html','lab.html','style.css','studio.css','studio.js','app.js','config.js','candles.js','land.js','manrope.woff2','inter.woff2','tws-logo.webp','founder.png','page1.jpg','icon192.png','icon512.png','manifest.webmanifest']
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(assets))))
 self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url)
