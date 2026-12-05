@@ -1,13 +1,20 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Economic calendar | Trade With Saagar</title>
+<title>Economic Calendar | Trade With Saagar</title>
 <link rel="stylesheet" href="style.css"><script defer src="config.js"></script><script defer src="app.js"></script>
 </head><body>
-<header><div class="wrap bar"><a class="logo" href="index.html"><img src="tws-logo.webp" alt="Trade With Saagar since 2016"></a>
-<nav id="nav"><a href="index.html">Home</a><a href="markets.html">Markets</a><a href="metals.html">Gold & Silver</a><a href="calendar.html" aria-current="page">Economic Calendar</a><a href="news.html">Market News</a><a href="services.html">Our Services</a><a href="about.html">About Us</a></nav><a class="cta" href="contact.html">Contact Us ↗</a><button id="menu" aria-controls="nav" aria-expanded="false">☰ Menu</button></div></header>
-<main class="wrap"><div class="heading"><h1>Economic calendar</h1><time id="clock"></time></div>
-<section class="panel pad"><div class="line"><h2>Featured releases · IST</h2><select aria-label="Filter releases" id="filter"><option value="all">All events</option><option value="future">Upcoming</option><option value="past">Past</option></select></div>
-<p id="source"></p><div id="events"></div><p>Expand a release for possible effects on MCX Gold and Silver. Times can change.</p><a href="https://in.investing.com/economic-calendar/">Full calendar on Investing.com ↗</a></section></main>
-<footer><div class="wrap"><strong>Trade With Saagar</strong><a href="contact.html">Contact</a><a href="about.html#privacy">Privacy &amp; disclaimer</a><span>Educational use · Data may be delayed</span></div></footer>
-</body></html>
+<div id="india"><strong>India</strong><div id="ticker"></div><button id="pause" aria-label="Pause ticker">Ⅱ</button></div><header><div class="wrap bar"><a class="logo" href="index.html"><img src="tws-logo.webp" alt="Trade With Saagar since 2016"></a>
+<nav id="nav"><a href="index.html">Home</a><details class="drop"><summary>About</summary><div><a href="about.html">About Us</a><a href="why.html">Why Us</a><a href="vision.html">Our Vision</a></div></details><details class="drop"><summary>Services</summary><div><a href="funded.html">Funded Accounts</a><a href="risk.html">Risk Management</a><a href="education.html">Stock Market Education</a><a href="advisory.html">Advisory Services</a><a href="live.html">Live Trading</a></div></details><a href="calendar.html">Economic Calendar</a><a href="book.html">TWS Course Book</a></nav><a class="cta" href="contact.html">Contact ↗</a><button id="menu" aria-expanded="false" aria-controls="nav">☰ Menu</button></div></header><main class="wrap"><div class="heading"><h1>Economic calendar</h1><time id="clock"></time></div>
+<section class="eventHero" aria-label="Featured economic release">
+<div class="release"><div class="tag">HIGH IMPACT <span id="nation"></span></div>
+<h2 id="eventName">Economic calendar</h2><time id="eventTime"></time></div>
+<div class="countdown" role="timer" aria-label="Time until release"><div><b>00</b><small>Days</small></div><div><b>00</b><small>Hours</small></div><div><b>00</b><small>Minutes</small></div><div><b>00</b><small>Seconds</small></div></div>
+<a class="calendarLink" href="#schedule">View schedule ↓</a>
+</section>
+<section class="schedule" id="schedule"><div class="filters">
+<div id="countryFilter" role="group" aria-label="Country"><button data-country="14,5" aria-pressed="true">Both markets</button><button data-country="14" aria-pressed="false">India</button><button data-country="5" aria-pressed="false">United States</button></div>
+<label>Impact <select id="impactFilter"><option value="1,2,3">All levels</option><option value="2,3">Medium &amp; high</option><option value="3">High only</option></select></label>
+</div>
+<div id="fullList"></div></section></main>
+<footer><div class="wrap"><strong>TradeWithSaagar</strong><a href="contact.html">Contact</a><a href="about.html#privacy">Privacy &amp; disclaimer</a><span>Educational use · Market data may be delayed</span></div></footer></body></html>

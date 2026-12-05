@@ -193,7 +193,9 @@ if(settings.marketStream){
     let data
     try{data=JSON.parse(message.data)}catch{return}
     const at=Date.parse(data?.asOf)
-    if(!Number.isFinite(at)||at<=stamp||Math.abs(Date.now()-at)>90000||!Array.isArray(data.quotes)) return
+    if(!Number.isFinite(at)||at<=stamp||Math.abs(Date.now()-at)>90000) return
+    window.dispatchEvent(new CustomEvent("schedule",{detail:data}))
+    if(!Array.isArray(data.quotes)) return
     stamp=at
     quotes=new Map(data.quotes.filter(q=>Number.isFinite(q?.price)).map(q=>[q.id,q]))
     refreshPrices()
@@ -201,4 +203,74 @@ if(settings.marketStream){
   setInterval(()=>{
     if(quotes.size && Date.now()-stamp>90000){quotes.clear();refreshPrices()}
   },1000)
+}
+
+function calendar(host,countries,impact){
+  const embed='https://sslecal2.investing.com/?columns=exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous&features=datepicker,timeselector&countries='+countries+'&importance='+impact+'&calType=week&timeZone=23&lang=1'
+  const frame=document.createElement('iframe')
+  frame.title='Investing.com economic calendar in Indian Standard Time'
+  frame.src=embed
+  const scroller=document.createElement('div')
+  scroller.className='calendarScroll'
+  scroller.append(frame)
+  host.replaceChildren(scroller)
+  const caption=add(host,'div','')
+  caption.className='attribution'
+  add(caption,'a','Real Time Economic Calendar provided by Investing.com','https://www.investing.com/economic-calendar/').target='_blank'
+  add(caption,'a','Open in new tab ↗',embed).target='_blank'
+}
+if(el('fullList')){
+  const buttons=document.querySelectorAll('[data-country]')
+  const refreshCalendar=()=>{
+    const selectedCountry=document.querySelector('[data-country][aria-pressed=true]').dataset.country
+    calendar(el('fullList'),selectedCountry,el('impactFilter').value)
+  }
+  for(const btn of buttons) btn.onclick=()=>{
+    for(const item of buttons) item.setAttribute('aria-pressed',String(item===btn))
+    refreshCalendar()
+  }
+  el('impactFilter').onchange=refreshCalendar
+  refreshCalendar()
+}
+if(el('majorList')){
+  const panel=el('majorList').parentElement
+  panel.ontoggle=()=>{
+    if(panel.open && !el('majorList').children.length) calendar(el('majorList'),'14,5','3')
+  }
+}
+if(el('eventName')){
+  const digits=document.querySelectorAll('.countdown b')
+  const display=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true})
+  let liveEvents=[]
+  let updated=0
+  function countdown(){
+    const now=Date.now()
+    const fromFeed=updated && Math.abs(now-updated)<90000
+    const events=fromFeed?liveEvents:settings.featuredEvents
+    const next=events.filter(e=>e && ['US','IN'].includes(e.country) && e.title && Date.parse(e.at)>now).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))[0]
+    document.querySelector('.countdown').hidden=!next
+    if(!next){
+      el('nation').textContent='INDIA + US'
+      el('eventName').textContent='Economic releases'
+      el('eventTime').textContent='See the current schedule below'
+      if(el('majorList') && !el('majorList').children.length) el('majorList').parentElement.open=true
+      return
+    }
+    el('nation').textContent=(next.country==='IN'?'INDIA':'UNITED STATES')+(fromFeed?' · LIVE SCHEDULE':' · FEATURED')
+    el('eventName').textContent=next.title
+    el('eventTime').dateTime=next.at
+    el('eventTime').textContent=display.format(new Date(next.at))+' IST'
+    const s=Math.ceil((Date.parse(next.at)-now)/1000)
+    const values=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60]
+    digits.forEach((node,i)=>node.textContent=String(values[i]).padStart(2,'0'))
+  }
+  window.addEventListener('schedule',e=>{
+    const data=e.detail
+    if(!Array.isArray(data.events)||Date.parse(data.asOf)<=updated) return
+    updated=Date.parse(data.asOf)
+    liveEvents=data.events.filter(item=>item?.impact==='high'||item?.impact===3)
+    countdown()
+  })
+  countdown()
+  setInterval(countdown,1000)
 }
