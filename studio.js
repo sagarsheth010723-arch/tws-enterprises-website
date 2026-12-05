@@ -107,32 +107,6 @@ if(el('earth')){
   }
   tickMap()
   setInterval(tickMap,1000)
-  const controls=['NIFTY','BANKNIFTY','SENSEX'].map((id,i)=>{
-    const label=add(el('sliders'),'label',['Nifty 50','Bank Nifty','Sensex'][i])
-    return {id,output:add(label,'output','')}
-  })
-  function pulse(){
-    const available=Date.now()-stamp<90000 && controls.every(c=>Number.isFinite(quotes.get(c.id)?.changePct))
-    el('mode').textContent=available?'As of '+indianTime(stamp)+' IST':'Offline'
-    let total=0
-    for(const c of controls){
-      const value=quotes.get(c.id)?.changePct
-      c.output.textContent=Number.isFinite(value)?(value>0?'+':'')+value.toFixed(2)+'%':'N/A'
-      if(available) total+=value
-    }
-    document.querySelector('.meter').classList.toggle('unavailable',!available)
-    if(!available){
-      el('score').textContent='N/A'
-      el('feeling').textContent='Awaiting three current quotes'
-      return
-    }
-    const score=Math.max(0,Math.min(100,Math.round(50+25*total/3)))
-    el('score').textContent=score
-    el('needle').style.transform='rotate('+(-90+1.8*score)+'deg)'
-    el('feeling').textContent=score<=20?'Extreme fear':score<=40?'Fear':score<=60?'Neutral':score<=80?'Greed':'Extreme greed'
-  }
-  pulse()
-  window.addEventListener('prices',pulse)
 }
 if(el('quiz')){
   const ctx=el('quiz').getContext('2d')

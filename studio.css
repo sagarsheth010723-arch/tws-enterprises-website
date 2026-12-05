@@ -82,3 +82,14 @@ output{min-width:60px;text-align:right;font-variant-numeric:tabular-nums}
 .unavailable #score{font-size:34px;bottom:5px}
 .world .Holiday{color:#ffd28d}
 #sliders label{border-bottom:1px solid var(--edge);padding:6px 0}
+
+.indiaWidgets{display:grid;gap:12px;margin:16px 0;justify-items:center}
+.indiaWidgets iframe,.freeWidget iframe{display:block;max-width:100%;border:none;background:white;border-radius:10px;color-scheme:light}
+.freeMarket{display:flex;gap:28px;flex-wrap:wrap;padding:20px;align-items:center;justify-content:center}
+.freeWidget{max-width:100%;text-align:center;overflow:auto}
+.freeWidget iframe{min-width:300px}
+.freeInfo{flex:1;min-width:min(100%,220px)}
+.freeInfo a{display:block;padding:10px 0;border-top:1px solid var(--edge)}
+.world{display:flex;flex-direction:column;justify-content:center}
+.world .atlas{margin:auto}
+@media(max-width:480px){.freeMarket{padding:8px}.pulse.module{padding:15px 8px}.pulse .spread{padding:0 6px}.indiaWidgets iframe{height:226px}}

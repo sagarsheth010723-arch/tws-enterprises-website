@@ -180,7 +180,7 @@ function showMarket(){
   el('graph').hidden=!chart
   el('directory').hidden=!!chart
   if(chart) drawChart(q.points)
-  el('status').textContent=q?(['TrueData','Twelve Data'].includes(q.provider)?q.provider:'Market feed')+' · '+new Date(q.observed?q.observed*1000:stamp).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST'+(chart?' · '+(q.interval||'Intraday'):''):'Open an instrument on Investing.com to view prices. On-site quotes are offline.'
+  el('status').textContent=q?(['TrueData','Twelve Data'].includes(q.provider)?q.provider:'Market feed')+' · '+new Date(q.observed?q.observed*1000:stamp).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST'+(chart?' · '+(q.interval||'Intraday'):''):'Watchlist links open the selected market on Investing.com. Confirm the contract and timestamp there.'
 }
 if(el('choices')){
   for(const item of instruments){
@@ -190,7 +190,7 @@ if(el('choices')){
     const tag=add(btn,'small',item.exchange)
     tag.dataset.price=item.id
     tag.dataset.fallback=item.exchange
-    btn.onclick=()=>{selected=item;showMarket()}
+    btn.onclick=()=>{selected=item;showMarket();if(!quotes.has(item.id)) window.open(item.url,'_blank','noopener,noreferrer')}
   }
   for(const [title,items] of [['Indian indices',instruments.slice(0,4)],['US indices & currencies',instruments.slice(4,8)],['COMEX metals',instruments.slice(8,10)],['MCX metals',instruments.slice(10)]]){
     const group=add(el('directory'),'section','')
