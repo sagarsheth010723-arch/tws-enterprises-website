@@ -180,7 +180,7 @@ function showMarket(){
   el('graph').hidden=!chart
   el('directory').hidden=!!chart
   if(chart) drawChart(q.points)
-  el('status').textContent=q?'Investing.com · '+new Date(stamp).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST'+(chart?' · '+(q.interval||'Intraday'):''):'Open an instrument on Investing.com to view prices. On-site quotes are offline.'
+  el('status').textContent=q?(['TrueData','Twelve Data'].includes(q.provider)?q.provider:'Market feed')+' · '+new Date(q.observed?q.observed*1000:stamp).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST'+(chart?' · '+(q.interval||'Intraday'):''):'Open an instrument on Investing.com to view prices. On-site quotes are offline.'
 }
 if(el('choices')){
   for(const item of instruments){
@@ -218,7 +218,7 @@ if(settings.marketStream||settings.snapshotURL){
     window.dispatchEvent(new CustomEvent("schedule",{detail:data}))
     if(!Array.isArray(data.quotes)) return
     stamp=at
-    quotes=new Map(data.quotes.filter(q=>Number.isFinite(q?.price)).map(q=>[q.id,q]))
+    quotes=new Map(data.quotes.filter(q=>Number.isFinite(q?.price) && q.price>0 && (!q.observed || Math.abs(Date.now()-q.observed*1000)<90000)).map(q=>[q.id,q]))
     refreshPrices()
   }
   if(settings.marketStream){
@@ -235,7 +235,11 @@ if(settings.marketStream||settings.snapshotURL){
     poll()
   }
   setInterval(()=>{
-    if(quotes.size && Date.now()-stamp>90000){quotes.clear();refreshPrices()}
+    const before=quotes.size
+    for(const [id,q] of quotes){
+      if(Date.now()-(q.observed?q.observed*1000:stamp)>90000) quotes.delete(id)
+    }
+    if(before!==quotes.size)refreshPrices()
   },1000)
 }
 

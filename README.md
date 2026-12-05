@@ -1,15 +1,13 @@
-# TradeWithSaagar V10
+# TradeWithSaagar V11
 Extract this archive into the publishing root. Keep your CNAME and existing deployment settings. Public settings live in config.js. Do not publish server secrets, the order sheet or the full PDF.
-Use the private setup package to enable the Razorpay option and market feed. Live prices require a licensed provider. Pulse is offline until all three Indian index changes arrive. Chart input schema follows below.
+Checkout pending. Use the private market connector for quotes. Live prices require a licensed provider. Pulse is offline until all three Indian index changes arrive. Chart input schema follows below.
 Map exceptions cover December 2026 for NSE and December 2026 through December 2027 for NYSE, LSE and Tokyo. Update settings.sessions with new notices. Dates are local to each exchange.
 https://www.nyse.com/markets/hours-calendars
 https://www.londonstockexchange.com/en/resources/markets-products/business-days
 https://www.jpx.co.jp/english/corporate/about-jpx/calendar/
 https://www.nseindia.com/resources/exchange-communication-holidays
 
-Live mode needs authorised Investing.com data and an HTTPS server bridge. Request terms, exchange coverage and permissions at tools@investing.com. In config.js set marketStream to your bridge URL. Never put credentials in public files. This input schema belongs to this site, not to Investing.com.
-
-Send a full server-sent event snapshot every 30 seconds with asOf (current ISO timestamp) and quotes (array). Each quote needs id, numeric price, optional numeric changePct, interval label, and points (2 to 5000 evenly spaced numeric prices, oldest first). Only transmit fresh data. The site removes prices after 90 seconds without a fresh snapshot.
+Set snapshotURL to the deployed HTTPS /quotes endpoint for the alternative provider connector. Leave marketStream blank. Keep all passwords and API keys off GitHub.
 IDs: NIFTY BANKNIFTY SENSEX GIFTNIFTY DJI IXIC USDINR DXY GC SI GOLDM SILVERM GOLD SILVER.
 
 V7 calendar
