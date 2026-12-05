@@ -1,3 +1,6 @@
+# V8
+Upload the extracted files together, including charting.html. Charts and watchlist are on Charting. Home contains releases and the course sample.
+
 # TWS V6
 Extract to the GitHub Pages root. This replaces the dashboard and navigation strip. Keep your domain configuration and any local checkout settings.
 

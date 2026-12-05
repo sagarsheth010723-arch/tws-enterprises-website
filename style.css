@@ -176,3 +176,12 @@ form{margin-top:25px}
 .calendarScroll{overflow:auto;background:white}
 .calendarScroll iframe{min-width:660px}
 @media(max-width:710px){.calendarScroll:before{content:"Swipe to see all columns →";display:block;padding:9px 14px;font-size:12px;color:#38604a}}
+
+.homeBook{display:flex;align-items:center;gap:clamp(26px,5vw,80px);border:1px solid #cfdfd5;border-radius:18px;padding:36px 6%;background:linear-gradient(110deg,#e0f2e5,white 55%);box-shadow:0 8px 24px #113b290a}
+.homeBook img{display:block;width:clamp(155px,14vw,202px);box-shadow:0 10px 24px #123d2930;transform:rotate(-4deg)}
+.homeBook small{font-weight:700;letter-spacing:1.6px;color:#07643b}
+.homeBook h2{font-size:clamp(28px,3vw,44px);line-height:1.1;margin:12px 0}
+.homeBook p{max-width:550px;font-size:17px;line-height:1.6}
+.homeBook .cta{display:inline-block;margin-top:6px}
+@media(max-width:630px){.homeBook{flex-direction:column;text-align:center;padding:26px 16px}.homeBook img{width:125px}.homeBook p{font-size:15px}}
+@media(min-width:1141px) and (max-width:1280px){nav{gap:14px}}
