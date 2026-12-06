@@ -1,4 +1,13 @@
-# TradeWithSaagar V17
+# TWS V18 release automation
+
+1. Extract into the root of a public GitHub Pages repository. Include .github/workflows/releases.yml. If the browser uploader skips hidden folders, use GitHub Add file > Create new file and enter that exact path, then paste the YAML. Use the default branch for the site and allow GitHub Actions to write results.json. Branch protection may block bot commits.
+2. For a custom domain set the repository constant in releases.js to 'OWNER/REPO'. Standard github.io project URLs detect this automatically. Results are read from the public default branch. After direct bot commits the Pages copy may lag.
+3. In Actions select TWS economic releases > Run workflow. Check logs for warnings. Before the first release an empty results.json is expected. This is scheduled free public-repo automation. GitHub can delay or disable inactive schedules. Check the workflow periodically.
+4. Before each release edit forecast in events.json. Enter numeric percentages without percent signs in labels order. For example a forecast of 2.5 percent is [2.5]. For productivity use [productivity, unit labor costs], both quarterly annualized. Use the consensus available before publication. Editing later recalculates the historical comparison. Keep null for unknown readings.
+5. For India CPI also enter previous and actual as single-number arrays from MoSPI. The US Q3 revision uses the dated BLS bulletin, and US CPI uses CUUR0000SA0 unadjusted over 12 months. Unrecognized or unavailable releases remain pending. The first successful observation is saved. Check against official releases before relying on a result.
+6. Home shows the latest supported release and Calendar shows history plus the next tracked event. The browser checks saved results every minute. Collection runs on scheduled dates starting 13:32 UTC and retries daily at 18:17 UTC. GitHub and upstream delays apply. Extend events.json, config.js and workflow dates after March 2027. Other events retain educational scenarios.
+
+# TradeWithSaagar V18
 Extract the ZIP and upload its contents to the GitHub Pages publishing folder with index.html at the root. Preserve your custom domain settings and CNAME. Refresh once after the new service worker installs.
 
 Charting uses TradingView Technical Analysis. The TradingView calendar defaults to India and the US. Widget data and symbol availability depend on the provider and exchange. Use Reload or the provider link if blocked. Check the timezone shown by each widget.
@@ -9,4 +18,4 @@ ChartMine supplies daily India summaries. On Charting the watchlist and ticker s
 
 Charting opens XAUUSD at 15 minutes in IST. Use the chart symbol search for the full provider directory. The separate technical summary has its own selector. Reload resets the chart to the last symbol submitted from the TWS form.
 
-Market impact guides cover the saved TWS schedule. The conditional scenarios are editorial and do not ingest actual releases or consensus. New event titles need matching entries in impactGuides in app.js.
+Market impact guides cover the saved TWS schedule. The event guides are separate from release comparisons. New event titles need matching entries in impactGuides in app.js.

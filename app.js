@@ -268,7 +268,7 @@ function addImpact(row,event){
     add(item,'p',reaction)
   }
   add(panel,'p',mixed)
-  add(panel,'small','TWS educational scenarios · Actual results and forecasts are not tracked here.')
+  add(panel,'small','TWS educational scenarios · See Release results for supported data.')
 }
 
 function calendar(host,countries,impact){

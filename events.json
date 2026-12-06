@@ -1,0 +1,196 @@
+{
+  "us-q3": {
+    "title": "US Productivity and costs · Q3 revision",
+    "at": "2026-12-08T19:00:00+05:30",
+    "auto": true,
+    "labels": [
+      "Productivity QoQ annualized",
+      "Unit labor costs QoQ annualized"
+    ],
+    "previous": [
+      3.6,
+      -0.7
+    ],
+    "forecast": [
+      null,
+      null
+    ],
+    "source": "https://www.bls.gov/news.release/archives/prod2_12082026.htm"
+  },
+  "US-11": {
+    "title": "US CPI · 2026-11",
+    "at": "2026-12-10T19:00:00+05:30",
+    "auto": true,
+    "period": [
+      2026,
+      11
+    ],
+    "labels": [
+      "Headline CPI YoY"
+    ],
+    "previous": [
+      null
+    ],
+    "forecast": [
+      null
+    ],
+    "actual": [
+      null
+    ],
+    "source": "https://www.bls.gov/cpi/"
+  },
+  "India-11": {
+    "title": "India CPI · 2026-11",
+    "at": "2026-12-12T16:00:00+05:30",
+    "auto": false,
+    "period": [
+      2026,
+      11
+    ],
+    "labels": [
+      "Headline CPI YoY"
+    ],
+    "previous": [
+      null
+    ],
+    "forecast": [
+      null
+    ],
+    "actual": [
+      null
+    ],
+    "source": "https://www.mospi.gov.in/"
+  },
+  "US-12": {
+    "title": "US CPI · 2026-12",
+    "at": "2027-01-13T19:00:00+05:30",
+    "auto": true,
+    "period": [
+      2026,
+      12
+    ],
+    "labels": [
+      "Headline CPI YoY"
+    ],
+    "previous": [
+      null
+    ],
+    "forecast": [
+      null
+    ],
+    "actual": [
+      null
+    ],
+    "source": "https://www.bls.gov/cpi/"
+  },
+  "India-12": {
+    "title": "India CPI · 2026-12",
+    "at": "2027-01-12T16:00:00+05:30",
+    "auto": false,
+    "period": [
+      2026,
+      12
+    ],
+    "labels": [
+      "Headline CPI YoY"
+    ],
+    "previous": [
+      null
+    ],
+    "forecast": [
+      null
+    ],
+    "actual": [
+      null
+    ],
+    "source": "https://www.mospi.gov.in/"
+  },
+  "US-1": {
+    "title": "US CPI · 2027-01",
+    "at": "2027-02-11T19:00:00+05:30",
+    "auto": true,
+    "period": [
+      2027,
+      1
+    ],
+    "labels": [
+      "Headline CPI YoY"
+    ],
+    "previous": [
+      null
+    ],
+    "forecast": [
+      null
+    ],
+    "actual": [
+      null
+    ],
+    "source": "https://www.bls.gov/cpi/"
+  },
+  "India-1": {
+    "title": "India CPI · 2027-01",
+    "at": "2027-02-12T16:00:00+05:30",
+    "auto": false,
+    "period": [
+      2027,
+      1
+    ],
+    "labels": [
+      "Headline CPI YoY"
+    ],
+    "previous": [
+      null
+    ],
+    "forecast": [
+      null
+    ],
+    "actual": [
+      null
+    ],
+    "source": "https://www.mospi.gov.in/"
+  },
+  "US-2": {
+    "title": "US CPI · 2027-02",
+    "at": "2027-03-10T19:00:00+05:30",
+    "auto": true,
+    "period": [
+      2027,
+      2
+    ],
+    "labels": [
+      "Headline CPI YoY"
+    ],
+    "previous": [
+      null
+    ],
+    "forecast": [
+      null
+    ],
+    "actual": [
+      null
+    ],
+    "source": "https://www.bls.gov/cpi/"
+  },
+  "India-2": {
+    "title": "India CPI · 2027-02",
+    "at": "2027-03-12T16:00:00+05:30",
+    "auto": false,
+    "period": [
+      2027,
+      2
+    ],
+    "labels": [
+      "Headline CPI YoY"
+    ],
+    "previous": [
+      null
+    ],
+    "forecast": [
+      null
+    ],
+    "actual": [
+      null
+    ],
+    "source": "https://www.mospi.gov.in/"
+  }
+}
