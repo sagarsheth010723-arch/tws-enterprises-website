@@ -191,6 +191,86 @@ if(settings.marketStream||settings.snapshotURL){
   },1000)
 }
 
+const impactGuides={
+  'Productivity and costs':[
+    'Compare the revised figures with expectations. Faster output per hour can absorb higher wages, so read both numbers together.',
+    'Unit labor costs above forecast, productivity weaker',
+    'Unit labor costs below forecast, productivity stronger',
+    'If both rise, check whether US yields and the Dollar Index (DXY) agree before reading a direction. A small revision may have little effect.'
+  ],
+  'Federal Reserve rate decision':[
+    'Compare the rate decision and projected rate path with what markets had priced in.',
+    'Higher rates or fewer cuts than expected','Lower rates or more cuts than expected',
+    'Even an unchanged rate can move markets. The press conference may reverse the first reaction.'
+  ],
+  'FOMC press conference':[
+    'Listen for how the Fed Chair balances inflation and employment risks against the earlier statement.',
+    'More emphasis on persistent inflation','More concern about slowing employment',
+    'Watch the two-year Treasury yield during the Q&A. Early moves can reverse.'
+  ],
+  'FOMC meeting minutes':[
+    'Look for differences between the earlier meeting discussion and current market expectations.',
+    'More support for keeping rates elevated','Broader support for easing',
+    'New inflation or jobs data since the meeting may outweigh the minutes.'
+  ],
+  'US Consumer Price Index':[
+    'Compare monthly headline and core inflation with forecasts. Check whether shelter and services confirm the surprise.',
+    'Core inflation above forecast','Core inflation below forecast',
+    'A fuel-driven headline surprise may fade if core inflation moves the other way.'
+  ],
+  'US Producer Price Index':[
+    'Check whether producer price changes extend beyond energy to core goods and services.',
+    'Broad price pressure above forecast','Core producer prices softer than forecast',
+    'Producer costs may be absorbed by firms. The effect on consumer inflation can be limited.'
+  ],
+  'Import and export prices':[
+    'Separate fuel from nonfuel imports. Export prices also reflect foreign demand.',
+    'Broad import inflation above forecast','Nonfuel import prices below forecast',
+    'An oil-only move may have little effect on US rates. Higher oil costs can independently weigh on the rupee.'
+  ],
+  'Real earnings':[
+    'Real earnings measure purchasing power after inflation. Check hours worked and the CPI release at the same time.',
+    'Stronger real earnings and firm demand','Weaker real earnings and softer demand',
+    'Higher real pay driven by lower inflation can support equities and gold together. CPI may dominate.',
+    'Stronger spending could support Nifty and industrial silver. If US yields rise, gold may soften and USD/INR may rise.',
+    'Slower spending could weigh on equities and silver. Falling real yields may support gold, while safe-haven dollar demand could lift USD/INR.'
+  ],
+  'India Consumer Price Index':[
+    'Compare inflation with consensus and check whether food prices or broader costs drove the surprise.',
+    'Inflation above forecast','Inflation below forecast',
+    'Food volatility can fade. Watch Indian bond yields and the rupee before interpreting the move.',
+    'Fewer expected RBI cuts may pressure Nifty and Bank Nifty. If higher yields strengthen the rupee, USD/INR and MCX metals may ease.',
+    'More room for RBI cuts may support rate-sensitive shares. If the rupee weakens, higher USD/INR can lift MCX gold and silver.'
+  ],
+  'Index of Industrial Production':[
+    'Compare output growth with expectations and check manufacturing, mining and electricity separately.',
+    'Broad industrial growth above forecast','Output below forecast',
+    'Base effects can distort annual growth. Global industrial demand generally matters more for silver.',
+    'Cyclical shares and credit demand may benefit. A firmer rupee could lower USD/INR and limit MCX gains even if silver demand improves.',
+    'Cyclical shares may weaken. If USD/INR rises, rupee weakness could cushion local silver losses and support MCX gold.'
+  ]
+}
+function addImpact(row,event){
+  const guide=impactGuides[event.title]
+  if(!guide)return
+  const [focus,first,second,mixed,
+    firstMove='If US real yields and DXY rise, gold and silver may fall. USD/INR may rise, cushioning losses on MCX. Nifty and Bank Nifty could face pressure at the next open.',
+    secondMove='If US real yields and DXY fall, gold and silver may gain. Lower USD/INR could trim MCX gains. Nifty and Bank Nifty may benefit if growth concerns stay muted.']=guide
+  const panel=add(row,'details','')
+  panel.className='impactGuide'
+  const toggle=add(panel,'summary','Market impact')
+  toggle.setAttribute('aria-label','Market impact for '+event.title)
+  add(panel,'p',focus)
+  const grid=add(panel,'div','')
+  for(const [condition,reaction] of [[first,firstMove],[second,secondMove]]){
+    const item=add(grid,'section','')
+    add(item,'h4',condition)
+    add(item,'p',reaction)
+  }
+  add(panel,'p',mixed)
+  add(panel,'small','TWS educational scenarios · Actual results and forecasts are not tracked here.')
+}
+
 function calendar(host,countries,impact){
   host.replaceChildren()
   const releases=impact==='1' ? settings.featuredEvents : settings.featuredEvents.concat(settings.otherEvents)
@@ -206,6 +286,7 @@ function calendar(host,countries,impact){
     add(row,'b',event.country==='IN'?'India':'US')
     add(row,'strong',event.title)
     add(row,'small',settings.featuredEvents.includes(event)?'High':'Other')
+    addImpact(row,event)
   }
   if(!upcoming.length)add(list,'p','No upcoming entries in the saved schedule. Check the full calendar below.')
   const source='https://www.tradingview.com/economic-calendar/'

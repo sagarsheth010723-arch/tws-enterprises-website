@@ -132,3 +132,14 @@ output{min-width:60px;text-align:right;font-variant-numeric:tabular-nums}
 #chartPicks{display:grid;gap:4px}
 #chartPicks button{padding:10px;text-align:left;color:inherit;background:transparent;border-bottom:1px solid #879e9344}
 #chartPicks button:hover{background:#149d6722}
+
+.twsAgenda .impactGuide{grid-column:1/-1;min-width:0;text-align:left;font-size:14px;line-height:1.55;color:inherit}
+#fullList .impactGuide summary,#majorList .impactGuide summary{display:block;width:fit-content;cursor:pointer;padding:4px 0;font-size:14px;font-weight:700;color:var(--accent)}
+#majorList .impactGuide summary:before{content:'＋ '}
+#majorList .impactGuide[open] summary:before{content:'− '}
+.impactGuide>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.impactGuide section{background:#38aa7810;border-left:3px solid #32996f;border-radius:6px;padding:12px}
+.impactGuide section:first-child{border-color:#c38f35;background:#c38f3510}
+.twsAgenda .impactGuide p,.impactGuide h4{margin:5px 0;padding:0;color:inherit;font-size:14px}
+.twsAgenda .impactGuide>p{margin:10px 0}
+.twsAgenda .impactGuide small{display:block;text-align:left;background:none;padding:0;font-size:12px}
