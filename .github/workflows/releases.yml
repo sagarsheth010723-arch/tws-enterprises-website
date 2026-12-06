@@ -1,0 +1,36 @@
+name: TWS economic releases
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '32,42,52 13 8,10,11,13 1,2,3,12 *'
+    - cron: '7,37 14,15 8,10,11,13 1,2,3,12 *'
+    - cron: '17 18 * * *'
+
+permissions:
+  contents: write
+
+concurrency: tws-releases
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch economic data
+        run: python3 update.py
+
+      - name: Save confirmed readings
+        run: |
+          if git diff --quiet -- results.json; then
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results.json
+          git commit -m "Update TWS economic readings"
+          git push
