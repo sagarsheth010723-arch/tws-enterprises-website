@@ -17,7 +17,8 @@ document.onclick=e=>{
   for(const item of document.querySelectorAll('.drop')) if(!item.contains(e.target)) item.open=false
 }
 document.onkeydown=e=>{
-  if(e.key==='Escape'){
+  if(e.key==='Escape' && el('nav').classList.contains('show')){
+    el('menu').focus()
     menu(false)
     for(const item of document.querySelectorAll('.drop')) item.open=false
   }

@@ -44,3 +44,6 @@ settings.sessions = {
 
 // Optional authorised public-display MCX contract feed. See README for format.
 settings.mcxSnapshotURL = ''
+
+// HTTPS EventSource relay with public-display rights for the configured instruments.
+settings.sessionQuoteStream = ''

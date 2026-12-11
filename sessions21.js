@@ -12,6 +12,41 @@
   }
   const get=id=>document.getElementById(id)
   let active='NSE',metals=false
+  const latest = new Map()
+  const quoteTime = new Intl.DateTimeFormat('en-IN', {timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})
+  const priceFormat = new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:4})
+  function refreshQuotes(){
+    const box=get('sessionPrices')
+    if(!box)return
+    const now=Date.now()
+    const rows=[]
+    for(const [id,q] of latest){
+      if(q.timestamp>now || now-q.timestamp>=5000){latest.delete(id);continue}
+      if(q.session!==active || metals)continue
+      const row=document.createElement('p')
+      row.textContent=q.symbol+' · '+priceFormat.format(q.price)+' '+q.unit+' · '+q.provider+' · '+quoteTime.format(q.timestamp)+' IST'
+      rows.push(row)
+    }
+    box.replaceChildren(...rows)
+    get('quoteStatus').textContent=rows.length?'Exchange ticks · trade times in IST':'Verified quotes unavailable. Check the exchange for its latest published reading.'
+  }
+  if(settings.sessionQuoteStream && /^https:\/\//.test(settings.sessionQuoteStream)){
+    const source=new EventSource(settings.sessionQuoteStream)
+    source.onmessage=event=>{
+      try{
+        const q=JSON.parse(event.data)
+        if(!Object.hasOwn(markets,q.session)||typeof q.symbol!=='string'||!q.symbol.trim())return
+        const key=q.session+'|'+q.symbol
+        if(q.mode!=='realtime'||q.trading!==true||!q.provider||!q.unit||!Number.isFinite(q.price)||q.price<=0||!Number.isInteger(q.timestamp)){
+          latest.delete(key)
+        }else if(!latest.has(key)||latest.get(key).timestamp<=q.timestamp){latest.set(key,q)}
+        refreshQuotes()
+      }catch{latest.clear();refreshQuotes()}
+    }
+    source.onerror=()=>{latest.clear();refreshQuotes()}
+    document.addEventListener('visibilitychange',()=>{latest.clear();refreshQuotes()})
+    setInterval(refreshQuotes,500)
+  }
   function display(){
     const [name,links]=markets[active]
     get('marketName').textContent=metals?'MCX metals':name+' market'
@@ -36,7 +71,11 @@
       a.href=url;a.target='_blank';a.rel='noopener';a.textContent=title+' ↗';a.className='cta'
       list.append(a)
     }
-    box.replaceChildren(message,list)
+    message.id='quoteStatus'
+    const ticks=document.createElement('div')
+    ticks.id='sessionPrices'
+    box.replaceChildren(message,ticks,list)
+    refreshQuotes()
     get('deskBody').hidden=true
   }
   document.addEventListener('tws-exchange',event=>{

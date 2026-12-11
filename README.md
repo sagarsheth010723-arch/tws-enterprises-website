@@ -1,4 +1,10 @@
-# TradeWithSaagar V22 · Market data correction
+# TradeWithSaagar V23
+
+Upload the extracted files at the Pages publishing root, including the existing economic-releases workflow. MENU contains About, Services, Tools, Course Book and Contact. Tools groups Market Lab, Charting and Economic Calendar.
+
+Global Sessions can read an HTTPS Server-Sent Events relay configured in config.js as settings.sessionQuoteStream. Supply an endpoint operated by a provider or publisher entitled to display the instruments on your public domain. Keep vendor credentials on the server. The relay must permit the site's origin, use text/event-stream, disable proxy buffering, and emit one JSON object per default message. Required fields are session (NSE for Indian cash including BSE, NYSE for US, LSE for London, TSE for Tokyo), symbol (exchange-qualified name), provider, unit (currency or index points), price (positive number), timestamp (original exchange tick time in epoch milliseconds), mode (realtime) and trading (boolean). The relay must validate source, market state, exchange timestamp and entitlements upstream. No cached snapshots or indicative CFD substitutions. Browser hides ticks aged five seconds, clears disconnected feeds and refreshes when switching exchanges. MCX links directly to the exchange. The distributed configuration has no production feed connected.
+
+## V22 background
 
 Upload the ZIP contents over V21 without deleting unrelated repository files. The dashboard displays official exchange links and scheduled hours. A confirmed public-display feed is required to resume on-site prices and rankings. The old provider, closing snapshot and device price observations are excluded. TradingView charts display provider-controlled data. The Market Lab is for historical practice and hypothetical scenarios.
 
@@ -11,7 +17,7 @@ Upload the ZIP contents over V21 without deleting unrelated repository files. Th
 5. For India CPI also enter previous and actual as single-number arrays from MoSPI. The US Q3 revision uses the dated BLS bulletin, and US CPI uses CUUR0000SA0 unadjusted over 12 months. Unrecognized or unavailable releases remain pending. The first successful observation is saved. Check against official releases before relying on a result.
 6. Home shows the latest supported release and Calendar shows history plus the next tracked event. The browser checks saved results every minute. Collection runs on scheduled dates starting 13:32 UTC and retries daily at 18:17 UTC. GitHub and upstream delays apply. Extend events.json, config.js and workflow dates after March 2027. Other events retain educational scenarios.
 
-# TradeWithSaagar V18
+## Earlier deployment notes
 Extract the ZIP and upload its contents to the GitHub Pages publishing folder with index.html at the root. Preserve your custom domain settings and CNAME. Refresh once after the new service worker installs.
 
 Charting uses TradingView Technical Analysis. The TradingView calendar defaults to India and the US. Widget data and symbol availability depend on the provider and exchange. Use Reload or the provider link if blocked. Check the timezone shown by each widget.
@@ -23,3 +29,4 @@ ChartMine supplies daily India summaries. On Charting the watchlist and ticker s
 Charting opens XAUUSD at 15 minutes in IST. Use the chart symbol search for the full provider directory. The separate technical summary has its own selector. Reload resets the chart to the last symbol submitted from the TWS form.
 
 Market impact guides cover the saved TWS schedule. The event guides are separate from release comparisons. New event titles need matching entries in impactGuides in app.js.
+

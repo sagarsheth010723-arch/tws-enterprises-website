@@ -1,0 +1,32 @@
+header .bar{position:relative;justify-content:flex-start}
+header #theme{margin-left:auto}
+header #menu{display:inline-flex;align-items:center;letter-spacing:.08em;padding:10px 16px;background:var(--text);color:var(--paper);border-radius:9px;font-weight:750;border:0}
+header #nav{display:none;position:absolute;top:calc(100% - 2px);left:auto;right:0;width:min(340px,100%);max-height:70vh;overflow:auto;background:var(--paper);color:var(--text);padding:14px;border:1px solid var(--edge);border-radius:16px;box-shadow:0 24px 44px #03271832}
+header #nav.show{display:grid;align-items:stretch;justify-content:stretch;gap:3px}
+header #nav a,header #nav summary{display:flex;justify-content:space-between;padding:11px 14px;color:var(--text);font-weight:620;line-height:1.45}
+header #nav .drop div{position:static;width:auto;margin-left:14px;background:var(--mint);box-shadow:none;border:0}
+.editorial23{padding-block:clamp(20px,4vw,52px)}
+.mast23{isolation:isolate;position:relative;overflow:hidden;background:linear-gradient(120deg,#062e28,#105741 72%,#16804f);color:white;display:grid;grid-template-columns:minmax(0,1fr) 28%;align-items:center;border-radius:20px;min-height:238px;padding:clamp(24px,4vw,64px);gap:20px}
+.mast23 h1{color:white;margin:.22em 0;font-size:clamp(28px,4.5vw,62px);line-height:1.08;letter-spacing:-.045em}
+.mast23 p,.mast23 .lead23{color:#e0f6e8;margin:0}.mast23 p:first-child{font-weight:700;letter-spacing:.06em}
+.mast23 .lead23{font-size:clamp(16px,2vw,24px);max-width:36em}
+.art23{display:grid;place-items:center;position:relative;min-height:150px;background:repeating-radial-gradient(ellipse at center,transparent 0 16px,#c1ffd524 17px 18px,transparent 19px 27px);border-radius:50%}
+.art23 span{font:700 clamp(38px,7vw,92px) Manrope,sans-serif;color:#c7fba6;transform:rotate(-7deg);animation:unfold23 .8s ease-out both}
+.art23 img{width:135px;height:150px;object-fit:cover;object-position:top;border-radius:70px 70px 15px 15px}
+.story23{max-width:950px;margin:clamp(16px,3vw,32px) auto;padding:clamp(20px,4vw,58px);background:var(--paper);border:1px solid var(--edge);border-radius:20px;box-shadow:0 12px 36px #07351f0b;animation:unfold23 .5s ease-out both}
+.story23 p,.story23 li{font-size:clamp(15px,1.35vw,18px);line-height:1.72;color:var(--text)}.story23 h2{margin:1.5em 0 .7em}.story23 h3{margin:0}
+.story23 .topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));padding:0;gap:10px;list-style:none}
+.topics li,.item23{background:var(--mint);padding:14px 18px;border-left:3px solid var(--accent);border-radius:0 10px 10px 0}
+.item23{margin:12px 0}.item23 p{margin:.35em 0}.fundTable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.fundTable :is(td,th){padding:12px 8px;text-align:right;border-bottom:1px solid var(--edge)}.fundTable th{background:var(--mint)}
+.story23 .cta{display:inline-flex;margin-top:10px}
+@keyframes unfold23{from{opacity:.1;translate:0 8px}to{opacity:1;translate:0}}
+@media(max-width:650px){.mast23{grid-template-columns:1fr;min-height:auto}.art23{position:absolute;right:-10%;top:-10%;width:50%;opacity:.12;z-index:-1}.story23{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+.tone1 .art23,.tone6 .art23{border:1px dashed #b5edab6b;outline:1px solid #b5edab40;outline-offset:7px}
+.tone2 .art23,.tone5 .art23{border-radius:10px;background:repeating-linear-gradient(0deg,transparent 0 22px,#c1ffd527 23px 24px),repeating-linear-gradient(90deg,transparent 0 22px,#c1ffd527 23px 24px)}
+.tone3 .art23{border-radius:15px;border:1px solid #d4ffc247;box-shadow:-9px 9px 0 #165942,-10px 10px 0 #cafabb69,-18px 18px 0 #15563f,-19px 19px 0 #cafabb45}
+.tone4 .art23,.tone9 .art23{clip-path:polygon(50% 0,90% 16%,84% 68%,50% 100%,16% 68%,10% 16%);background:linear-gradient(140deg,#418e6a,#114536)}
+.tone7 .art23{background:conic-gradient(from 35deg,#a6e39f 0% 33%,#67b891 33% 58%,#338163 58% 83%,#235a4a 83%);width:145px;height:145px;min-height:0;justify-self:center}
+.tone7 .art23 span{font-size:0;width:94px;height:94px;border-radius:50%;background:#124a39}
+.tone8 .art23{border-radius:12px;background:repeating-linear-gradient(90deg,transparent 0 14px,#c1ffd51d 15px 16px);border:1px solid #94e7bd65}
