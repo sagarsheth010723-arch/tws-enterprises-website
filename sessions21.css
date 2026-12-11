@@ -29,3 +29,6 @@
 .singlePulse{margin-bottom:22px}.singlePulse .indiaWidgets{display:flex;gap:16px;flex-wrap:wrap}.singlePulse iframe{max-width:100%}
 @media(max-width:900px){.mdColumns,.mdSplit{grid-template-columns:1fr}.mdColumns .world .atlas{max-width:330px}.mdHead{grid-template-columns:1fr;gap:0}.levels21{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}}
 #marketDesk{scroll-margin-top:110px}.breadth21 i{display:block;position:static;border-radius:0;min-width:0;height:100%;transform:none}
+#sessionPrices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:12px;margin:12px 0 18px}
+#sessionPrices .instrument24{background:var(--paper);border:1px solid var(--edge);border-top:3px solid var(--accent);padding:16px;border-radius:12px;min-width:0;box-shadow:0 4px 12px #18382b0b}
+.instrument24 h4{margin:0;font-size:15px}.instrument24 strong{display:block;margin:12px 0 8px;color:var(--text);font:750 clamp(21px,2vw,30px) Manrope,sans-serif;font-variant-numeric:tabular-nums}.instrument24 small{color:var(--soft);overflow-wrap:anywhere}

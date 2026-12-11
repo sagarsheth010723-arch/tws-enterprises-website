@@ -19,16 +19,38 @@
     const box=get('sessionPrices')
     if(!box)return
     const now=Date.now()
-    const rows=[]
+    const indices={
+      NSE:[['Nifty 50','NSE:NIFTY50-INDEX'],['Bank Nifty','NSE:NIFTYBANK-INDEX'],['Sensex','BSE:SENSEX-INDEX']],
+      NYSE:[['Dow Jones','DJI'],['Nasdaq Composite','IXIC']],
+      LSE:[['FTSE 100','UKX']],TSE:[['Nikkei 225','N225']]
+    }
+    const normalize=s=>s.toUpperCase().replace(/^(NSE|BSE):/,'').replace(/-INDEX$/,'').replace(/[^A-Z0-9]/g,'').replace(/^NIFTYBANK$/,'BANKNIFTY').replace(/^NIFTY$/,'NIFTY50')
+    const quotes=new Map()
     for(const [id,q] of latest){
       if(q.timestamp>now || now-q.timestamp>=5000){latest.delete(id);continue}
-      if(q.session!==active || metals)continue
-      const row=document.createElement('p')
-      row.textContent=q.symbol+' · '+priceFormat.format(q.price)+' '+q.unit+' · '+q.provider+' · '+quoteTime.format(q.timestamp)+' IST'
-      rows.push(row)
+      if(q.session===active && !metals)quotes.set(normalize(q.symbol),q)
     }
-    box.replaceChildren(...rows)
-    get('quoteStatus').textContent=rows.length?'Exchange ticks · trade times in IST':'Verified quotes unavailable. Check the exchange for its latest published reading.'
+    const cards=metals?[['Gold futures','GOLD'],['Silver futures','SILVER']]:indices[active].slice()
+    for(const [key,q] of quotes){
+      if(!cards.some(([,symbol])=>normalize(symbol)===key))cards.push([q.symbol,q.symbol])
+    }
+    const signature=JSON.stringify([active,metals,cards,Array.from(quotes.values())])
+    if(box.dataset.signature===signature)return
+    box.dataset.signature=signature
+    const nodes=cards.map(([title,symbol])=>{
+      const q=quotes.get(normalize(symbol))
+      const card=document.createElement('article')
+      card.className='instrument24'
+      for(const [tag,value] of [['h4',title],['strong',q?priceFormat.format(q.price):'—'],['small',q?q.unit+' · '+q.provider+' · '+quoteTime.format(q.timestamp)+' IST':metals?'MCX · See exchange':'Awaiting verified quote']]){
+        const field=document.createElement(tag)
+        field.textContent=value
+        card.append(field)
+      }
+      return card
+    })
+    box.replaceChildren(...nodes)
+    get('quoteStatus').textContent=metals?'Contract prices and expiries are available on the exchange.':quotes.size?'Exchange ticks · timestamps in IST':settings.sessionQuoteStream?'Waiting for current exchange ticks.':'Real-time price feed is not connected.'
+
   }
   if(settings.sessionQuoteStream && /^https:\/\//.test(settings.sessionQuoteStream)){
     const source=new EventSource(settings.sessionQuoteStream)
