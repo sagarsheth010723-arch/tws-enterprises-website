@@ -41,3 +41,6 @@ settings.sessions = {
   TSE:{through:'2027-12-31',closed:['2026-12-31','2027-01-01','2027-01-11','2027-02-11','2027-02-23','2027-03-22','2027-04-29','2027-05-03','2027-05-04','2027-05-05','2027-07-19','2027-08-11','2027-09-20','2027-09-23','2027-10-11','2027-11-03','2027-11-23','2027-12-31'],special:{}},
   NSE:{through:'2026-12-31',closed:['2026-12-25'],special:{}}
 }
+
+// Optional authorised public-display MCX contract feed. See README for format.
+settings.mcxSnapshotURL = ''

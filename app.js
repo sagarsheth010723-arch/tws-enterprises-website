@@ -274,7 +274,7 @@ function addImpact(row,event){
 function calendar(host,countries,impact){
   host.replaceChildren()
   const releases=impact==='1' ? settings.featuredEvents : settings.featuredEvents.concat(settings.otherEvents)
-  const upcoming=releases.filter(event=>countries.split(',').includes(event.country.toLowerCase()) && Date.parse(event.at)>Date.now())
+  const upcoming=releases.filter(event=>countries.split(',').includes(event.country.toLowerCase()) && (Date.parse(event.at)>Date.now() || (host.id==='fullList' && el('includePast')?.checked)))
     .sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))
   const fmt=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true})
   const list=add(host,'div','')
@@ -287,6 +287,7 @@ function calendar(host,countries,impact){
     add(row,'strong',event.title)
     add(row,'small',settings.featuredEvents.includes(event)?'High':'Other')
     addImpact(row,event)
+    if(host.id==='fullList')row.dataset.event=JSON.stringify(event)
   }
   if(!upcoming.length)add(list,'p','No upcoming entries in the saved schedule. Check the full calendar below.')
   const source='https://www.tradingview.com/economic-calendar/'
@@ -303,7 +304,8 @@ function calendar(host,countries,impact){
     }
   }
   clearTimeout(host.nextRefresh)
-  if(upcoming.length)host.nextRefresh=setTimeout(()=>calendar(host,countries,impact),Math.min(2147483000,Math.max(1000,Date.parse(upcoming[0].at)-Date.now()+100)))
+  const future=upcoming.find(e=>Date.parse(e.at)>Date.now())
+  if(future)host.nextRefresh=setTimeout(()=>calendar(host,countries,impact),Math.min(2147483000,Math.max(1000,Date.parse(future.at)-Date.now()+100)))
 }
 if(el('fullList')){
   const buttons=document.querySelectorAll('[data-country]')

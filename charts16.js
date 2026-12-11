@@ -68,5 +68,7 @@ const room=document.querySelector('.chartRoom')
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape' && room.classList.contains('expanded'))toggleSize()
   })
-  if(document.documentElement.dataset.theme==='dark')openChart(config.symbol)
+  const startSymbol=new URLSearchParams(location.search).get('symbol')
+  if(startSymbol && /^[A-Z0-9_]+:[A-Z0-9_&.!-]+$/.test(startSymbol))openChart(startSymbol)
+  else if(document.documentElement.dataset.theme==='dark')openChart(config.symbol)
 })()

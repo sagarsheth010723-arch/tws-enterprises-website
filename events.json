@@ -15,7 +15,18 @@
       null,
       null
     ],
-    "source": "https://www.bls.gov/news.release/archives/prod2_12082026.htm"
+    "source": "https://www.bls.gov/news.release/archives/prod2_12082026.htm",
+    "verified": {
+      "actual": [
+        4.9,
+        -2.0
+      ],
+      "previous": [
+        3.6,
+        -0.7
+      ]
+    },
+    "context": "Faster output per hour and lower unit labor costs point to softer cost pressure than the preliminary report. If US real yields fall, gold may find support. USD/INR can amplify or offset that move on MCX. These are scenarios, not measured price moves."
   },
   "US-11": {
     "title": "US CPI · 2026-11",
@@ -37,7 +48,16 @@
     "actual": [
       null
     ],
-    "source": "https://www.bls.gov/cpi/"
+    "source": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+    "verified": {
+      "actual": [
+        3.7
+      ],
+      "previous": [
+        null
+      ]
+    },
+    "context": "Headline prices were 3.7% above a year earlier. Without a recorded consensus, the surprise is unknown. Watch US yields and the dollar for confirmation of any gold or silver reaction."
   },
   "India-11": {
     "title": "India CPI · 2026-11",
@@ -181,6 +201,138 @@
     ],
     "labels": [
       "Headline CPI YoY"
+    ],
+    "previous": [
+      null
+    ],
+    "forecast": [
+      null
+    ],
+    "actual": [
+      null
+    ],
+    "source": "https://www.mospi.gov.in/"
+  },
+  "fed-dec": {
+    "title": "Federal Reserve rate decision",
+    "at": "2026-12-10T00:30:00+05:30",
+    "auto": false,
+    "labels": [
+      "Federal funds target · upper bound",
+      "Federal funds target · lower bound"
+    ],
+    "previous": [
+      4,
+      3.75
+    ],
+    "actual": [
+      4.25,
+      4
+    ],
+    "forecast": [
+      null,
+      null
+    ],
+    "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+    "context": "The target range moved up by 25 basis points. Higher yields can pressure gold and rate-sensitive equities if the decision was less accommodative than markets priced in. A weaker rupee can cushion MCX gold."
+  },
+  "pay": {
+    "title": "US real earnings",
+    "at": "2026-12-10T19:00:00+05:30",
+    "auto": false,
+    "labels": [
+      "Real average hourly earnings MoM"
+    ],
+    "previous": [
+      null
+    ],
+    "forecast": [
+      null
+    ],
+    "actual": [
+      0.3
+    ],
+    "source": "https://www.bls.gov/news.release/realer.nr0.htm",
+    "context": "Real hourly earnings rose 0.3% in November. Higher purchasing power may support spending. For gold and silver, watch the dollar and real yields alongside the CPI release."
+  },
+  "ppi": {
+    "title": "US Producer Price Index",
+    "at": "2026-12-15T19:00:00+05:30",
+    "auto": false,
+    "labels": [
+      "Final demand PPI MoM"
+    ],
+    "previous": [
+      null
+    ],
+    "forecast": [
+      null
+    ],
+    "actual": [
+      null
+    ],
+    "source": "https://www.bls.gov/ppi/"
+  },
+  "trade": {
+    "title": "US import and export prices",
+    "at": "2026-12-17T19:00:00+05:30",
+    "auto": false,
+    "labels": [
+      "Import price index MoM"
+    ],
+    "previous": [
+      null
+    ],
+    "forecast": [
+      null
+    ],
+    "actual": [
+      null
+    ],
+    "source": "https://www.bls.gov/mxp/"
+  },
+  "iip-0": {
+    "title": "India industrial production",
+    "at": "2026-12-28T16:00:00+05:30",
+    "auto": false,
+    "labels": [
+      "Industrial production YoY"
+    ],
+    "previous": [
+      null
+    ],
+    "forecast": [
+      null
+    ],
+    "actual": [
+      null
+    ],
+    "source": "https://www.mospi.gov.in/"
+  },
+  "iip-1": {
+    "title": "India industrial production",
+    "at": "2027-01-28T16:00:00+05:30",
+    "auto": false,
+    "labels": [
+      "Industrial production YoY"
+    ],
+    "previous": [
+      null
+    ],
+    "forecast": [
+      null
+    ],
+    "actual": [
+      null
+    ],
+    "source": "https://www.mospi.gov.in/"
+  },
+  "iip-2": {
+    "title": "India industrial production",
+    "at": "2027-02-28T16:00:00+05:30",
+    "auto": false,
+    "labels": [
+      "Industrial production YoY"
     ],
     "previous": [
       null

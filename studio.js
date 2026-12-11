@@ -56,7 +56,7 @@ if(el('earth')){
     pin.style.top=top*100+'%'
     const btn=add(el('cities'),'button',name)
     const label=add(btn,'small','')
-    pin.onmouseenter=pin.onfocus=btn.onclick=pin.onclick=()=>{active=i;tickMap()}
+    pin.onmouseenter=pin.onfocus=btn.onclick=pin.onclick=()=>{active=i;tickMap();document.dispatchEvent(new CustomEvent('tws-exchange',{detail:code}))}
     return {pin,btn,label}
   })
   function tickMap(){
@@ -89,12 +89,12 @@ if(el('earth')){
         }
       }
       const secs=Math.ceil((next-now)/1000)
-      const state=open?'Open':secs<=3600?'Soon':calendar.closed.includes(dateKey)?'Holiday':'Closed'
+      const state=open?'Open':code==='NSE' && periods.length && minute>=540 && minute<555?'Pre-open':calendar.closed.includes(dateKey)?'Holiday':'Closed'
       const {pin,btn,label}=nodes[i]
       pin.className='pin '+state
       btn.setAttribute('aria-pressed',String(active===i))
       pin.setAttribute('aria-pressed',String(active===i))
-      label.textContent=state
+      label.textContent=state+' · '+t.hour+':'+t.minute
       label.className=state
       if(i===active){
         const trading=periods.map(([a,b])=>indianTime(dayStart+a*60000)+' to '+indianTime(dayStart+b*60000)).join(' / ')
