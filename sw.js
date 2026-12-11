@@ -1,10 +1,21 @@
-const cacheName='tws-v21-'+self.registration.scope
-const assets=['sessions21.js','sessions21.css','session-recap.json','charts16.js','charting.html','index.html','lab.html','style.css','studio.css','studio.js','app.js','config.js','candles.js','land.js','manrope.woff2','inter.woff2','tws-logo.webp','founder.png','page1.jpg','icon192.png','icon512.png','manifest.webmanifest']
-self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(assets))))
+const scope=self.registration.scope
+const cacheName='tws-v22-'+scope
+const assets=['index.html','charting.html','calendar.html','lab.html','config.js','app.js?v=22','studio.js?v=21','sessions21.js?v=22','style.css','studio.css?v=20','edition20.css','sessions21.css','edition20.js','candles.js','land.js','manrope.woff2','inter.woff2','tws-logo.webp','founder.png','page1.jpg','icon192.png','icon512.png','manifest.webmanifest']
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(cacheName)
+  await cache.addAll(assets.map(path=>new Request(new URL(path,scope),{cache:'reload'})))
+  await self.skipWaiting()
+})()))
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for(const key of await caches.keys()){
+    if(key!==cacheName && /^tws-v\d+-/.test(key) && key.substring(key.indexOf('-',4)+1)===scope)await caches.delete(key)
+  }
+  await self.clients.claim()
+})()))
 self.addEventListener('fetch',event=>{
-  const url=new URL(event.request.url)
-  if(event.request.method!=='GET'||!url.href.startsWith(self.registration.scope)) return
-  const file=url.pathname.split('/').pop()||'index.html'
-  if(!assets.includes(file))return
-  event.respondWith(fetch(event.request).catch(async()=>await caches.match(new URL(file,self.registration.scope).href)||Response.error()))
+  const u=new URL(event.request.url)
+  if(event.request.method!=='GET'||!u.href.startsWith(scope))return
+  const path=u.href.slice(scope.length)||'index.html'
+  if(!assets.includes(path))return
+  event.respondWith(fetch(event.request).catch(async()=>(await (await caches.open(cacheName)).match(new URL(path,scope)))||Response.error()))
 })

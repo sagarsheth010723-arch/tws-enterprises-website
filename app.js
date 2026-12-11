@@ -121,12 +121,6 @@ const instruments=[
 ].map(([id,name,exchange,path])=>({id,name,exchange,url:'https://in.investing.com/'+path}))
 const indian=instruments.filter(i=>['NSE','BSE','NSE IX','MCX'].includes(i.exchange))
 
-let quotes=new Map()
-let stamp=0
-const prices=new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:4})
-function format(q){
-  return q?prices.format(q.price)+(Number.isFinite(q.changePct)?'  '+(q.changePct>0?'+':'')+q.changePct.toFixed(2)+'%':''):''
-}
 function marketLink(parent,item){
   const a=add(parent,'a',item.name,item.url)
   a.target='_blank'
@@ -140,7 +134,7 @@ for(let copy=0;copy<2;copy++){
     const link=el('workspaceChart') ? add(group,'a',item.name,'#symbolForm') : marketLink(group,item)
     if(el('workspaceChart'))link.dataset.chartId=item.id
     if(copy) link.tabIndex=-1
-    add(link,'span','').dataset.price=item.id
+
   }
 }
 el('pause').onclick=()=>{
@@ -148,26 +142,15 @@ el('pause').onclick=()=>{
   el('pause').textContent=paused?'▶':'Ⅱ'
   el('pause').setAttribute('aria-label',paused?'Play ticker':'Pause ticker')
 }
-function refreshPrices(){
-  window.dispatchEvent(new Event('prices'))
-  for(const tag of document.querySelectorAll('[data-price]')){
-    const q=quotes.get(tag.dataset.price)
-    tag.textContent=format(q)||tag.dataset.fallback||''
-    tag.className=q?.changePct<0?'down':q?.changePct>0?'up':''
-  }
-
-}
 if(settings.marketStream||settings.snapshotURL){
+  let stamp=0
   function ingest(message){
     let data
     try{data=JSON.parse(message.data)}catch{return}
     const at=Date.parse(data?.asOf)
     if(!Number.isFinite(at)||at<=stamp||Math.abs(Date.now()-at)>90000) return
     window.dispatchEvent(new CustomEvent("schedule",{detail:data}))
-    if(!Array.isArray(data.quotes)) return
     stamp=at
-    quotes=new Map(data.quotes.filter(q=>Number.isFinite(q?.price) && q.price>0 && (!q.observed || Math.abs(Date.now()-q.observed*1000)<90000)).map(q=>[q.id,q]))
-    refreshPrices()
   }
   if(settings.marketStream){
     const stream=new EventSource(settings.marketStream)
@@ -182,13 +165,7 @@ if(settings.marketStream||settings.snapshotURL){
     }
     poll()
   }
-  setInterval(()=>{
-    const before=quotes.size
-    for(const [id,q] of quotes){
-      if(Date.now()-(q.observed?q.observed*1000:stamp)>90000) quotes.delete(id)
-    }
-    if(before!==quotes.size)refreshPrices()
-  },1000)
+
 }
 
 const impactGuides={

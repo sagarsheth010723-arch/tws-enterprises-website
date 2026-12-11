@@ -1,15 +1,6 @@
-# TradeWithSaagar V21 · Complete public website
+# TradeWithSaagar V22 · Market data correction
 
-Unzip the files into your existing GitHub Pages publishing root. Include the .github/workflows folder. Keep any newer events.json forecasts, results.json records, custom CNAME and service-specific content you have edited since V20. The package includes the site's 14 pages, assets and economic release workflow.
-
-## Session data
-The homepage displays exchange clocks alongside timestamped provider quotes. India stocks use the 50 constituents and indicative weights from Taurus Mutual Fund's 8 Dec 2026 Nifty basket. Revisit session-recap.json when constituents change. Quotes are requested from the CORS-enabled stock detail endpoint used by the free Pricify widget with visible attribution, at most once per refresh cycle per symbol. Values reflect the provider timestamp and may be delayed. No exchange real-time entitlements are included.
-
-The stock table and breadth count report the available same-date quotes within 30 minutes of the latest stock observation. Activity now uses cumulative volume times last price as an estimate. The separate traded-value ranking is a sourced historical observation. See source links and dates inside the dashboard. No data is invented if a source or interval is unavailable.
-
-Historical mini charts, 30-minute changes, unusual volume, after-close comparisons and event windows need actual local browser observations; recording runs while this page is visible. An uninterrupted feed or server-side history is needed for cross-device, complete event coverage. On-site history stays on this device. After-close references use Nasdaq futures, the dollar index and COMEX gold. Quotes without a matched reference show an explicit status.
-
-MCX cards default to dated IIFL contract quotes with expiry-specific links. Continuous TradingView charts may track a different expiry. To show newer MCX figures from an authorised public-display source, set settings.mcxSnapshotURL to a public same-origin or CORS URL. Its response is a JSON array with fields contract (gold, goldm, silver or silverm), expiry (e.g. 05-Feb-2027), price (positive number), source (provider name), and asOf (ISO timestamp with offset). Never put a private API credential in these files. Review contract expiries after rollover. Session schedules are indicative and coverage dates are shown on the world clock.
+Upload the ZIP contents over V21 without deleting unrelated repository files. The dashboard displays official exchange links and scheduled hours. A confirmed public-display feed is required to resume on-site prices and rankings. The old provider, closing snapshot and device price observations are excluded. TradingView charts display provider-controlled data. The Market Lab is for historical practice and hypothetical scenarios.
 
 ## Economic release automation
 
