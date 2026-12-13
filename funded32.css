@@ -1,0 +1,24 @@
+body.funded32 main.fund30{width:100%;max-width:none;margin:0;padding:0 0 clamp(38px,6vw,84px);background:#f0f4f2;color:#102725}
+body.funded32 footer{margin-top:0}
+.funded32 .fwrap{width:min(100% - 2 * clamp(16px,5vw,84px),1320px)}
+.funded32 .film30{border:0;border-radius:0;background:#0b2028 url(desk-poster32.jpg) center/cover;min-height:clamp(490px,64vh,720px);align-items:center}
+.funded32 .film30:after{background:linear-gradient(90deg,#07161e 1%,#07161ee8 31%,#07161e31 72%),linear-gradient(0deg,#07161e9c,transparent 30%)}
+.funded32 .heroText{margin-left:max(4vw,calc((100vw - 1320px)/2));padding:40px 20px 78px 0;max-width:680px}
+.funded32 .heroText h1{font:750 clamp(44px,6vw,88px)/.96 Manrope,sans-serif;letter-spacing:-.065em}
+.funded32 .heroText h1 em{font:inherit;color:#aff0d1}
+.funded32 .heroText>p{color:#c5dfdc;max-width:37ch}
+.funded32 .lime30{background:#adf0d1;color:#112b28!important;padding:13px 20px;border-radius:6px}
+.replay32{position:absolute;bottom:23px;left:max(4vw,calc((100vw - 1320px)/2));color:#c2d5d4;font:12px Inter,sans-serif}
+.funded32 .film30 button{right:max(4vw,calc((100vw - 1320px)/2));bottom:15px}
+.funded32 .overview31>h2,.funded32 #fundCalc>h2,.funded32 .examples31 h2,.funded32 .process30 h2{color:#142d2e;font-size:clamp(29px,4vw,54px);line-height:1.08;letter-spacing:-.052em}
+.funded32 .grid31{grid-template-areas:"capital ratio stop" "capital week stop" "platform platform platform";grid-template-columns:1.25fr .9fr 1fr}
+.funded32 .grid31 article{border:1px solid #d6e4dd;border-radius:10px;background:#fff;color:#183632;box-shadow:0 8px 30px #274b3920}
+.funded32 .grid31 h3{color:inherit}.funded32 .grid31 p{color:#405c58}.funded32 .grid31 .capital31{background:#122c35;border-color:#122c35;color:#edf8f5}.funded32 .grid31 .capital31 p{color:#b5ceca}
+.funded32 .donut31{background:radial-gradient(circle,#fff 55%,transparent 57%),conic-gradient(#22685d 20%,#daece7 20%);width:68px;height:68px}.funded32 .track31{width:100%;background:linear-gradient(90deg,#7ebf9b,#2a756e);border-right:6px solid #d26955}
+.funded32 .work30{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start}
+.funded32 .controls30{background:white;border-color:#c6dcd2;color:#183632;border-radius:10px}.funded32 .tier28{background:#f1f6f3;border:1px solid #d0e0d8;border-radius:8px;transition:background .18s,transform .18s}.funded32 .tier28:hover{transform:translateY(-2px)}.funded32 .tier28:has(:checked){border-color:#307360;box-shadow:inset 0 0 0 1px #307360;background:#def1e8}.funded32 .tier28 :is(span,small),.funded32 .controls30 small,.funded32 .controls30 output{color:#3d5951}.funded32 .input30 input{background:#fff;color:#132d29;border-color:#adc8ba}.funded32 .input30 output[data-state=locked]{color:#9c3b25}.funded32 .ticket30{background:#132e37;border:0;border-top:4px solid #86d3b0;border-radius:10px}.funded32 .ticket30 h3{font:700 clamp(25px,4vw,46px)/1.1 Manrope}.funded32 .rule30{background:#e0ebec;color:#153d3c;border-color:#327165}
+.funded32 .sim32{margin-top:12px}.funded32 .fund30 .sim32 summary,.funded32 .fund30 .process30 summary,.funded32 .fund30 .terms30 summary{color:#1b403a;display:flex;align-items:center;justify-content:space-between;gap:10px}.funded32 .fund30 :is(.process30,.terms30,.examples31) p{color:#41605c}.funded32 .fund30 .case31 p{color:#e1efeb}.funded32 .fund30 :is(.process30,.terms30,.examples31,#fundCalc)>.eyebrow30,.funded32 .examples31>div>.eyebrow30,.funded32 .process30>div>.eyebrow30{color:#317061}
+.funded32 .case31{background:linear-gradient(110deg,#173843,#29584d);min-height:205px;border-radius:10px}.funded32 .learn31 a{border-radius:10px;background:#233e42}.funded32 .learn31 a:nth-child(2){background:#2c5148}.funded32 #summary29:not(.sr30){display:block;color:#9c3b25;font-size:14px;margin-top:10px}
+@media(max-width:960px){.funded32 .grid31{grid-template-areas:"capital capital" "ratio week" "stop stop" "platform platform";grid-template-columns:1fr 1fr}}
+@media(max-width:750px){.funded32 .work30{grid-template-columns:1fr}.funded32 .heroText{padding-top:34px}.funded32 .film30 video{object-position:66% center}.funded32 .film30:after{background:linear-gradient(90deg,#07161ef0,#07161e58)}}
+@media(max-width:380px){.funded32 .grid31{grid-template-columns:1fr;grid-template-areas:"capital" "ratio" "week" "stop" "platform"}.funded32 .heroText h1{font-size:39px}.funded32 .tier28{padding:10px}}
