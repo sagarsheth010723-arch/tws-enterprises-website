@@ -1,6 +1,6 @@
 const scope=self.registration.scope
-const cacheName='tws-v33-'+scope
-const assets=['index.html','home33.css?v=33','home33.js?v=33','funded-poster.jpg','charting.html','calendar.html','lab.html','config.js','app.js?v=23','studio.js?v=21','sessions21.js?v=24','content23.css','style.css','studio.css?v=20','edition20.css','sessions21.css?v=24','edition20.js','candles.js','land.js','manrope.woff2','inter.woff2','tws-logo.webp','founder.png','page1.jpg','icon192.png','icon512.png','manifest.webmanifest']
+const cacheName='tws-v34-'+scope
+const assets=['index.html','about.html','why.html','vision.html','company34.css?v=34','company34.js?v=34','home33.css?v=33','home33.js?v=33','funded-poster.jpg','charting.html','calendar.html','lab.html','config.js','app.js?v=23','studio.js?v=21','sessions21.js?v=24','content23.css','style.css','studio.css?v=20','edition20.css','sessions21.css?v=24','edition20.js','candles.js','land.js','manrope.woff2','inter.woff2','tws-logo.webp','founder.png','page1.jpg','icon192.png','icon512.png','manifest.webmanifest']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(cacheName)
   await cache.addAll(assets.map(path=>new Request(new URL(path,scope),{cache:'reload'})))

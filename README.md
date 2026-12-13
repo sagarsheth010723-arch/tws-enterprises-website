@@ -30,3 +30,7 @@ Charting opens XAUUSD at 15 minutes in IST. Use the chart symbol search for the 
 
 Market impact guides cover the saved TWS schedule. The event guides are separate from release comparisons. New event titles need matching entries in impactGuides in app.js.
 
+
+
+## V34 company pages
+About Us, Why Us and Our Vision use the V33 navigation/footer and new company34.css / company34.js. Includes responsive motion, accessible principle tabs, animated future targets, and reduced-motion support. Existing homepage and other service pages unchanged.
