@@ -51,3 +51,7 @@ Eight redesigned pages: risk, education, advisory, portfolio, live, lab, chartin
 V34 homepage, About, Why, Vision, Funded Accounts, book, contact and disclaimer HTML are unchanged. `sw.js` cache updated to V35. External APIs and checkout remain unconfigured as in V34. No external SDKs were added for animations.
 
 Testing: Chromium local inline-asset rendering at 1440, 390 and 320 px with reduced motion, no horizontal overflow after lab script order fix. Tested theme/menu, selected calculator, learning, research, allocation, replay, journal, watchlist and calendar interactions. The environment blocks normal browser navigation and external widgets; deployment, service worker, storage persistence, actual feed availability and full external integration tests are not verified.
+
+
+## V36 Funded Accounts
+Original FundingPips-inspired product landing page, using TWS branding and existing proposed terms. Dedicated navigation, capital configurator, dynamic deposit/lock-in calculations, WhatsApp enquiry, loss simulator, journey, MT5 illustration, settlement explanation and searchable FAQ. No separate challenge models, payout statistics, payment processing or live account creation are assumed. Direct FundingPips homepage could not be retrieved; layout is based on the verified product flow and earlier reference analysis. Other HTML pages unchanged.
