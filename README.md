@@ -30,28 +30,3 @@ Charting opens XAUUSD at 15 minutes in IST. Use the chart symbol search for the 
 
 Market impact guides cover the saved TWS schedule. The event guides are separate from release comparisons. New event titles need matching entries in impactGuides in app.js.
 
-
-
-## V34 company pages
-About Us, Why Us and Our Vision use the V33 navigation/footer and new company34.css / company34.js. Includes responsive motion, accessible principle tabs, animated future targets, and reduced-motion support. Existing homepage and other service pages unchanged.
-
-## V35 — Financial Experience Update
-
-Eight redesigned pages: risk, education, advisory, portfolio, live, lab, charting and calendar. All use the V33 graphical menu and footer, a page-specific animated SVG hero, responsive panels, native scroll reveals, cursor glow, dark mode and reduced-motion support.
-
-- Risk: risk-budget, risk-based quantity, reward/risk and fixed-fraction drawdown/recovery tools.
-- Education: candle anatomy, long-call/put expiry payoff, learning checklist and knowledge checks.
-- Advisory: research framework and downloadable personal research notes; no regulated recommendation engine.
-- Portfolio: hypothetical allocation and weighted stress testing; no real investment onboarding.
-- Live: official YouTube streams/video library links, world clocks and a device-local preparation checklist. Live status and exact session times require a verified feed.
-- Lab: original challenge, What If and market timeline, plus historical AAPL replay (first 100 bars of the existing dataset, virtual long-only one-share positions at visible close), local journal with win rate and P&L, JSON export, compounding sandbox. Replay resets when reloaded; journal and learning progress use browser storage where available.
-- Charting: existing TradingView chart and technical summary, category-filtered quick instruments and device-local favourites. Widget data and in-widget symbol changes are controlled by TradingView; watchlist tracks the chart loaded by the surrounding site. No new live feed, resizable/multi-chart terminal or account integration.
-- Calendar: existing scheduled releases, filters, countdown, save/export/report features, plus qualitative asset-impact explorer. No new automatic macro feed or historical release charts; dates and results still need source updates.
-
-V34 homepage, About, Why, Vision, Funded Accounts, book, contact and disclaimer HTML are unchanged. `sw.js` cache updated to V35. External APIs and checkout remain unconfigured as in V34. No external SDKs were added for animations.
-
-Testing: Chromium local inline-asset rendering at 1440, 390 and 320 px with reduced motion, no horizontal overflow after lab script order fix. Tested theme/menu, selected calculator, learning, research, allocation, replay, journal, watchlist and calendar interactions. The environment blocks normal browser navigation and external widgets; deployment, service worker, storage persistence, actual feed availability and full external integration tests are not verified.
-
-
-## V36 Funded Accounts
-Original FundingPips-inspired product landing page, using TWS branding and existing proposed terms. Dedicated navigation, capital configurator, dynamic deposit/lock-in calculations, WhatsApp enquiry, loss simulator, journey, MT5 illustration, settlement explanation and searchable FAQ. No separate challenge models, payout statistics, payment processing or live account creation are assumed. Direct FundingPips homepage could not be retrieved; layout is based on the verified product flow and earlier reference analysis. Other HTML pages unchanged.
