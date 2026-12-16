@@ -1,0 +1,39 @@
+/* Funded page only: isolated surfaces and responsive typography */
+body.funded32 .tf{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.55;--tf-ink:#173b29;--tf-muted:#496456;--tf-surface:#fff;--tf-edge:#d7e5dc}
+[data-theme=dark] body.funded32 .tf{--tf-ink:#e8f5ec;--tf-muted:#b8d0c0;--tf-surface:#142e20;--tf-edge:#395646}
+body.funded32 .tf h1,body.funded32 .tf h2,body.funded32 .tf h3{font-weight:550;letter-spacing:-.035em;line-height:1.15}
+body.funded32 .tf h2{font-size:clamp(25px,3vw,40px)}
+body.funded32 .tf small{font-weight:600;font-size:11px;letter-spacing:.12em}
+body.funded32 .tf .tf-hero{min-height:570px;display:grid;place-items:center;padding:95px 24px 80px;background:#061b12}
+body.funded32 .tf .tf-hero video{opacity:.65;filter:saturate(.65) hue-rotate(12deg)}
+body.funded32 .tf .tf-hero:after{background:linear-gradient(90deg,#03170fe8,#03170f70 55%,#03170f55),linear-gradient(0deg,#03170f 0%,transparent 45%)}
+body.funded32 .tf .tf-hero h1{font-size:clamp(36px,5vw,68px);font-weight:550;letter-spacing:-.045em}
+body.funded32 .tf .tf-hero p{font-size:17px;color:#e0eee4;max-width:580px;margin:18px auto 24px}
+body.funded32 .tf .tf-stats{background:#102b20b8;backdrop-filter:blur(12px);max-width:560px}
+body.funded32 .tf .tf-stats b{font-weight:600}
+body.funded32 .tf .tf-btn,body.funded32 .tf .tf-outline{font-weight:600;letter-spacing:0;border-radius:10px}
+body.funded32 .tf .tf-risk .tf-grid article{background:#153f2b;color:#e4f4e9;border:1px solid #42634d;box-shadow:none;border-radius:14px;padding:22px;min-width:0}
+body.funded32 .tf .tf-risk .tf-grid article p{color:#e4f4e9;margin:8px 0 0;font-size:14px}
+body.funded32 .tf .tf-risk .tf-grid article b{color:#a9f59c;font-weight:600}
+body.funded32 .tf .tf-risk>p{margin:18px 0 0;color:#e0eee4;font-size:14px}
+body.funded32 .tf .tf-card{border:1px solid #315540;box-shadow:none}
+body.funded32 .tf .tf-plans{background:var(--tf-surface);border:1px solid var(--tf-edge);border-radius:26px;padding:32px;color:var(--tf-ink)}
+body.funded32 .tf .tf-config{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+body.funded32 .tf .tf-panel{background:var(--tf-surface);color:var(--tf-ink);border:0;box-shadow:none;padding:0}
+body.funded32 .tf .tf-panel legend{font-size:16px;font-weight:600}
+body.funded32 .tf .tf-sizes span{border-radius:10px;font-weight:550;background:var(--tf-surface);border-color:var(--tf-edge);color:var(--tf-ink)}
+body.funded32 .tf .tf-sizes input:checked+span{background:#145b35;color:#fff;border-color:#145b35;box-shadow:0 3px 9px #124b3020}
+body.funded32 .tf .tf-rules dt,body.funded32 .tf .tf-rules dd{border-color:var(--tf-edge);font-size:14px;padding:10px 6px}
+body.funded32 .tf .tf-rules dt{color:var(--tf-muted)}
+body.funded32 .tf .tf-rules dd{font-weight:550;color:var(--tf-ink)}
+body.funded32 .tf #tf-segments li{font-weight:500;background:#e7f4e9;color:#18552c;border-color:#c4dfc9}
+body.funded32 .tf .tf-ticket{position:sticky;top:110px;background:radial-gradient(ellipse at top right,#226a43,#0a2d1d 65%);border:1px solid #346047;box-shadow:none;padding:28px}
+body.funded32 .tf .tf-ticket h3{font-size:clamp(28px,4vw,42px);font-weight:550}
+body.funded32 .tf .tf-ticket strong{font-size:32px;font-weight:550;color:#b1f5a3}
+body.funded32 .tf .tf-ticket p{font-size:14px;color:#e1eee4}
+body.funded32 .tf .tf-ticket .tf-deposit-label{border-top:1px solid #ffffff30;padding-top:18px;margin-top:18px}
+body.funded32 .tf .tf-unit button{font-weight:550;min-height:40px}
+body.funded32 .tf .tf-faq summary{font-weight:550}
+body.funded32 .tf dialog{color:#f4fff5}body.funded32 .tf dialog p{color:#e0eee4}
+body.funded32 .tf .tf-promo .tf-orb{font-weight:600}
+@media(max-width:760px){body.funded32 .tf .tf-hero{min-height:0;padding:56px 16px 62px}body.funded32 .tf .tf-hero h1{font-size:clamp(29px,7.5vw,43px)}body.funded32 .tf .tf-hero p{font-size:14px;margin:12px auto 18px}body.funded32 .tf .tf-plans{padding:16px;border-radius:16px}body.funded32 .tf .tf-config{grid-template-columns:minmax(0,1fr);gap:16px}body.funded32 .tf .tf-ticket{position:static;padding:18px}body.funded32 .tf .tf-risk .tf-grid article{padding:14px}body.funded32 .tf .tf-risk .tf-grid article p{font-size:13px}body.funded32 .tf .tf-rules dt,body.funded32 .tf .tf-rules dd{font-size:13px;padding:8px 3px}body.funded32 .tf .tf-stats{margin-top:22px}body.funded32 .tf .tf-ticket strong{font-size:27px}body.funded32 .tf .tf-btn{min-height:44px}body.funded32 .tf .tf-sizes span{font-size:13px}body.funded32 .tf .tf-promo{align-items:flex-start}}
