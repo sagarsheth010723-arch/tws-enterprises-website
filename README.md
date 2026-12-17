@@ -1,3 +1,11 @@
+# V43 complete site redesign
+
+Deploy the full ZIP contents to the same GitHub Pages publishing root. Retain any production-specific config.js, CNAME, and newer results.json. Initial HTML requests fetch fresh pages through the updated service worker.
+
+# TradeWithSaagar V42
+
+Deploy the full contents together at the existing Pages publishing root. The package includes all pages, local assets, and the release workflow. Preserve your existing config.js, CNAME and generated results.json if your deployment customizes providers, contact, or release results.
+
 # TradeWithSaagar V23
 
 Upload the extracted files at the Pages publishing root, including the existing economic-releases workflow. MENU contains About, Services, Tools, Course Book and Contact. Tools groups Market Lab, Charting and Economic Calendar.
