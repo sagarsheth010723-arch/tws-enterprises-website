@@ -32,3 +32,23 @@
 #sessionPrices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:12px;margin:12px 0 18px}
 #sessionPrices .instrument24{background:var(--paper);border:1px solid var(--edge);border-top:3px solid var(--accent);padding:16px;border-radius:12px;min-width:0;box-shadow:0 4px 12px #18382b0b}
 .instrument24 h4{margin:0;font-size:15px}.instrument24 strong{display:block;margin:12px 0 8px;color:var(--text);font:750 clamp(21px,2vw,30px) Manrope,sans-serif;font-variant-numeric:tabular-nums}.instrument24 small{color:var(--soft);overflow-wrap:anywhere}
+
+#marketDesk .mdHead{background:linear-gradient(108deg,#102b36,#184638);padding:clamp(18px,2.4vw,30px)}
+#marketDesk .mdHead h2{line-height:1.1}
+#marketDesk .mdColumns{grid-template-columns:minmax(0,1fr);padding:14px;gap:13px;border-bottom:0}
+#marketDesk .world{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);gap:8px 12px;align-items:center;background:linear-gradient(125deg,#0b282d,#123e35)}
+#marketDesk .world>.spread,#marketDesk .world #session,#marketDesk .world #coverage{grid-column:1/-1}
+#marketDesk .world .atlas{width:100%;min-width:0;margin:0}
+#marketDesk .mdMain{padding:clamp(12px,2vw,22px);border:1px solid var(--edge);border-radius:13px;background:var(--paper)}
+#marketDesk #quoteStatus{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--edge);border-radius:99px;font-size:12px;font-weight:750;padding:5px 9px;margin:4px 0;color:var(--text)}
+#marketDesk #quoteStatus:before{content:'';width:7px;height:7px;border-radius:50%;background:#859c91}
+#marketDesk #quoteStatus[data-state=live]:before{background:#3d9e6a}
+#marketDesk #quoteNote44{font-size:13px;color:var(--soft);margin:6px 0 11px}
+#marketDesk #sessionPrices{grid-template-columns:1fr;gap:0;margin:0 0 12px}
+#marketDesk #sessionPrices:empty{display:none}
+#marketDesk .instrument44{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-items:center;padding:10px 0;border:0;border-bottom:1px solid var(--edge);border-radius:0}
+#marketDesk .instrument44 h4{margin:0}#marketDesk .instrument44 strong{font-variant-numeric:tabular-nums}#marketDesk .instrument44 small{grid-column:1/-1;color:var(--soft)}
+.links44{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#marketDesk .links44 a{padding:9px 10px;border-radius:7px;border:1px solid var(--edge);text-decoration:none;font-size:13px;font-weight:650;color:var(--text)}
+#marketDesk .links44 a:hover{border-color:var(--accent)}
+@media(max-width:420px){#marketDesk .world{grid-template-columns:1fr}#marketDesk .world .atlas{max-width:180px;justify-self:center}}

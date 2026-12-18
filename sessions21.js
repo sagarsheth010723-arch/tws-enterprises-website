@@ -13,6 +13,10 @@
   const get=id=>document.getElementById(id)
   let active='NSE',metals=false
   const latest = new Map()
+  const relay = typeof settings.sessionQuoteStream === 'string' ? settings.sessionQuoteStream.trim() : ''
+  const configured = /^https:\/\//i.test(relay) && typeof EventSource === 'function'
+  let feedState = configured ? 'connecting' : 'exchange'
+  const titles = {NSE:'India cash indices', NYSE:'US indices', LSE:'UK indices', TSE:'Japan indices'}
   const quoteTime = new Intl.DateTimeFormat('en-IN', {timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})
   const priceFormat = new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:4})
   function refreshQuotes(){
@@ -30,48 +34,68 @@
       if(q.timestamp>now || now-q.timestamp>=5000){latest.delete(id);continue}
       if(q.session===active && !metals)quotes.set(normalize(q.symbol),q)
     }
-    const cards=metals?[['Gold futures','GOLD'],['Silver futures','SILVER']]:indices[active].slice()
-    for(const [key,q] of quotes){
-      if(!cards.some(([,symbol])=>normalize(symbol)===key))cards.push([q.symbol,q.symbol])
-    }
-    const signature=JSON.stringify([active,metals,cards,Array.from(quotes.values())])
-    if(box.dataset.signature===signature)return
-    box.dataset.signature=signature
-    const nodes=cards.map(([title,symbol])=>{
-      const q=quotes.get(normalize(symbol))
-      const card=document.createElement('article')
-      card.className='instrument24'
-      for(const [tag,value] of [['h4',title],['strong',q?priceFormat.format(q.price):'—'],['small',q?q.unit+' · '+q.provider+' · '+quoteTime.format(q.timestamp)+' IST':metals?'MCX · See exchange':'Awaiting verified quote']]){
-        const field=document.createElement(tag)
-        field.textContent=value
-        card.append(field)
+    const cards = indices[active]
+    const signature = JSON.stringify([active, metals, feedState, Array.from(quotes.values())])
+    if (box.dataset.signature === signature) return
+    box.dataset.signature = signature
+    const status = get('quoteStatus')
+    status.dataset.state = !metals && quotes.size ? 'live' : 'exchange'
+    status.textContent = metals ? 'MCX exchange'
+      : quotes.size ? 'Live exchange ticks'
+      : feedState === 'connecting' ? 'Connecting to live feed'
+      : feedState === 'retry' ? 'Live feed interrupted'
+      : feedState === 'open' ? 'Waiting for fresh ticks' : 'Exchange links'
+    const note = get('quoteNote44')
+    note.textContent = metals ? 'Check contract prices and expiries on MCX.'
+      : quotes.size ? 'Prices show the provider and exchange timestamp in IST.'
+      : 'Open the exchange for the latest published value and timestamp.'
+    const rows = []
+    for (const [key,q] of quotes) {
+      const row = document.createElement('article')
+      row.className = 'instrument44'
+      for (const [tag,value] of [['h4',cards.find(([,symbol])=>normalize(symbol)===key)?.[0] || q.symbol],['strong',priceFormat.format(q.price)],['small',q.unit+' · '+q.provider+' · '+quoteTime.format(q.timestamp)+' IST']]) {
+        const field = document.createElement(tag)
+        field.textContent = value
+        row.append(field)
       }
-      return card
-    })
-    box.replaceChildren(...nodes)
-    get('quoteStatus').textContent=metals?'Contract prices and expiries are available on the exchange.':quotes.size?'Exchange ticks · timestamps in IST':settings.sessionQuoteStream?'Waiting for current exchange ticks.':'Real-time price feed is not connected.'
-
-  }
-  if(settings.sessionQuoteStream && /^https:\/\//.test(settings.sessionQuoteStream)){
-    const source=new EventSource(settings.sessionQuoteStream)
-    source.onmessage=event=>{
-      try{
-        const q=JSON.parse(event.data)
-        if(!Object.hasOwn(markets,q.session)||typeof q.symbol!=='string'||!q.symbol.trim())return
-        const key=q.session+'|'+q.symbol
-        if(q.mode!=='realtime'||q.trading!==true||!q.provider||!q.unit||!Number.isFinite(q.price)||q.price<=0||!Number.isInteger(q.timestamp)){
-          latest.delete(key)
-        }else if(!latest.has(key)||latest.get(key).timestamp<=q.timestamp){latest.set(key,q)}
-        refreshQuotes()
-      }catch{latest.clear();refreshQuotes()}
+      rows.push(row)
     }
-    source.onerror=()=>{latest.clear();refreshQuotes()}
-    document.addEventListener('visibilitychange',()=>{latest.clear();refreshQuotes()})
-    setInterval(refreshQuotes,500)
+    box.replaceChildren(...rows)
   }
+  if (configured) {
+    try {
+      const source = new EventSource(relay)
+      source.onopen = () => { feedState = 'open'; refreshQuotes() }
+      source.onmessage = event => {
+        let q
+        try { q = JSON.parse(event.data) } catch { return }
+        if (!q || !Object.hasOwn(markets,q.session) || typeof q.symbol !== 'string' || !q.symbol.trim()) return
+        const key = q.session + '|' + q.symbol
+        if (q.mode === 'realtime' && q.trading === false && q.timestamp >= (latest.get(key)?.timestamp ?? 0)) {
+          latest.delete(key)
+          refreshQuotes()
+          return
+        }
+        if (q.mode !== 'realtime' || q.trading !== true || typeof q.provider !== 'string' || !q.provider.trim() ||
+          typeof q.unit !== 'string' || !q.unit.trim() || !Number.isFinite(q.price) || q.price <= 0 ||
+          !Number.isInteger(q.timestamp)) return
+        const now = Date.now()
+        if (q.timestamp > now || now - q.timestamp >= 5000) return
+        if (!latest.has(key) || latest.get(key).timestamp <= q.timestamp) latest.set(key,q)
+        feedState = 'open'
+        refreshQuotes()
+      }
+      source.onerror = () => { feedState = 'retry'; latest.clear(); refreshQuotes() }
+      document.addEventListener('visibilitychange',refreshQuotes)
+      setInterval(refreshQuotes,500)
+    } catch {
+      feedState = 'retry'
+    }
+  }
+
   function display(){
-    const [name,links]=markets[active]
-    get('marketName').textContent=metals?'MCX metals':name+' market'
+    const [,links]=markets[active]
+    get('marketName').textContent=metals?'MCX metals':titles[active]
     const picker=get('segmentPicker')
     picker.replaceChildren()
     if(active==='NSE'){
@@ -85,18 +109,19 @@
     }
     const box=get('providerQuotes')
     const message=document.createElement('p')
-    message.textContent='Verified quotes unavailable. Open the exchange page to check its latest published reading and timestamp.'
+    const note=document.createElement('p')
+    note.id='quoteNote44'
     const list=document.createElement('div')
-    list.className='chip21'
+    list.className='links44'
     for(const [title,url] of metals?[['MCX contract prices and expiries',mcx]]:links){
       const a=document.createElement('a')
-      a.href=url;a.target='_blank';a.rel='noopener';a.textContent=title+' ↗';a.className='cta'
+      a.href=url;a.target='_blank';a.rel='noopener';a.textContent=title+' ↗'
       list.append(a)
     }
     message.id='quoteStatus'
     const ticks=document.createElement('div')
     ticks.id='sessionPrices'
-    box.replaceChildren(message,ticks,list)
+    box.replaceChildren(message,note,ticks,list)
     refreshQuotes()
     get('deskBody').hidden=true
   }
