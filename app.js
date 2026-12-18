@@ -6,23 +6,26 @@ function add(parent,tag,text,url){
   parent.append(node)
   return node
 }
-function menu(open){
-  el('menu').setAttribute('aria-expanded',String(open))
-  el('nav').classList.toggle('show',open)
+const menuPanel = el('menuPanel51')
+const menuTrigger = el('menu')
+const wideMenu = matchMedia('(min-width: 800px)')
+function setMenuGroups() {
+  for (const group of menuPanel.querySelectorAll('details')) group.open = wideMenu.matches
 }
-document.onclick=e=>{
-  const toggle=e.target.closest('#menu')
-  if(toggle) menu(!el('nav').classList.contains('show'))
-  else if(!e.target.closest('nav') || e.target.closest('a')) menu(false)
-  for(const item of document.querySelectorAll('.drop')) if(!item.contains(e.target)) item.open=false
-}
-document.onkeydown=e=>{
-  if(e.key==='Escape' && el('nav').classList.contains('show')){
-    el('menu').focus()
-    menu(false)
-    for(const item of document.querySelectorAll('.drop')) item.open=false
-  }
-}
+menuTrigger.addEventListener('click', () => {
+  setMenuGroups()
+  menuPanel.showModal()
+  menuTrigger.setAttribute('aria-expanded','true')
+})
+wideMenu.addEventListener('change', () => { if (menuPanel.open) setMenuGroups() })
+el('menuClose51').addEventListener('click', () => menuPanel.close())
+menuPanel.addEventListener('click', event => {
+  if (event.target === menuPanel || event.target.closest('a')) menuPanel.close()
+})
+menuPanel.addEventListener('close', () => {
+  menuTrigger.setAttribute('aria-expanded','false')
+  menuTrigger.focus({preventScroll:true})
+})
 for(const a of document.querySelectorAll('header a')){
   if(a.pathname===location.pathname || (location.pathname.endsWith('/') && a.getAttribute('href')==='index.html')) a.setAttribute('aria-current','page')
 }
