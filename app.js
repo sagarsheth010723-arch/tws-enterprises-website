@@ -6,25 +6,37 @@ function add(parent,tag,text,url){
   parent.append(node)
   return node
 }
-const menuPanel = el('menuPanel51')
+const nav = el('nav')
 const menuTrigger = el('menu')
-const wideMenu = matchMedia('(min-width: 800px)')
-function setMenuGroups() {
-  for (const group of menuPanel.querySelectorAll('details')) group.open = wideMenu.matches
+const desktopNav = matchMedia('(min-width: 1050px)')
+const groups = Array.from(nav.querySelectorAll('details'))
+function closeGroups(except) {
+  groups.forEach(group => { if (group !== except) group.open = false })
 }
-menuTrigger.addEventListener('click', () => {
-  setMenuGroups()
-  menuPanel.showModal()
-  menuTrigger.setAttribute('aria-expanded','true')
+function setMobileMenu(open) {
+  nav.classList.toggle('show', open)
+  menuTrigger.setAttribute('aria-expanded', String(open))
+  if (!open) closeGroups()
+}
+menuTrigger.addEventListener('click', () => setMobileMenu(!nav.classList.contains('show')))
+desktopNav.addEventListener('change', () => setMobileMenu(false))
+groups.forEach(group => group.addEventListener('toggle', () => {
+  if (group.open) closeGroups(group)
+}))
+document.addEventListener('click', event => {
+  if (menuTrigger.contains(event.target)) return
+  if (!nav.contains(event.target) || event.target.closest('a')) setMobileMenu(false)
 })
-wideMenu.addEventListener('change', () => { if (menuPanel.open) setMenuGroups() })
-el('menuClose51').addEventListener('click', () => menuPanel.close())
-menuPanel.addEventListener('click', event => {
-  if (event.target === menuPanel || event.target.closest('a')) menuPanel.close()
-})
-menuPanel.addEventListener('close', () => {
-  menuTrigger.setAttribute('aria-expanded','false')
-  menuTrigger.focus({preventScroll:true})
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return
+  const group = groups.find(item => item.open)
+  if (group) {
+    group.open = false
+    group.querySelector('summary').focus()
+  } else if (!desktopNav.matches && nav.classList.contains('show')) {
+    setMobileMenu(false)
+    menuTrigger.focus()
+  }
 })
 for(const a of document.querySelectorAll('header a')){
   if(a.pathname===location.pathname || (location.pathname.endsWith('/') && a.getAttribute('href')==='index.html')) a.setAttribute('aria-current','page')

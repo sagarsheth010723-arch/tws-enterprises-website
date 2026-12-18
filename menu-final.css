@@ -1,0 +1,29 @@
+body.tws51.reference48 .finalNav .bar{position:relative;min-width:0;gap:8px}
+body.tws51.reference48 .finalNav #nav{display:none;position:absolute;z-index:5;top:100%;left:auto;right:0;width:min(390px,100%);box-sizing:border-box;max-height:78dvh;overflow:auto;padding:8px;gap:5px;background:var(--paper43);border:1px solid var(--line43);border-radius:12px;box-shadow:0 16px 36px #0b221f35}
+body.tws51.reference48 .finalNav #nav.show{display:grid;align-items:stretch}
+body.tws51.reference48 .finalNav #nav :is(a,summary){display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:48px;padding:8px 9px;color:var(--ink43);font-weight:650;font-size:13px;line-height:1.35;text-decoration:none;white-space:normal}
+body.tws51.reference48 .finalNav #nav :is(a,summary):hover{background:var(--canvas43);border-radius:7px}
+.finalNav #nav svg,.finalNav #menu svg,.finalNav .headerContact45 svg{flex:none;vertical-align:middle}
+body.tws51.reference48 .finalNav #nav summary::after{content:none}
+body.tws51.reference48 .finalNav #nav .drop{position:relative;min-width:0}
+body.tws51.reference48 .finalNav #nav .drop div{position:static;width:100%;max-width:none;min-width:0;box-shadow:none;margin:0;padding:4px;border:0;border-radius:8px;background:var(--canvas43)}
+body.tws51.reference48 .finalNav #nav .drop a{align-items:flex-start}
+.finalNav #nav small{display:block;color:var(--muted43);margin-top:3px;font-size:11px;font-weight:500}
+.finalNav .navChevron{margin-left:auto}
+.finalNav .drop[open] .navChevron{transform:rotate(180deg)}
+body.tws51.reference48 .finalNav #menu{display:inline-flex;min-height:44px;justify-content:center;align-items:center;gap:8px}
+body.tws51.reference48 .finalNav #menu span{margin:0;font-size:inherit}
+body.tws51.reference48 .finalNav .headerContact45{display:none}
+.finalNav #nav :is(a[aria-current=page],a:hover,summary:hover)>svg:first-child{color:#9a772c}
+@media(min-width:1050px){
+ body.tws51.reference48 .finalNav #menu{display:none}
+ body.tws51.reference48 .finalNav .headerContact45{display:inline-flex;align-items:center;gap:7px}
+ body.tws51.reference48 .finalNav .bar .logo{margin-right:0}
+ body.tws51.reference48 .finalNav #nav,body.tws51.reference48 .finalNav #nav.show{position:static;display:flex;flex:1;justify-content:center;align-items:center;overflow:visible;width:auto;max-height:none;gap:2px;padding:0;border:0;box-shadow:none;background:transparent}
+ body.tws51.reference48 .finalNav #nav>.navContact{display:none}
+ body.tws51.reference48 .finalNav #nav summary{white-space:nowrap;padding-inline:7px}
+ body.tws51.reference48 .finalNav #nav .drop div{position:absolute;top:100%;left:0;width:253px;max-height:65vh;overflow:auto;padding:6px;border:1px solid var(--line43);background:var(--paper43);box-shadow:0 14px 32px #0b221f30}
+ body.tws51.reference48 .finalNav #nav .drop:nth-last-of-type(-n+2) div{left:auto;right:0}
+}
+@media(prefers-reduced-motion:no-preference){.finalNav #nav.show,.finalNav #nav details[open] div{animation:finalMenuIn .18s ease-out both}}
+@keyframes finalMenuIn{from{opacity:.5;transform:translateY(-4px)}to{opacity:1;transform:none}}
