@@ -5,7 +5,6 @@ body.tws49{background:var(--canvas43);color:var(--ink43)}
 .tws49 #page42.page-index{padding-top:17px}
 .hero49{position:relative;isolation:isolate;min-height:clamp(530px,63vw,730px);display:flex;align-items:center;overflow:hidden;border-radius:12px;background:#122b26;color:#f8f5e8}
 .photo49,.hero49::before{position:absolute;inset:0;z-index:-2}
-.photo49{background:url(marinedrive49.webp) 69% center/cover}
 .hero49::before{content:"";z-index:-1;background:linear-gradient(90deg,#071e19fc 0%,#09211ce6 31%,#09211c80 58%,#09211c0a 100%),linear-gradient(0deg,#081a14a6,transparent 36%)}
 .heroContent49{width:min(720px,100%);padding:clamp(22px,6vw,84px);padding-bottom:98px}
 .tws49 #heroTitle49{font:normal clamp(48px,7.25vw,106px)/.89 Georgia,serif;letter-spacing:-.07em;color:#f8f5e8;margin:0 0 22px}
