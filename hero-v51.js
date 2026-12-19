@@ -53,3 +53,28 @@
   show(0)
   sync()
 })()
+
+;(() => {
+  const about = document.querySelector('.homeAbout')
+  if (!about || !('IntersectionObserver' in window)) return
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  if (motion.matches) return
+  const counts = Array.from(about.querySelectorAll('[data-count]'))
+    .map(node => ({node, value: Number(node.dataset.count)}))
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return
+    observer.disconnect()
+    const start = performance.now()
+    function tick(now) {
+      const time = motion.matches ? 1 : Math.min(1, (now - start) / 1050)
+      const progress = 1 - Math.pow(1 - time, 3)
+      for (const {node, value} of counts) {
+        const base = value > 1000 ? 2000 : 0
+        node.textContent = String(Math.round(base + (value - base) * progress))
+      }
+      if (time < 1) requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  }, {threshold: .23})
+  observer.observe(about)
+})();
