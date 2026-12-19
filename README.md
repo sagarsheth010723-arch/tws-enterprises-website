@@ -1,3 +1,24 @@
+# Indian market ticker and Market Sessions
+
+Both displays read one full JSON snapshot from `settings.marketQuoteSnapshotURL` in `config.js`. The URL is intentionally blank in this build. Use a public HTTPS endpoint with permission to display the data on `twsenterprises.in`, and enable CORS for the site if the relay runs on another origin. Keep market-data credentials on the relay. The client refreshes every 15 seconds. The relay should use a shared backend cache, publish fresh snapshot timestamps after market hours and avoid making a vendor API request per visitor.
+
+## Snapshot format
+
+- `asOf`: ISO 8601 generation time, including timezone. The client expires a snapshot after 60 seconds.
+- `nifty50`: exactly 50 distinct current NSE trading symbols. Feed the official current membership from [Nifty Indices](https://www.niftyindices.com/indices/equity/broad-based-indices/NIFTY--50). Refresh it when constituent changes become effective.
+- `quotes`: full array of instrument objects for that snapshot. Missing instruments remain unavailable. Each object has `key`, `price` (positive numeric value), `unit`, `provider`, `timestamp` (original quote or final close ISO timestamp), `kind` and `marketState`. For MCX add `contract` as its expiry date in YYYY-MM-DD. Map each root to its explicitly selected tradable contract, and keep its official close tied to that same contract.
+- While trading, set `kind` to `live` and `marketState` to `open`. The client displays only ticks up to 45 seconds old. Keep exchange original timestamps. During halts and transitions, omit unverified values.
+- After the session, set `kind` to `official-close` and `marketState` to `closed` only once the exchange's official closing value for the latest completed session is available. Retain its original date through weekends and exchange holidays. Do not substitute last trade, settlement, a similarly named index or an indicative quote. For MCX, use the official closing field for the selected contract. The browser shows closes dated within 14 days.
+
+| Relay keys | Unit |
+| --- | --- |
+| `NSE:NIFTY50`, `NSE:BANKNIFTY`, `NSE:MIDCPNIFTY` (Midcap Select), `NSE:FINNIFTY`, `NSE:NIFTYNEXT50`, `BSE:SENSEX`, `BSE:BANKEX`, `NSEIX:GIFTNIFTY` (optional with licensed coverage) | `pts` |
+| `NSE:EQ:<symbol>` for each Nifty 50 constituent | `INR` |
+| `MCX:GOLD`, `MCX:GOLDM` | `INR/10g` |
+| `MCX:SILVER`, `MCX:SILVERM` | `INR/kg` |
+
+For Indian cash and MCX, the previous session SSE settings do not supply these prices. Existing SSE support for international sessions and the economic schedules is separate.
+
 # V43 complete site redesign
 
 Deploy the full ZIP contents to the same GitHub Pages publishing root. Retain any production-specific config.js, CNAME, and newer results.json. Initial HTML requests fetch fresh pages through the updated service worker.

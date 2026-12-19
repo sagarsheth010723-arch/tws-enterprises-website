@@ -135,7 +135,20 @@ const instruments=[
   ['GOLD','Gold MCX','MCX','search/?q=MCX%20Gold%20Futures'],
   ['SILVER','Silver MCX','MCX','search/?q=MCX%20Silver%20Futures']
 ].map(([id,name,exchange,path])=>({id,name,exchange,url:'https://in.investing.com/'+path}))
-const indian=instruments.filter(i=>['NSE','BSE','NSE IX','MCX'].includes(i.exchange))
+const indian = [
+  ['NSE:NIFTY50','Nifty 50','NIFTY'],
+  ['NSE:BANKNIFTY','Bank Nifty','BANKNIFTY'],
+  ['BSE:SENSEX','Sensex','SENSEX'],
+  ['NSE:MIDCPNIFTY','Nifty Midcap Select'],
+  ['NSE:FINNIFTY','Nifty Financial Services'],
+  ['BSE:BANKEX','Bankex'],
+  ['NSE:NIFTYNEXT50','Nifty Next 50']
+].map(([key,name,chartId])=>({key,name,chartId,url:instruments.find(item=>item.id===chartId)?.url||'https://www.nseindia.com/market-data/live-market-indices'}))
+indian.find(item=>item.key==='BSE:BANKEX').url='https://www.bseindia.com/'
+const mcxProducts = [
+  ['GOLD','Gold MCX'], ['GOLDM','Gold Mini MCX'],
+  ['SILVER','Silver MCX'], ['SILVERM','Silver Mini MCX']
+].map(([symbol,name])=>({key:'MCX:'+symbol,name,chartId:symbol,url:'https://www.mcxindia.com/en/market-data/market-watch'}))
 
 function marketLink(parent,item){
   const a=add(parent,'a',item.name,item.url)
@@ -143,16 +156,139 @@ function marketLink(parent,item){
   a.rel='noopener'
   return a
 }
-for(let copy=0;copy<2;copy++){
-  const group=add(el('ticker'),'div','')
-  if(copy) group.setAttribute('aria-hidden','true')
-  for(const item of indian){
-    const link=el('workspaceChart') ? add(group,'a',item.name,'#symbolForm') : marketLink(group,item)
-    if(el('workspaceChart'))link.dataset.chartId=item.id
-    if(copy) link.tabIndex=-1
 
+const indiaQuotes = (() => {
+  const root = el('ticker')
+  const cash = [...indian, {key:'NSEIX:GIFTNIFTY',name:'GIFT Nifty',chartId:'GIFTNIFTY',url:instruments.find(item=>item.id==='GIFTNIFTY').url}]
+  const base = [...cash,...mcxProducts]
+  const indexKeys = new Set(cash.map(item=>item.key))
+  const metalKeys = new Set(mcxProducts.map(item=>item.key))
+  const validSymbol = /^[A-Z0-9][A-Z0-9&.-]{0,29}$/
+  const valueFormat = new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})
+  const timeFormat = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+  const dateFormat = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'})
+  const dateKey = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'})
+  const snapshotMaxAge = 60000
+  const tickMaxAge = 45000
+  const rows = new Map()
+  let snapshot, rosterKey = '', state = 'unconfigured'
+  let endpoint
+  try {
+    if (settings.marketQuoteSnapshotURL) {
+      const candidate = new URL(settings.marketQuoteSnapshotURL,location.href)
+      if (candidate.protocol==='https:' || (candidate.origin===location.origin && location.hostname==='localhost')) endpoint = candidate
+    }
+  } catch {}
+  if (endpoint) state = 'connecting'
+
+  function renderTicker(stocks) {
+    const roster = stocks.map(stock=>stock.key).join(',')
+    if (root.childElementCount && roster===rosterKey) return
+    rosterKey=roster
+    for (const group of root.children)
+      for (const link of group.querySelectorAll('[data-constituent]')) link.remove()
+    const items=[...(root.childElementCount ? [] : base),...stocks]
+    for (let copy=0;copy<2;copy++){
+      const group=root.children[copy]||add(root,'div','')
+      if(copy) group.setAttribute('aria-hidden','true')
+      for(const item of items){
+        const localChart=el('workspaceChart') && item.chartId
+        const link=localChart ? add(group,'a',item.name,'#symbolForm') : marketLink(group,item)
+        if(localChart) link.dataset.chartId=item.chartId
+        if(copy) link.tabIndex=-1
+        if (!item.chartId && stocks.includes(item)) link.dataset.constituent=''
+        const value=add(link,'span','—')
+        value.className='tickerValue51'
+        if(!rows.has(item.key)) rows.set(item.key,[])
+        rows.get(item.key).push({link,value})
+      }
+    }
+    for (const [key,entries] of rows) {
+      const attached=entries.filter(entry=>entry.link.isConnected)
+      if(attached.length) rows.set(key,attached)
+      else rows.delete(key)
+    }
   }
-}
+
+  function current(key) {
+    const now=Date.now()
+    if(!snapshot || now-snapshot.at>snapshotMaxAge) return null
+    const quote=snapshot.quotes.get(key)
+    if(quote?.kind==='live' && now-quote.at>tickMaxAge) return null
+    return quote || null
+  }
+
+  function refresh() {
+    for(const [key,entries] of rows) {
+      const q=current(key)
+      const value=q ? valueFormat.format(q.price)+(q.kind==='official-close'?' Close':'') : '—'
+      const detail=q ? description(q) : 'Verified quote unavailable'
+      for(const row of entries) {
+        if(row.value.textContent!==value) row.value.textContent=value
+        if(row.link.title!==detail) row.link.title=detail
+      }
+    }
+    document.dispatchEvent(new Event('tws-quote-update'))
+  }
+
+  function description(q) {
+    const label=q.kind==='live'? 'Live · '+timeFormat.format(q.at)+' IST' : 'Official close · '+dateFormat.format(q.at)
+    return [label,q.unit,q.contract?'Expiry '+q.contract:null,q.provider].filter(Boolean).join(' · ')
+  }
+
+  function ingest(batch) {
+    const now=Date.now()
+    const at=Date.parse(batch?.asOf)
+    if(!Number.isFinite(at)||at>now+5000||now-at>snapshotMaxAge||at<=(snapshot?.at??0)) return false
+    if(!Array.isArray(batch.quotes)||batch.quotes.length>70) return false
+    const stocks=Array.isArray(batch.nifty50) && batch.nifty50.length===50 &&
+      batch.nifty50.every(s=>typeof s==='string'&&validSymbol.test(s)) && new Set(batch.nifty50).size===50
+      ? batch.nifty50.map(symbol=>({key:'NSE:EQ:'+symbol,name:symbol,url:'https://www.nseindia.com/get-quotes/equity?symbol='+encodeURIComponent(symbol)})) : []
+    const equities=new Set(stocks.map(stock=>stock.key))
+    const quotes=new Map()
+    for(const q of batch.quotes) {
+      if(!q || !Number.isFinite(q.price)||q.price<=0 || typeof q.provider!=='string'||!q.provider.trim()||q.provider.length>60||
+         !['INR','pts','INR/10g','INR/kg','INR/troy oz'].includes(q.unit)) continue
+      const metal=metalKeys.has(q.key)
+      if(!metal&&!indexKeys.has(q.key)&&!equities.has(q.key)) continue
+      if(q.unit!==(metal ? (q.key.startsWith('MCX:GOLD')?'INR/10g':'INR/kg') : indexKeys.has(q.key)?'pts':'INR')) continue
+      if(metal && (typeof q.contract!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(q.contract)||q.contract<dateKey.format(at))) continue
+      const quoteAt=Date.parse(q.timestamp)
+      if(!Number.isFinite(quoteAt)||quoteAt>at+5000) continue
+      if(q.kind==='live' ? q.marketState!=='open'|| now-quoteAt>tickMaxAge :
+         q.kind!=='official-close'||q.marketState!=='closed'||now-quoteAt>14*86400000) continue
+      if(quotes.has(q.key)&&quotes.get(q.key).at>=quoteAt) continue
+      quotes.set(q.key,{...q,at:quoteAt})
+    }
+    snapshot={at,quotes}
+    state='ready'
+    renderTicker(stocks)
+    refresh()
+    return true
+  }
+
+  async function poll() {
+    try {
+      const response=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(8000),credentials:'omit'})
+      if(!response.ok || !ingest(await response.json())) state='waiting'
+    } catch {state='waiting'}
+    refresh()
+    setTimeout(poll,15000)
+  }
+
+  renderTicker([])
+  if(endpoint) {
+    poll()
+    setInterval(refresh,5000)
+    document.addEventListener('visibilitychange',refresh)
+  }
+  if (typeof ResizeObserver==='function') new ResizeObserver(()=>{
+    const length=root.firstElementChild.getBoundingClientRect().width
+    if(length>0) root.style.setProperty('--ticker-duration',Math.max(38,length/44)+'s')
+  }).observe(root.firstElementChild)
+  return {current,description,format:price=>valueFormat.format(price),state:()=>state}
+})()
+
 el('pause').onclick=()=>{
   const paused=el('ticker').classList.toggle('paused')
   el('pause').textContent=paused?'▶':'Ⅱ'

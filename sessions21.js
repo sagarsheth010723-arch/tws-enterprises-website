@@ -22,6 +22,7 @@
   function refreshQuotes(){
     const box=get('sessionPrices')
     if(!box)return
+    if (active==='NSE') { refreshIndia(box); return }
     const now=Date.now()
     const indices={
       NSE:[['Nifty 50','NSE:NIFTY50-INDEX'],['Bank Nifty','NSE:NIFTYBANK-INDEX'],['Sensex','BSE:SENSEX-INDEX']],
@@ -62,6 +63,38 @@
     }
     box.replaceChildren(...rows)
   }
+  function refreshIndia(box){
+    const displayed = (metals ? mcxProducts : indian).map(item=>[item,indiaQuotes.current(item.key)])
+    const state = indiaQuotes.state()
+    const signature = JSON.stringify([metals,state,displayed])
+    if(box.dataset.signature===signature) return
+    box.dataset.signature=signature
+    const available=displayed.filter(([,q])=>q)
+    const count=available.length
+    const allLive=count>0 && available.every(([,q])=>q.kind==='live')
+    const allClosed=count>0 && available.every(([,q])=>q.kind==='official-close')
+    const status=get('quoteStatus')
+    status.dataset.state=allLive?'live':'exchange'
+    const label = allLive?'Live quotes':allClosed?'Official closing prices':'Live quotes and official closes'
+    status.textContent=count
+      ? label+(count<displayed.length?' · '+count+'/'+displayed.length+' available':'')
+      : state==='unconfigured'?'Live feed not connected':state==='connecting'?'Connecting to data feed':'Verified quotes unavailable'
+    get('quoteNote44').textContent = count
+      ? 'Each price shows its source and market timestamp or closing date.'
+      : 'Open the exchange for the latest published value.'
+    box.replaceChildren(...displayed.map(([item,q])=>{
+      const card=document.createElement('article')
+      card.className='instrument44'
+      for (const [tag,value] of [['h4',item.name],['strong',q?indiaQuotes.format(q.price):'—'],['small',q?indiaQuotes.description(q):'No verified price']]) {
+        const field=document.createElement(tag)
+        field.textContent=value
+        card.append(field)
+      }
+      return card
+    }))
+  }
+  document.addEventListener('tws-quote-update',refreshQuotes)
+
   if (configured) {
     try {
       const source = new EventSource(relay)

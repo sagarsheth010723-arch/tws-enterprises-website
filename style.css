@@ -125,7 +125,7 @@ form{margin-top:25px}
 #india{display:flex;align-items:center;overflow:hidden;background:#083e2d;color:white;font-size:13px}
 #india strong,#pause{background:#07583d;color:white;padding:11px 18px;z-index:1;text-transform:uppercase;letter-spacing:1px;border-radius:0}
 #ticker{display:flex;overflow:hidden;flex:1}
-#ticker div{display:flex;flex:none;align-items:center;animation:roll 38s linear infinite;min-width:100%;justify-content:space-around}
+#ticker div{display:flex;flex:none;align-items:center;animation:roll var(--ticker-duration,38s) linear infinite;min-width:100%;justify-content:space-around}
 #ticker:hover div,#ticker.paused div,#ticker:focus-within div{animation-play-state:paused}
 #ticker a{white-space:nowrap;padding:0 18px;color:white;border-right:1px solid #ffffff38}
 #ticker span{margin-left:8px}
@@ -189,3 +189,5 @@ form{margin-top:25px}
 .priceBox{display:flex;align-items:center;gap:15px;margin-top:22px;padding:12px 16px;background:var(--mint);border-radius:12px;color:var(--accent);flex-wrap:wrap}
 .priceBox strong{font-size:29px}
 .priceBox span{font-weight:600;font-size:14px}
+
+#ticker .tickerValue51 { display:inline-block; color:#f2f4df; min-width:108px; padding-inline-end:6px; font-variant-numeric:tabular-nums }
