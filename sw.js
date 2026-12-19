@@ -1,6 +1,6 @@
 const scope=self.registration.scope
-const cacheName='tws-v51-final-'+scope
-const assets=['menu-final.css','site51.css','waterfront51.webp','media.html','craft49.css','craft49.js','marinedrive49.webp','site48.css','site48.js','site47.css','enquiry46.css','enquiry46.js','site45.css','site43.css','site43.js','tws-hero43.webp','site42.css','index.html','charting.html','calendar.html','lab.html','config.js','app.js?v=51f','studio.js?v=21','sessions21.js?v=44','content23.css','style.css','studio.css?v=20','edition20.css','sessions21.css?v=44','edition20.js','candles.js','land.js','manrope.woff2','inter.woff2','tws-logo.webp','founder.png','page1.jpg','icon192.png','icon512.png','manifest.webmanifest']
+const cacheName='tws-v51-hero-'+scope
+const assets=['hero-v51.js','desk49-0.webp','founder49.webp','desk49-3.webp','menu-final.css','site51.css','waterfront51.webp','media.html','craft49.css','craft49.js','marinedrive49.webp','site48.css','site48.js','site47.css','enquiry46.css','enquiry46.js','site45.css','site43.css','site43.js','tws-hero43.webp','site42.css','index.html','charting.html','calendar.html','lab.html','config.js','app.js?v=51f','studio.js?v=21','sessions21.js?v=44','content23.css','style.css','studio.css?v=20','edition20.css','sessions21.css?v=44','edition20.js','candles.js','land.js','manrope.woff2','inter.woff2','tws-logo.webp','founder.png','page1.jpg','icon192.png','icon512.png','manifest.webmanifest']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(cacheName)
   await cache.addAll(assets.map(path=>new Request(new URL(path,scope),{cache:'reload'})))
