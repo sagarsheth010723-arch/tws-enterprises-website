@@ -969,3 +969,80 @@ body.tws51 #page42 .heroSlide .heroSlideAction {
   color: #142f25;
   background: #e7d09a;
 }
+
+/* Ask ONE entry point */
+body.tws51.reference48 .finalNav #askOneTrigger {
+  order: 4;
+  flex: none;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 12px;
+  border: 1px solid #cba97b;
+  border-radius: 8px;
+  background: #f1ddaf;
+  color: #193a30;
+  font: 750 14px/1.1 Inter, system-ui, sans-serif;
+  white-space: nowrap;
+}
+body.tws51.reference48 .finalNav #askOneTrigger[hidden] { display: none; }
+body.tws51.reference48 .finalNav #askOneTrigger:hover { background: #f9e8bf; }
+#askOneTrigger > span, #askOneTitle > span { color: #8b591f; }
+#askOneDialog {
+  position: fixed;
+  inset: 82px max(14px, calc((100vw - 1460px) / 2)) auto auto;
+  box-sizing: border-box;
+  width: min(395px, calc(100% - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 96px);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--line43);
+  border-radius: 16px;
+  background: var(--paper43);
+  color: var(--ink43);
+  box-shadow: 0 18px 45px #061a2850;
+}
+#askOneDialog::backdrop { background: #071d2570; }
+.askOneHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 17px;
+  border-bottom: 1px solid var(--line43);
+}
+#askOneTitle { margin: 0; font-size: 20px; color: var(--ink43); }
+[data-theme="dark"] #askOneTitle > span { color: #edcb90; }
+.askOneHead form { margin: 0; }
+.askOneClose {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line43);
+  border-radius: 9px;
+  background: var(--canvas43);
+  color: var(--ink43);
+  font-size: 24px;
+}
+.askOneBody { padding: 19px; }
+#askOneDialog p { margin: 0; color: var(--muted43); line-height: 1.6; }
+#askOneDialog .askOneStatus { margin-bottom: 6px; color: var(--ink43); font-weight: 750; }
+@media (max-width: 400px) {
+  body.tws51.reference48 .finalNav .bar { gap: 6px; }
+  body.tws51.reference48 .finalNav #askOneTrigger { padding-inline: 8px; font-size: 13px; }
+  body.tws51.reference48 .finalNav #menu { gap: 5px; padding-inline: 8px; }
+  body.tws51.reference48 .finalNav .bar .logo { min-width: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #askOneDialog[open] { animation: askOneEnter .18s ease-out both; }
+}
+@keyframes askOneEnter {
+  from { transform: translateY(-6px); opacity: .5; }
+  to { transform: none; opacity: 1; }
+}

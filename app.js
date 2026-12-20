@@ -38,6 +38,17 @@ document.addEventListener('keydown', event => {
     menuTrigger.focus()
   }
 })
+const askOneTrigger = el('askOneTrigger')
+const askOneDialog = el('askOneDialog')
+if (askOneTrigger && typeof askOneDialog?.showModal === 'function') {
+  askOneTrigger.hidden = false
+  askOneTrigger.addEventListener('click', () => {
+    if (askOneDialog.open) return
+    setMobileMenu(false)
+    askOneDialog.showModal()
+  })
+  askOneDialog.addEventListener('close', () => askOneTrigger.focus({preventScroll:true}))
+}
 for(const a of document.querySelectorAll('header a')){
   if(a.pathname===location.pathname || (location.pathname.endsWith('/') && a.getAttribute('href')==='index.html')) a.setAttribute('aria-current','page')
 }
