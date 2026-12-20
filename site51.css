@@ -768,3 +768,75 @@ body.tws51 #page42.page-calendar {
   #page42.page-calendar #results { display: block; }
   #page42.page-calendar #results article { break-inside: avoid; }
 }
+
+/* Press release publisher previews */
+#page42.page-media .mediaLinks50 {
+  gap: clamp(12px, 2vw, 24px);
+}
+#page42.page-media .mediaLinks50 a {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 0;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid var(--line43);
+  border-radius: 15px;
+  box-shadow: 0 5px 16px #18352c0e;
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+#page42.page-media .mediaLinks50 a:is(:hover, :focus-visible) {
+  border-color: var(--accent43);
+  box-shadow: 0 12px 28px #18352c26;
+  transform: translateY(-3px);
+}
+#page42.page-media .mediaLinks50 a:focus-visible {
+  outline: 2px solid var(--accent43);
+  outline-offset: 3px;
+}
+.publisherThumb {
+  position: relative;
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 9px;
+  isolation: isolate;
+  background: #193d31;
+}
+.publisherThumb::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: url("publisher-previews.webp") var(--thumb-x) var(--thumb-y) / 300% 300% no-repeat;
+  transition: transform .28s ease;
+}
+.publisherThumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #112f26a6, transparent 44%);
+  pointer-events: none;
+}
+.mediaLinks50 a:is(:hover, :focus-visible) .publisherThumb::before { transform: scale(1.045); }
+.publisherCardDetails { padding: 14px 9px; min-width: 0; }
+#page42 .mediaLinks50 .publisherCardArrow {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  margin: 10px 5px 0 0;
+  border-radius: 50%;
+  border: 1px solid var(--line43);
+  color: var(--accent43);
+}
+#page42 .mediaLinks50 a:is(:hover, :focus-visible) .publisherCardArrow {
+  color: #143d30;
+  background: #efdbaf;
+  border-color: #d9bb7a;
+}
+@media (prefers-reduced-motion: reduce) {
+  #page42.page-media .mediaLinks50 a, .publisherThumb::before { transition: none; }
+  #page42.page-media .mediaLinks50 a:is(:hover, :focus-visible), .mediaLinks50 a:is(:hover, :focus-visible) .publisherThumb::before { transform: none; }
+}

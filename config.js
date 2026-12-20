@@ -2,9 +2,8 @@ const settings = {
   phone: "918828167181",
   whatsapp: "919833344392",
   email: "director@twsenterprises.in",
-  marketQuoteSnapshotURL: '', // Public HTTPS relay for NSE, BSE and MCX quotes. Keep vendor credentials server-side.
-  marketStream: "", // Authorised Investing.com SSE bridge
-  snapshotURL: "", // Optional public endpoint of your authorised relay
+  marketStream: "", // Optional economic schedule SSE relay
+  snapshotURL: "", // Optional economic schedule snapshot
   gatewayURL: "", // Private Apps Script web app's public /exec address
   priceINR: 499,
   qrImage: "",
@@ -47,4 +46,3 @@ settings.sessions = {
 settings.mcxSnapshotURL = ''
 
 // HTTPS EventSource relay with public-display rights for the configured instruments.
-settings.sessionQuoteStream = ''
