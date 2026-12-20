@@ -39,15 +39,14 @@ document.addEventListener('keydown', event => {
   }
 })
 const askOneTrigger = el('askOneTrigger')
-const askOneDialog = el('askOneDialog')
-if (askOneTrigger && typeof askOneDialog?.showModal === 'function') {
-  askOneTrigger.hidden = false
-  askOneTrigger.addEventListener('click', () => {
-    if (askOneDialog.open) return
-    setMobileMenu(false)
-    askOneDialog.showModal()
-  })
-  askOneDialog.addEventListener('close', () => askOneTrigger.focus({preventScroll:true}))
+if (askOneTrigger?.tagName === 'BUTTON') {
+  const link = document.createElement('a')
+  link.id = askOneTrigger.id
+  link.className = askOneTrigger.className
+  link.href = new URL('ask-one.html', document.currentScript.src).href
+  link.append(...askOneTrigger.childNodes)
+  askOneTrigger.replaceWith(link)
+  el('askOneDialog')?.remove()
 }
 for(const a of document.querySelectorAll('header a')){
   if(a.pathname===location.pathname || (location.pathname.endsWith('/') && a.getAttribute('href')==='index.html')) a.setAttribute('aria-current','page')
@@ -442,6 +441,18 @@ new MutationObserver(()=>{
   const input = el('askOneImage')
   const reply = el('askOneReply')
   const answer = el('askOneAnswer')
+  const newChat = el('askOneNewChat')
+  let activeRequest
+  newChat?.addEventListener('click', () => {
+    activeRequest?.abort()
+    activeRequest = undefined
+    form.reset()
+    fields.disabled = !endpoint
+    reply.hidden = true
+    answer.replaceChildren()
+    status.textContent = endpoint ? 'New chat started.' : 'Ask ONE is waiting for its backend connection.'
+    if (endpoint) question.focus()
+  })
   let endpoint
   try {
     const url = new URL(settings.askOneEndpoint)
@@ -452,6 +463,13 @@ new MutationObserver(()=>{
   if (!endpoint) return
   fields.disabled = false
   status.textContent = 'Ask a market education question or share a chart.'
+
+  form.querySelectorAll('[data-prompt]').forEach(button => {
+    button.addEventListener('click', () => {
+      question.value = button.dataset.prompt
+      question.focus()
+    })
+  })
 
   function render(parts) {
     answer.replaceChildren()
@@ -483,7 +501,7 @@ new MutationObserver(()=>{
     reply.hidden = false
     // Focus the container so keyboard and screen-reader users reach the disclaimer first.
     reply.tabIndex = -1
-    if (askOneDialog.open) reply.focus()
+    reply.focus()
   }
 
   form.addEventListener('submit', async event => {
@@ -496,6 +514,8 @@ new MutationObserver(()=>{
       status.textContent = 'Choose a PNG, JPEG or WebP up to 2 MB.'
       return
     }
+    const request = new AbortController()
+    activeRequest = request
     fields.disabled = true
     reply.hidden = true
     status.textContent = 'Preparing your reply…'
@@ -506,21 +526,30 @@ new MutationObserver(()=>{
         reader.onerror = reject
         reader.readAsDataURL(file)
       }) : undefined
+      if (request.signal.aborted) return
       const response = await fetch(endpoint,{
         method:'POST',
         credentials:'omit',
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({question:text,image}),
-        signal:AbortSignal.timeout(55_000)
+        signal:AbortSignal.any([request.signal, AbortSignal.timeout(110_000)])
       })
       if (response.status === 429) throw new Error('Ask ONE is busy. Please try again in a minute.')
+      if (response.status === 503) throw new Error('Ask ONE is temporarily unavailable. Please try again later.')
       if (!response.ok) throw new Error('Ask ONE could not get a reply. Please try again.')
       const payload = await response.json()
       if (!Array.isArray(payload.parts)) throw new Error('No complete reply was received. Please try again.')
+      if (activeRequest !== request) return
       render(payload.parts)
       status.textContent = 'Reply ready.'
     } catch (error) {
+      if (activeRequest !== request) return
       status.textContent = error instanceof Error && ['Error'].includes(error.name) ? error.message : 'Ask ONE is temporarily unavailable. Please try again.'
-    } finally { fields.disabled = false }
+    } finally {
+      if (activeRequest === request) {
+        activeRequest = undefined
+        fields.disabled = false
+      }
+    }
   })
 })()
