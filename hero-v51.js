@@ -92,6 +92,8 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   const narrow = matchMedia('(max-width: 600px)')
   let duplicates = []
+  let cards = []
+  let halfWidth = 0
   let cycle = 0
   let position = 0
   let lastFrame = 0
@@ -106,6 +108,21 @@
   function updateArrows() {
     previous.disabled = list.scrollLeft < 2
     next.disabled = list.scrollLeft >= list.scrollWidth - list.clientWidth - 2
+  }
+
+  function drawPerspective() {
+    if (reducedMotion.matches || !halfWidth) return
+    const center = list.scrollLeft + halfWidth
+    for (const { face, midpoint } of cards) {
+      const offset = (midpoint - center) / halfWidth
+      const side = Math.max(-1, Math.min(1, offset))
+      const depth = Math.pow(Math.abs(side), 1.55)
+      const tilt = narrow.matches ? 16 : 27
+      const lift = narrow.matches ? 15 : 25
+      face.style.setProperty('--press-tilt', (-side * tilt).toFixed(2) + 'deg')
+      face.style.setProperty('--press-depth', (0.91 + depth * 0.25).toFixed(3))
+      face.style.setProperty('--press-lift', ((1 - depth) * lift - 6).toFixed(2) + 'px')
+    }
   }
 
   function tick(now) {
@@ -135,6 +152,12 @@
 
   function measure() {
     cycle = duplicates.length ? duplicates[0].offsetLeft - original[0].offsetLeft : 0
+    halfWidth = list.clientWidth / 2
+    cards = [...original, ...duplicates].map(card => ({
+      face: card.firstElementChild,
+      midpoint: card.offsetLeft + card.offsetWidth / 2
+    }))
+    drawPerspective()
     updateArrows()
     sync()
   }
@@ -206,7 +229,7 @@
   list.addEventListener('wheel', event => {
     if (event.deltaX || event.shiftKey) { hold(); release() }
   }, { passive: true })
-  list.addEventListener('scroll', updateArrows, { passive: true })
+  list.addEventListener('scroll', () => { drawPerspective(); updateArrows() }, { passive: true })
   document.addEventListener('visibilitychange', sync)
   window.addEventListener('resize', measure)
   reducedMotion.addEventListener('change', setMotion)
