@@ -1,5 +1,5 @@
 const settings = {
-  askOneEndpoint: "", // Public HTTPS backend URL ending in /api/ask-one. No credentials here.
+  askOneEndpoint: "https://ask-one-backend.onrender.com/api/ask-one", // Public HTTPS backend URL ending in /api/ask-one. No credentials here.
   phone: "918828167181",
   whatsapp: "919833344392",
   email: "director@twsenterprises.in",
