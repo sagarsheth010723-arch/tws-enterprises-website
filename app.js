@@ -385,14 +385,38 @@ function showUS(){
   frame.src='https://marlinfx.com/embed/calendar/?rows=8&theme='+widgetTheme()
   slot.append(frame)
 }
-if(el('taSelect')){
-  el('taSelect').onchange=showAnalysis
+const analysisHost=el('technical')
+const analysisSelect=el('taSelect')
+let analysisStarted=false
+function startAnalysis(){
+  analysisStarted=true
   showAnalysis()
 }
-if(el('marlin'))showUS()
+if(analysisSelect && analysisHost){
+  analysisSelect.onchange=startAnalysis
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{
+      if(!entries.some(entry=>entry.isIntersecting)) return
+      observer.disconnect()
+      if(!analysisStarted) startAnalysis()
+    },{rootMargin:'260px'})
+    observer.observe(analysisHost)
+  }else startAnalysis()
+}
+const usHost=el('marlin')
+const usDisclosure=usHost?.closest('details')
+let usTheme
+function loadUSIfOpen(){
+  if((!usDisclosure || usDisclosure.open) && usHost && usTheme!==widgetTheme()){
+    usTheme=widgetTheme()
+    showUS()
+  }
+}
+usDisclosure?.addEventListener('toggle',loadUSIfOpen)
+loadUSIfOpen()
 new MutationObserver(()=>{
-  if(el('marlin'))showUS()
-  if(el('taSelect'))showAnalysis()
+  loadUSIfOpen()
+  if(analysisStarted)showAnalysis()
   if(el('fullList'))el('impactFilter').onchange()
   if(el('majorList')?.children.length)calendar(el('majorList'),'in,us','1')
 }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})

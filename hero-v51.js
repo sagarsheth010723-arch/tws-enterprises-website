@@ -115,6 +115,7 @@
     const center = list.scrollLeft + halfWidth
     for (const { face, midpoint } of cards) {
       const offset = (midpoint - center) / halfWidth
+      if (Math.abs(offset) > 1.5) continue
       const side = Math.max(-1, Math.min(1, offset))
       const depth = Math.pow(Math.abs(side), 1.55)
       const tilt = narrow.matches ? 16 : 27

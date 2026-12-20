@@ -17,12 +17,24 @@ el('install').onclick=async()=>{
   await installPrompt.prompt()
   installPrompt=null
 }
-if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js').catch(console.warn)
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  const register=()=>navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline cache unavailable',error))
+  if(document.readyState==='complete') register()
+  else window.addEventListener('load',register,{once:true})
+}
+let progressFrame=null
 function progress(){
-  const extent=root.scrollHeight-innerHeight
-  root.style.setProperty('--progress',(extent>0?scrollY/extent*100:0)+'%')
+  if(progressFrame!==null)return
+  progressFrame=requestAnimationFrame(()=>{
+    progressFrame=null
+    const extent=root.scrollHeight-innerHeight
+    root.style.setProperty('--progress',(extent>0?Math.min(100,Math.max(0,scrollY/extent*100)):0)+'%')
+  })
 }
 window.addEventListener('scroll',progress,{passive:true})
+window.addEventListener('resize',progress)
+window.addEventListener('pageshow',progress)
+progress()
 const dayIST=()=>Math.floor((Date.now()+19800000)/86400000)
 const pad=n=>String(n).padStart(2,'0')
 const indianTime=ms=>new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'})
@@ -106,7 +118,24 @@ if(el('earth')){
     })
   }
   tickMap()
-  setInterval(tickMap,1000)
+  const desk=el('marketDesk')
+  let clockTimer
+  function setClock(active){
+    clearInterval(clockTimer)
+    if(active && !document.hidden){
+      tickMap()
+      clockTimer=setInterval(tickMap,1000)
+    }
+  }
+  let clockVisible=true
+  if(desk && 'IntersectionObserver' in window){
+    const observer=new IntersectionObserver(([entry])=>{
+      clockVisible=entry.isIntersecting
+      setClock(clockVisible)
+    })
+    observer.observe(desk)
+  }else setClock(true)
+  document.addEventListener('visibilitychange',()=>setClock(clockVisible))
 }
 if(el('quiz')){
   const ctx=el('quiz').getContext('2d')

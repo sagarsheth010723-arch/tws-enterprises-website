@@ -945,3 +945,27 @@ body.tws51 #page42.page-calendar {
 @media (prefers-reduced-motion: reduce) {
   #page42 .homePressList a, #page42 .homePressList a:hover .publisherThumb::before { transform: none; transition: none; }
 }
+
+/* Shared light and dark control contrast */
+:root[data-theme="light"] { color-scheme: light; }
+body.tws51.reference48 .finalNav #nav .drop > summary > span {
+  color: var(--ink43);
+}
+body.tws51.reference48 .finalNav #nav .drop > summary:hover > span {
+  color: var(--accent43);
+}
+#page42 .action43 > a:first-child {
+  background: #b8efba;
+  color: #132b24;
+}
+#page42 .action43 > a + a { color: #f1f9ed; }
+#page42 .aboutMetrics small { color: #41534b; }
+#page42 .releaseCopy .releaseType { color: #173b2e; }
+[data-theme="dark"] #page42 :is(input, textarea)::placeholder { color: #adc2b7; opacity: 1; }
+[data-theme="dark"] #page42 :is(.fields46 input, .fields46 select, .fields46 textarea) {
+  border-color: #4b655e;
+}
+body.tws51 #page42 .heroSlide .heroSlideAction {
+  color: #142f25;
+  background: #e7d09a;
+}
