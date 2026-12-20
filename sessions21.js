@@ -85,7 +85,7 @@
     box.replaceChildren(...displayed.map(([item,q])=>{
       const card=document.createElement('article')
       card.className='instrument44'
-      for (const [tag,value] of [['h4',item.name],['strong',q?indiaQuotes.format(q.price):'—'],['small',q?indiaQuotes.description(q):'No verified price']]) {
+      for (const [tag,value] of [['h4',item.name],['strong',q?indiaQuotes.format(q.price):'—'],...(q?[['small',indiaQuotes.description(q)]]:[])]) {
         const field=document.createElement(tag)
         field.textContent=value
         card.append(field)
