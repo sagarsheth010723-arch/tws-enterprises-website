@@ -842,3 +842,96 @@ body.tws51 #page42.page-calendar {
   #page42.page-media .mediaLinks50 a, .publisherThumb::before { transition: none; }
   #page42.page-media .mediaLinks50 a:is(:hover, :focus-visible), .mediaLinks50 a:is(:hover, :focus-visible) .publisherThumb::before { transform: none; }
 }
+
+/* Homepage Press Releases rail */
+#page42.page-index > .homePressRail {
+  padding-block: clamp(19px, 3.5vw, 42px);
+  scroll-margin-top: 104px;
+}
+.homePressHeader, .homePressActions, .homePressControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.homePressHeader { justify-content: space-between; flex-wrap: wrap; margin-bottom: 13px; }
+.homePressActions { flex-wrap: wrap; }
+#page42 .homePressHeader h2 {
+  margin: 0;
+  color: var(--ink43);
+  font: 400 clamp(24px, 3vw, 36px)/1.1 Georgia, serif;
+  letter-spacing: -.025em;
+}
+#page42 .homePressActions > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--accent43);
+  font-weight: 740;
+}
+.homePressControls[hidden] { display: none; }
+.homePressControls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line43);
+  background: var(--paper43);
+  color: var(--accent43);
+  font-size: 1.14rem;
+  padding: 0;
+}
+.homePressControls button:hover:enabled { background: #ebd6ac; color: #16382a; }
+.homePressControls button:disabled { opacity: .45; cursor: default; }
+.homePressList {
+  --press-gap: 11px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(145px, 17vw, 192px);
+  gap: var(--press-gap);
+  overflow-x: auto;
+  margin: 0;
+  padding: 4px 4px 9px;
+  list-style: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
+  scrollbar-color: var(--accent43) transparent;
+  scrollbar-width: thin;
+}
+.homePressList > li { scroll-snap-align: start; min-width: 0; }
+#page42 .homePressList a {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 5px;
+  overflow: hidden;
+  color: var(--ink43);
+  background: var(--paper43);
+  border: 1px solid var(--line43);
+  border-radius: 11px;
+  text-decoration: none;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+#page42 .homePressList a:is(:hover,:focus-visible) {
+  border-color: var(--accent43);
+  box-shadow: 0 4px 12px #15342820;
+}
+#page42 .homePressList a:focus-visible,
+.homePressControls button:focus-visible { outline: 2px solid var(--accent43); outline-offset: 2px; }
+.homePressList .publisherThumb { border-radius: 6px; }
+.homePressList .publisherCardDetails { padding: 8px 27px 7px 6px; font-size: 13px; }
+.homePressList .publisherCardArrow { position: absolute; right: 9px; bottom: 7px; color: var(--accent43); }
+@media (prefers-reduced-motion: reduce) {
+  #page42 .homePressList a { transition: none; }
+}
+
+/* Continuous press rail with manual scrolling during interaction */
+.homePressControls button[hidden] { display: none; }
+.homePressList.homePressLoop { scroll-snap-type: none; }
+#page42 .homePressList a:hover .publisherThumb::before { transform: scale(1.055); }
+#page42 .homePressList a:hover .publisherCardArrow { color: #17624b; }
+@media (prefers-reduced-motion: reduce) {
+  #page42 .homePressList a:hover .publisherThumb::before { transform: none; }
+}

@@ -78,3 +78,144 @@
   }, {threshold: .23})
   observer.observe(about)
 })();
+
+;(() => {
+  const rail = document.querySelector('.homePressRail')
+  if (!rail) return
+
+  const list = rail.querySelector('.homePressList')
+  const original = Array.from(list.children)
+  const controls = rail.querySelector('.homePressControls')
+  const previous = controls.querySelector('[data-press-direction="-1"]')
+  const next = controls.querySelector('[data-press-direction="1"]')
+  const toggle = controls.querySelector('[data-press-toggle]')
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  const narrow = matchMedia('(max-width: 600px)')
+  let duplicates = []
+  let cycle = 0
+  let position = 0
+  let lastFrame = 0
+  let frame = null
+  let resumeTimer
+  let paused = false
+  let hovering = false
+  let focused = false
+  let interacting = false
+  let visible = !('IntersectionObserver' in window)
+
+  function updateArrows() {
+    previous.disabled = list.scrollLeft < 2
+    next.disabled = list.scrollLeft >= list.scrollWidth - list.clientWidth - 2
+  }
+
+  function tick(now) {
+    frame = null
+    const speed = narrow.matches ? 26 : 32
+    if (lastFrame) position += speed * Math.min(40, now - lastFrame) / 1000
+    lastFrame = now
+    // The second set starts at the same visual position as the first.
+    if (position >= cycle) position %= cycle
+    list.scrollLeft = position
+    frame = requestAnimationFrame(tick)
+  }
+
+  function sync() {
+    const playing = cycle > 0 && visible && !document.hidden && !paused &&
+      !reducedMotion.matches && !hovering && !focused && !interacting
+    if (!playing && frame !== null) {
+      cancelAnimationFrame(frame)
+      frame = null
+    }
+    if (playing && frame === null) {
+      position = list.scrollLeft
+      lastFrame = 0
+      frame = requestAnimationFrame(tick)
+    }
+  }
+
+  function measure() {
+    cycle = duplicates.length ? duplicates[0].offsetLeft - original[0].offsetLeft : 0
+    updateArrows()
+    sync()
+  }
+
+  function setMotion() {
+    if (reducedMotion.matches) {
+      const offset = cycle ? list.scrollLeft % cycle : list.scrollLeft
+      duplicates.forEach(card => card.remove())
+      duplicates = []
+      list.classList.remove('homePressLoop')
+      list.scrollLeft = offset
+    } else if (!duplicates.length) {
+      duplicates = original.map(card => {
+        const duplicate = card.cloneNode(true)
+        duplicate.setAttribute('aria-hidden', 'true')
+        duplicate.querySelector('a').tabIndex = -1
+        return duplicate
+      })
+      list.append(...duplicates)
+      list.classList.add('homePressLoop')
+    }
+    toggle.hidden = reducedMotion.matches
+    measure()
+  }
+
+  function hold() {
+    clearTimeout(resumeTimer)
+    interacting = true
+    sync()
+  }
+
+  function release() {
+    clearTimeout(resumeTimer)
+    resumeTimer = setTimeout(() => {
+      interacting = false
+      sync()
+    }, 1900)
+  }
+
+  for (const button of [previous, next]) {
+    button.addEventListener('click', () => {
+      hold()
+      const cardWidth = original[0].getBoundingClientRect().width
+      const gap = parseFloat(getComputedStyle(list).columnGap) || 0
+      const step = Math.max(1, Math.floor(list.clientWidth / (cardWidth + gap)))
+      list.scrollBy({
+        left: Number(button.dataset.pressDirection) * step * (cardWidth + gap),
+        behavior: reducedMotion.matches ? 'auto' : 'smooth'
+      })
+      release()
+    })
+  }
+  toggle.addEventListener('click', () => {
+    paused = !paused
+    toggle.setAttribute('aria-label', paused ? 'Play press release scrolling' : 'Pause press release scrolling')
+    toggle.firstElementChild.textContent = paused ? '▶' : 'Ⅱ'
+    sync()
+  })
+
+  list.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'touch') { hovering = true; sync() }
+  })
+  list.addEventListener('pointerleave', () => { hovering = false; sync() })
+  list.addEventListener('focusin', () => { focused = true; sync() })
+  list.addEventListener('focusout', event => { focused = list.contains(event.relatedTarget); sync() })
+  list.addEventListener('touchstart', hold, { passive: true })
+  list.addEventListener('touchend', release, { passive: true })
+  list.addEventListener('touchcancel', release, { passive: true })
+  list.addEventListener('wheel', event => {
+    if (event.deltaX || event.shiftKey) { hold(); release() }
+  }, { passive: true })
+  list.addEventListener('scroll', updateArrows, { passive: true })
+  document.addEventListener('visibilitychange', sync)
+  window.addEventListener('resize', measure)
+  reducedMotion.addEventListener('change', setMotion)
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    }).observe(list)
+  }
+  controls.hidden = false
+  setMotion()
+})()
