@@ -803,20 +803,22 @@ body.tws51 #page42.page-calendar {
   overflow: hidden;
   border-radius: 9px;
   isolation: isolate;
-  background: #193d31;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #182e2420;
 }
 .publisherThumb::before {
   position: absolute;
   inset: 0;
   content: "";
-  background: url("publisher-previews.webp") var(--thumb-x) var(--thumb-y) / 300% 300% no-repeat;
+  background: url("publisher-logos.webp") var(--thumb-x) var(--thumb-y) / 300% 300% no-repeat;
   transition: transform .28s ease;
 }
 .publisherThumb::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, #112f26a6, transparent 44%);
+  border: 1px solid #182e241d;
+  border-radius: inherit;
   pointer-events: none;
 }
 .mediaLinks50 a:is(:hover, :focus-visible) .publisherThumb::before { transform: scale(1.045); }
