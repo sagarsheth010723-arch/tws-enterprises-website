@@ -1046,3 +1046,37 @@ body.tws51.reference48 .finalNav #askOneTrigger:hover { background: #f9e8bf; }
   from { transform: translateY(-6px); opacity: .5; }
   to { transform: none; opacity: 1; }
 }
+
+#askOneDialog { width: min(460px, calc(100% - 28px)); }
+#askOneForm { margin-top: 12px; }
+#askOneFields { border: 0; min-inline-size: 0; margin: 0; padding: 0; display: grid; gap: 7px; }
+#askOneFields label { font-size: 13px; font-weight: 700; }
+#askOneFields textarea, #askOneFields input {
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--ink43);
+  background: var(--canvas43);
+  border: 1px solid var(--line43);
+  border-radius: 8px;
+  padding: 9px;
+}
+#askOneFields textarea { resize: vertical; font: inherit; }
+#askOneDialog .askOneHint { font-size: 12px; }
+#askOneFields button {
+  justify-self: end;
+  padding: 10px 14px;
+  min-height: 44px;
+  color: #143a2c;
+  border: 1px solid #cda978;
+  border-radius: 8px;
+  background: #f1ddaf;
+  font-weight: 750;
+}
+#askOneFields:disabled button { opacity: .55; }
+#askOneReply { margin-top: 16px; }
+#askOneReply[hidden] { display: none; }
+.askOneNotice { padding: 12px; margin-bottom: 12px; border: 1px solid var(--line43); border-radius: 8px; background: var(--canvas43); }
+#askOneDialog .askOneNotice p { font-size: 13px; }
+#askOneAnswer p { white-space: pre-wrap; overflow-wrap: anywhere; }
+#askOneAnswer p + p { margin-top: 8px; }
+#askOneAnswer a { color: var(--accent43); text-decoration: underline; }

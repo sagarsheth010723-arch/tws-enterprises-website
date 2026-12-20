@@ -432,3 +432,95 @@ new MutationObserver(()=>{
   if(el('majorList')?.children.length)calendar(el('majorList'),'in,us','1')
 }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
 
+
+;(() => {
+  const form = el('askOneForm')
+  if (!form) return
+  const fields = el('askOneFields')
+  const status = el('askOneStatus')
+  const question = el('askOneQuestion')
+  const input = el('askOneImage')
+  const reply = el('askOneReply')
+  const answer = el('askOneAnswer')
+  let endpoint
+  try {
+    const url = new URL(settings.askOneEndpoint)
+    const local = url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname) &&
+      ['localhost', '127.0.0.1'].includes(location.hostname)
+    if ((url.protocol === 'https:' || local) && !url.username && !url.password) endpoint = url.href
+  } catch {}
+  if (!endpoint) return
+  fields.disabled = false
+  status.textContent = 'Ask a market education question or share a chart.'
+
+  function render(parts) {
+    answer.replaceChildren()
+    for (const part of parts) {
+      if (typeof part?.text !== 'string') continue
+      const paragraph = document.createElement('p')
+      const chars = Array.from(part.text)
+      let cursor = 0
+      for (const cite of Array.isArray(part.citations) ? part.citations : []) {
+        if (!cite || !Number.isInteger(cite.start) || !Number.isInteger(cite.end) ||
+          cite.start < cursor || cite.end <= cite.start || cite.end > chars.length) continue
+        let url
+        try { url = new URL(cite.url) } catch { continue }
+        if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) continue
+        paragraph.append(chars.slice(cursor, cite.start).join(''))
+        const link = document.createElement('a')
+        link.href = url.href
+        link.textContent = chars.slice(cite.start, cite.end).join('')
+        link.title = String(cite.title || url.hostname)
+        link.target = '_blank'
+        link.rel = 'noopener noreferrer'
+        paragraph.append(link)
+        cursor = cite.end
+      }
+      paragraph.append(chars.slice(cursor).join(''))
+      answer.append(paragraph)
+    }
+    if (!answer.textContent.trim()) throw new Error('No complete reply was received. Please try again.')
+    reply.hidden = false
+    // Focus the container so keyboard and screen-reader users reach the disclaimer first.
+    reply.tabIndex = -1
+    if (askOneDialog.open) reply.focus()
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault()
+    if (fields.disabled) return
+    const text = question.value.trim()
+    if (!text) { question.focus(); return }
+    const file = input.files[0]
+    if (file && (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 2*1024*1024)) {
+      status.textContent = 'Choose a PNG, JPEG or WebP up to 2 MB.'
+      return
+    }
+    fields.disabled = true
+    reply.hidden = true
+    status.textContent = 'Preparing your reply…'
+    try {
+      const image = file ? await new Promise((resolve,reject)=>{
+        const reader = new FileReader()
+        reader.onload = () => resolve(reader.result)
+        reader.onerror = reject
+        reader.readAsDataURL(file)
+      }) : undefined
+      const response = await fetch(endpoint,{
+        method:'POST',
+        credentials:'omit',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({question:text,image}),
+        signal:AbortSignal.timeout(55_000)
+      })
+      if (response.status === 429) throw new Error('Ask ONE is busy. Please try again in a minute.')
+      if (!response.ok) throw new Error('Ask ONE could not get a reply. Please try again.')
+      const payload = await response.json()
+      if (!Array.isArray(payload.parts)) throw new Error('No complete reply was received. Please try again.')
+      render(payload.parts)
+      status.textContent = 'Reply ready.'
+    } catch (error) {
+      status.textContent = error instanceof Error && ['Error'].includes(error.name) ? error.message : 'Ask ONE is temporarily unavailable. Please try again.'
+    } finally { fields.disabled = false }
+  })
+})()

@@ -2,11 +2,11 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TradeWithSaagar | Portfolio Services, Education &amp; Market Tools</title>
-<link rel="stylesheet" href="style.css?v=quotes"><script defer src="config.js"></script><script defer src="app.js?v=ask-one"></script>
+<link rel="stylesheet" href="style.css?v=quotes"><script defer src="config.js"></script><script defer src="app.js?v=one-chat"></script>
 <meta name="theme-color" content="#074832"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon192.png"><link rel="icon" href="icon192.png">
 <link rel="stylesheet" href="studio.css?v=20">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('tws-mode')||'light'}catch{}</script>
-<script defer src="land.js"></script><script defer src="studio.js?v=final"></script><script defer src="releases.js?v=20"></script><link rel="stylesheet" href="edition20.css"><script defer src="edition20.js"></script><link rel="stylesheet" href="sessions21.css?v=44"><link rel="stylesheet" href="content23.css"><link rel="stylesheet" href="site42.css"><link rel="stylesheet" href="site43.css"><script defer src="site43.js"></script><link rel="stylesheet" href="site45.css"><link rel="stylesheet" href="site47.css"><link rel="stylesheet" href="site48.css?v=notice"><script defer src="site48.js?v=notice"></script><link rel="stylesheet" href="craft49.css"><script defer src="craft49.js"></script><link rel="stylesheet" href="site51.css?v=ask-one"><link rel="preload" as="image" href="slider-portfolio-hd.webp"><link rel="stylesheet" href="menu-final.css"><script defer src="hero-v51.js?v=final"></script><style>body #page42.page-index:has(>.wideHero){width:100%;max-width:none;padding-top:0}
+<script defer src="land.js"></script><script defer src="studio.js?v=final"></script><script defer src="releases.js?v=20"></script><link rel="stylesheet" href="edition20.css"><script defer src="edition20.js"></script><link rel="stylesheet" href="sessions21.css?v=44"><link rel="stylesheet" href="content23.css"><link rel="stylesheet" href="site42.css"><link rel="stylesheet" href="site43.css"><script defer src="site43.js"></script><link rel="stylesheet" href="site45.css"><link rel="stylesheet" href="site47.css"><link rel="stylesheet" href="site48.css?v=notice"><script defer src="site48.js?v=notice"></script><link rel="stylesheet" href="craft49.css"><script defer src="craft49.js"></script><link rel="stylesheet" href="site51.css?v=one-chat"><link rel="preload" as="image" href="slider-portfolio-hd.webp"><link rel="stylesheet" href="menu-final.css"><script defer src="hero-v51.js?v=final"></script><style>body #page42.page-index:has(>.wideHero){width:100%;max-width:none;padding-top:0}
 #page42.page-index:has(>.wideHero)>:not(.wideHero,.homeAbout){width:min(1380px,calc(100% - 2 * clamp(14px,4vw,62px)));margin-inline:auto}
 .wideHero{position:relative;isolation:isolate;overflow:hidden;background:#112c25;color:#f7fff7}
 .wideHero [hidden]{display:none!important}
@@ -82,8 +82,24 @@
     </form>
   </div>
   <div class="askOneBody">
-    <p id="askOneStatus" class="askOneStatus">AI chat is coming soon.</p>
-    <p>Ask ONE will help you understand stock fundamentals, charts and market concepts.</p>
+    <p id="askOneStatus" class="askOneStatus" role="status">Ask ONE is waiting for its backend connection.</p>
+<form id="askOneForm">
+  <fieldset id="askOneFields" disabled>
+    <label for="askOneQuestion">Your question</label>
+    <textarea id="askOneQuestion" maxlength="1200" rows="3" required placeholder="How can I read support and resistance?"></textarea>
+    <label for="askOneImage">Chart screenshot (optional)</label>
+    <input id="askOneImage" type="file" accept="image/png,image/jpeg,image/webp">
+    <p class="askOneHint">PNG, JPEG or WebP up to 2 MB. Your question and any image are sent to our AI provider. Upload charts without account details.</p>
+    <button type="submit">Send to Ask ONE</button>
+  </fieldset>
+</form>
+<section id="askOneReply" aria-label="Ask ONE response" hidden>
+  <aside class="askOneNotice">
+    <strong>Educational Disclaimer</strong>
+    <p>This response is for educational and informational purposes only. It does not constitute a buy, sell, or hold recommendation. TradeWithSaagar does not promise or guarantee any profit or return. Trading and investing involve risk, including the possible loss of capital.</p>
+  </aside>
+  <div id="askOneAnswer" tabindex="-1"></div>
+</section>
   </div>
 </dialog>
 <main id="page42" class="wrap page-index"><section class="wideHero" aria-label="Explore TradeWithSaagar" aria-roledescription="carousel"><article class="heroSlide heroSlide-portfolio" aria-roledescription="slide" aria-label="1 of 3"><img src="slider-portfolio-hd.webp" width="1672" height="941" fetchpriority="high" alt=""><div class="heroSlideCopy"><p class="heroSlideLabel">Portfolio Services</p><h1>Take a more considered approach to your portfolio.</h1><p>Discuss your goals, time horizon and approach to risk with the TWS team.</p><a href="portfolio.html" class="heroSlideAction">Explore Portfolio Services <span aria-hidden="true">↗</span></a></div></article><article class="heroSlide heroSlide-education" aria-roledescription="slide" aria-label="2 of 3" hidden><img src="slider-education-hd.webp" width="1672" height="941" fetchpriority="low" alt="" loading="lazy" decoding="async"><div class="heroSlideCopy"><p class="heroSlideLabel">Trading Education</p><h2>Read the market. Trade with a plan.</h2><p>Explore practical lessons in market structure, price action and risk management.</p><a href="education.html" class="heroSlideAction">Explore Trading Education <span aria-hidden="true">↗</span></a></div></article><article class="heroSlide heroSlide-tools" aria-roledescription="slide" aria-label="3 of 3" hidden><img src="slider-tools-hd.webp" width="1672" height="941" fetchpriority="low" alt="" loading="lazy" decoding="async"><div class="heroSlideCopy"><p class="heroSlideLabel">Market Tools</p><h2>Prepare for the next market session.</h2><p>Review charts, check scheduled economic releases and practise your decisions in Market Lab.</p><a href="#marketDesk" class="heroSlideAction">Open Market Desk <span aria-hidden="true">↗</span></a></div></article><div class="heroControls" aria-label="Slideshow controls" hidden><button type="button" data-rotate aria-label="Pause slideshow"><span aria-hidden="true">Ⅱ</span></button><button type="button" data-direction="-1" aria-label="Previous slide">←</button><div class="heroDots" aria-label="Choose a slide"><button type="button" data-position="0" aria-label="Show Portfolio Services" aria-current="true"></button><button type="button" data-position="1" aria-label="Show Trading Education"></button><button type="button" data-position="2" aria-label="Show Market Tools"></button></div><button type="button" data-direction="1" aria-label="Next slide">→</button></div></section><section class="homePressRail" aria-labelledby="homePressTitle">
