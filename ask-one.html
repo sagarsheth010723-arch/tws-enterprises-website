@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="site48.css?v=notice">
 <link rel="stylesheet" href="site51.css?v=one-chat">
 <link rel="stylesheet" href="menu-final.css">
-<link rel="stylesheet" href="ask-one-workspace.css">
+<link rel="stylesheet" href="ask-one-workspace.css?v=browser-history">
 <script defer src="config.js"></script>
 <script defer src="app.js?v=one-chat"></script>
 <script defer src="studio.js?v=final"></script>
@@ -19,7 +19,7 @@
 <script defer src="site48.js?v=notice"></script>
 <link rel="stylesheet" href="site42.css">
 <link rel="stylesheet" href="site45.css">
-<script defer src="ask-one-workspace.js"></script>
+<script defer src="ask-one-workspace.js?v=browser-history"></script>
 </head>
 <body class="tws51 reference48 askOnePage">
 <header class="masthead43 finalNav"><div class="wrap bar"><a class="logo" href="index.html" aria-label="TradeWithSaagar Home"><img src="tws-logo.webp" alt="Trade With Saagar since 2016"></a>
@@ -32,15 +32,7 @@
       <h2>Chats</h2>
       <div id="oneHistory" class="oneHistory"></div>
     </section>
-    <section class="oneIdeas">
-      <h2>Suggested questions</h2>
-      <button type="button" data-question="Review the attached chart. Identify its trend, swing structure and key price zones. What would confirm or invalidate the setup?">Review chart structure</button>
-      <button type="button" data-question="Compare the short-, medium- and long-term outlook for [symbol]. What dated data would you need to verify each view?">Compare timeframes for an instrument</button>
-      <button type="button" data-question="Assess [company] using these results: [paste figures and period]. Focus on earnings quality, cash flow, debt and valuation risks.">Assess a company’s results</button>
-      <button type="button" data-question="What could confirm or invalidate the breakout on my chart? Consider the range, retest and visible volume.">Check breakout confirmation</button>
-      <button type="button" data-question="Which macro releases and market drivers matter most for [instrument]? Explain how to interpret a surprise.">Identify market catalysts</button>
-      <button type="button" data-question="">Other question</button>
-    </section>
+
   </aside>
   <section class="oneConversation" aria-labelledby="askOneTitle">
     <div class="oneToolbar">
@@ -57,6 +49,17 @@
     </div>
     <form id="oneComposer" class="oneComposer">
       <p id="oneStatus" role="status"></p>
+    <section class="oneIdeas">
+      <h2>Suggested questions</h2>
+      <div class="oneSuggestionList">
+      <button type="button" data-question="Review the attached chart. Identify its trend, swing structure and key price zones. What would confirm or invalidate the setup?">Review chart structure</button>
+      <button type="button" data-question="Compare the short-, medium- and long-term outlook for [symbol]. What dated data would you need to verify each view?">Compare timeframes for an instrument</button>
+      <button type="button" data-question="Assess [company] using these results: [paste figures and period]. Focus on earnings quality, cash flow, debt and valuation risks.">Assess a company’s results</button>
+      <button type="button" data-question="What could confirm or invalidate the breakout on my chart? Consider the range, retest and visible volume.">Check breakout confirmation</button>
+      <button type="button" data-question="Which macro releases and market drivers matter most for [instrument]? Explain how to interpret a surprise.">Identify market catalysts</button>
+      <button type="button" data-question="">Other question</button>
+      </div>
+    </section>
       <div class="oneInput">
         <label for="oneQuestion" class="oneHidden">Your message</label>
         <textarea id="oneQuestion" placeholder="Message Ask ONE…" maxlength="1200" rows="2" required></textarea>
@@ -70,7 +73,7 @@
           <button type="submit" id="oneSend" aria-label="Send message">↑</button>
         </div>
       </div>
-      <p class="oneFine">Educational use only. Questions and attachments are sent to our AI provider. Upload charts without account details.</p>
+      <p class="oneFine">Educational use only. Chat history stays in this browser. Questions, relevant recent context and attachments are sent to our AI provider. Upload charts without account details.</p>
     </form>
   </section>
   <template id="oneDisclaimer"><aside class="askOneNotice">

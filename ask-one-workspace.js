@@ -11,7 +11,8 @@
   const send = get('oneSend')
   const status = get('oneStatus')
   const toggle = get('oneSidebarToggle')
-  const chats = []
+  const storageKey = 'tws-ask-one-chats-v1'
+  const chats = readChats()
   const allowedImages = ['image/png', 'image/jpeg', 'image/webp']
   let current = makeChat()
   let endpoint
@@ -21,7 +22,41 @@
   } catch {}
 
   function makeChat() {
-    return { title: '', messages: [], pending: false, error: '' }
+    return { id: crypto.randomUUID(), title: '', messages: [], pending: false, error: '' }
+  }
+
+  function readChats() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '[]')
+      if (!Array.isArray(saved)) return []
+      return saved.filter(chat => typeof chat?.id === 'string' &&
+        typeof chat.title === 'string' && Array.isArray(chat.messages) &&
+        chat.messages.every(message => typeof message?.user === 'boolean' &&
+          Array.isArray(message.lines) && message.lines.every(line => typeof line === 'string')))
+        .slice(0, 30)
+    } catch {
+      return []
+    }
+  }
+
+  function saveChat(chat) {
+    try {
+      const previous = readChats().filter(item => item.id !== chat.id)
+      const entry = { id: chat.id, title: chat.title, messages: chat.messages.slice(-40) }
+      localStorage.setItem(storageKey, JSON.stringify([entry, ...previous].slice(0, 30)))
+    } catch {
+      // Keep the current chat usable when browser storage is unavailable.
+    }
+  }
+
+  function buildQuestion(text, previousQuestion) {
+    const guidance = 'Separate provided facts from interpretation. Ask for missing symbol, timeframe, date or evidence. Do not invent live data.'
+    const extra = '\n\nAnalysis guidance: ' + guidance
+    if (text.length + extra.length > 1200) return text
+    const prefix = '\n\nEarlier user question for context, if relevant: '
+    const remaining = 1200 - text.length - extra.length - prefix.length
+    const context = previousQuestion && remaining > 40 ? prefix + previousQuestion.slice(0, remaining) : ''
+    return text + context + extra
   }
 
   function setSidebar(open) {
@@ -137,6 +172,7 @@
     const text = question.value.trim()
     const file = image.files[0]
     const chat = current
+    const previousQuestion = chat.messages.findLast(message => message.user)?.lines[0]
     if (!endpoint || !text || chat.pending) return
     if (file && (!allowedImages.includes(file.type) || file.size > 2 * 1024 * 1024)) {
       status.textContent = 'Choose a PNG, JPEG or WebP up to 2 MB.'
@@ -147,6 +183,7 @@
       chats.unshift(chat)
     }
     chat.messages.push({ user: true, lines: file ? [text, 'Attached chart: ' + file.name] : [text] })
+    saveChat(chat)
     chat.error = ''
     chat.pending = true
     question.value = ''
@@ -158,7 +195,7 @@
         method: 'POST',
         credentials: 'omit',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: text, image: attachment }),
+        body: JSON.stringify({ question: buildQuestion(text, previousQuestion), image: attachment }),
         signal: AbortSignal.timeout(110_000)
       })
       if (response.status === 429 || response.status === 503) throw new Error('Ask ONE is busy. Please try again shortly.')
@@ -169,6 +206,7 @@
         .filter(text => typeof text === 'string' && text.trim())
       if (!lines.length) throw new Error('Ask ONE did not return a complete reply.')
       chat.messages.push({ user: false, lines })
+      saveChat(chat)
     } catch (error) {
       chat.error = error.name === 'Error' ? error.message : 'Ask ONE is temporarily unavailable. Please try again.'
     } finally {
