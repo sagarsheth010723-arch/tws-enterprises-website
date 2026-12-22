@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Trader dashboard | FundedOne</title>
-<link rel="stylesheet" href="funded-dashboard.css">
+<link rel="stylesheet" href="funded-dashboard.css?v=10">
 <script defer src="funded-session.js"></script>
-<script defer src="funded-dashboard.js"></script>
+<script defer src="funded-dashboard.js?v=10"></script>
 </head>
 <body>
 <p id="loading" role="status">Opening your dashboard…</p>
@@ -16,29 +16,46 @@
   <a class="brand" href="funded.html"><img src="fundedone-logo.png" width="2048" height="364" alt="FundedOne"></a>
   <button id="menu" aria-expanded="false" aria-controls="navigation">Menu ☰</button>
   <nav id="navigation">
-    <small>Workspace</small>
-    <a href="#overview" data-icon="grid">Overview</a>
-    <a href="#plans" data-icon="plus">Buy Account</a>
-    <a href="#accounts" data-icon="wallet">My Accounts</a>
-    <small>Settings</small>
-    <a href="#profile" data-icon="user">My Profile</a>
-    <a href="#bank" data-icon="bank">Bank &amp; UPI</a>
-    <small>Resources</small>
-    <a href="funded-policies.html" target="_blank" rel="noopener" data-icon="file">Trading rules ↗</a>
-    <a href="https://twsenterprises.in/contact.html" target="_blank" rel="noopener" data-icon="help">Get support ↗</a>
-    <button id="logout" data-icon="exit">Sign out</button>
-  </nav>
-</aside>
+<small>Workspace</small>
+<a href="#overview" data-icon="grid">Overview</a>
+<a href="#accounts" data-icon="wallet">Trading account</a>
+<a href="#plans" data-icon="plus">Buy Account</a>
+<a href="#analytics" data-icon="chart">Analytics</a>
+<a href="#history" data-icon="clock">Trade history</a>
+<a href="#calendar" data-icon="calendar">P&amp;L calendar</a>
+<small>Finance</small>
+<a href="#settlement" data-icon="calendar">Weekly settlement</a>
+<a href="#withdraw" data-icon="arrow">Withdrawals</a>
+<a href="#deposit" data-icon="bank">Deposit &amp; refund</a>
+<a href="#transactions" data-icon="file">Transactions</a>
+<small>Resources</small>
+<a href="#rules" data-icon="shield">Rule monitor</a>
+<a href="https://twsenterprises.in/calendar.html" target="_blank" rel="noopener" data-icon="calendar">Economic calendar ↗</a>
+<a href="#docs" data-icon="file">Documents</a>
+<a href="#cert" data-icon="award">Certificates</a>
+<small>Account</small>
+<a href="#profile" data-icon="user">My profile</a>
+<a href="#bank" data-icon="bank">Bank &amp; UPI</a>
+<a href="#kyc" data-icon="shield">Verification</a>
+<a href="#settings" data-icon="settings">Settings</a>
+<a href="#help" data-icon="help">Help &amp; tickets</a>
+<button id="logout" data-icon="exit">Sign out</button>
+</nav></aside>
 <main>
-<header><h1 tabindex="-1" id="title">Overview</h1><a href="#profile" class="person"><span id="displayName">Trader</span><span class="avatar">T</span></a></header>
-<div class="notice"><b>Preview</b> Use sample details only. Refreshing or signing out clears edits and demo orders. Payments are off.</div>
+<header><button id="collapse" data-icon="panel" aria-label="Toggle sidebar"></button>
+<h1 tabindex="-1" id="title">Overview</h1>
+<button id="theme" data-icon="sun" aria-label="Switch theme"></button>
+<a data-icon="bell" href="#alerts" aria-label="Notifications"></a>
+<a href="#profile" class="person"><span id="displayName">Trader</span><span class="avatar">T</span></a></header>
+<div class="notice"><select aria-label="Preview account state" id="mode"><option value="active">Demo · Active</option><option value="new">Demo · New trader</option><option value="locked">Demo · Locked</option></select><span>Sample data only. Refresh clears edits. Payments off.</span></div>
 <p id="message" role="status"></p>
+<section id="screen"></section>
 <section id="overview">
   <div class="hero">
     <canvas aria-hidden="true"></canvas>
     <div><small>FundedOne &nbsp; / &nbsp; Trader dashboard</small>
     <h2 id="greeting">Welcome, trader.</h2>
-    <p id="intro">Choose an account size and review your deposit and risk limits.</p>
+    <p id="intro">Complete your profile, review the rules and choose an account size.</p>
     <a class="action" href="#plans">Buy Account &nbsp; ↗</a></div>
   </div>
   <div class="metrics">
@@ -53,7 +70,7 @@
   <p>All amounts in USD. Daily risk is 5% of the start-of-day balance. The overall loss limit is 20% of the allocation.</p>
 </section>
 <section id="accounts" hidden>
-  <article><h2>Trading accounts</h2><p>No active trading accounts. Demo orders do not activate an account.</p><a class="action" href="#plans">Buy Account ↗</a></article>
+  <div id="accountBody"></div>
   <h2>Demo order history</h2><div id="orders"></div>
 </section>
 <section id="summary" hidden>
@@ -101,7 +118,10 @@
   <dl id="info"></dl>
   <p>The deposit does not cap losses. Review the <a href="funded-policies.html#terms" target="_blank" rel="noopener">programme terms</a>, <a href="funded-policies.html#refunds" target="_blank" rel="noopener">refunds</a> and <a href="funded-policies.html#risk" target="_blank" rel="noopener">risk disclosure</a>.</p>
   <p>Preview only. This saves a sample order in this page and sends no payment or application.</p>
-  <button class="action" id="confirm">Create demo order</button></article>
+  <form id="accept">
+<label><input required type="checkbox"> I have reviewed the <a target="_blank" href="funded-policies.html#rules">trading rules</a>, risk disclosure and programme terms for this demo.</label>
+<label><input required type="checkbox"> Simulate identity, PAN, age and contact verification using sample details.</label>
+<button class="action" id="confirm">Simulate deposit &amp; activation</button></form></article>
 </section>
 <footer><a href="funded.html">← FundedOne</a><a href="FundedOne-Trading-Rules-and-Terms.pdf" download>Download rules (PDF) ↓</a></footer>
 </main>

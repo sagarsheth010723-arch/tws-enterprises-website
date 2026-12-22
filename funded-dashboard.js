@@ -4,7 +4,10 @@ const personal = byId('personal');
 const payout = byId('payout');
 const {money, amounts} = visitor;
 const titles = {
-  overview:'Overview', plans:'Buy Account', accounts:'My Accounts',
+  analytics:'Analytics', history:'Trade history', calendar:'P&L calendar', settlement:'Weekly settlement',
+  withdraw:'Withdrawals', deposit:'Deposit & refund', transactions:'Transactions', docs:'Documents',
+  rules:'Rule monitor',cert:'Certificates',kyc:'Verification',settings:'Settings',help:'Help & tickets',alerts:'Notifications',
+  overview:'Overview', plans:'Buy Account', accounts:'Trading account',
   profile:'My Profile', bank:'Bank & UPI', checkout:'Account details', review:'Review order'
 };
 let selected = visitor.plan;
@@ -25,6 +28,16 @@ function add(parent, tag, text) {
 
 function icons() {
   const paths = {
+    chart:'M3 3v18h18M7 16l5-6 4 3 5-8',
+    clock:'M12 2a10 10 0 1 0 .01 0M12 6v6l4 2',
+    shield:'M12 2l9 4v6q-1 7-9 10-8-3-9-10V6zM8 11l3 3 5-5',
+    arrow:'M5 19L19 5M7 5h12v12',
+    calendar:'M3 5h18v16H3zM7 2v6M17 2v6M3 11h18M8 15h1m5 0h1',
+    award:'M12 2a7 7 0 1 0 .01 0M8 15l-2 7 6-3 6 3-2-7',
+    settings:'M3 7h5m4 0h9M3 17h10m4 0h4M8 4h4v6H8zM13 14h4v6h-4z',
+    panel:'M2 4h20v16H2zM9 4v16',
+    sun:'M12 7a5 5 0 1 0 .01 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+    bell:'M3 18h18l-2-4V9a7 7 0 0 0-14 0v5zM10 21h4',
     grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
     plus:'M12 6v12M6 12h12M12 2a10 10 0 1 0 .01 0',
     wallet:'M21 10V6H5a2 2 0 0 1 0-4h13v4M3 4v15q0 2 2 2h16v-5M22 10h-6a3 3 0 0 0 0 6h6z',
@@ -75,6 +88,7 @@ function plans() {
     add(card,'small','Funded · USD');
     add(card,'strong',money(amount));
     add(card,'p',money(amount/10) + ' deposit');
+    add(card,'p','Opening daily risk '+money(amount/20)+' · Overall limit '+money(amount/5));
     const buy = add(card,'button','Buy Account ↗');
     buy.className = 'action';
     buy.onclick = () => {
@@ -143,12 +157,14 @@ function route() {
   setMenu(false);
   page = location.hash.slice(1);
   if (!Object.hasOwn(titles,page)) page = 'overview';
+  if (mode !== 'new' && ['plans','checkout','review'].includes(page)) page = 'accounts';
   if (page === 'review' && !reviewReady) page = 'checkout';
   if (['checkout','review'].includes(page) && !selected) page = 'plans';
   const checkout = page === 'checkout' || page === 'review';
   const url = new URL(location.href);
   url.search = checkout ? '?plan=' + selected : '';
   url.hash = page;
+  if(location.protocol==='file:') url.search=location.search;
   history.replaceState(null,'',url);
   byId('message').textContent = '';
   byId('title').textContent = titles[page];
@@ -171,9 +187,9 @@ function route() {
     byId('photo').hidden = checkout;
     showAvatar(document.querySelector('#photo .avatar'),photo);
   } else {
-    byId(page).hidden = false;
+    (byId(page) || byId('screen')).hidden = false;
   }
-  if (page === 'overview') {
+  if (page === 'overview' && mode === 'new') {
     byId('plans').hidden = false;
     drawWaves();
   }
@@ -190,6 +206,8 @@ function route() {
       add(pair,'dd',profile[field.name]);
     }
   } else reviewReady = false;
+  if(page==='review') byId('accept').reset();
+  renderScreen();
   window.scrollTo(0,0);
   byId('title').focus({preventScroll:true});
 }
@@ -284,10 +302,14 @@ byId('clearBank').onclick = () => {
   bank = {};
   route();
 };
-byId('confirm').onclick = () => {
+byId('accept').onsubmit = event => {
+  event.preventDefault();
   if (!reviewReady || page !== 'review') return;
   reviewReady = false;
   orders.unshift({amount:selected,time:new Date().toLocaleString()});
+  mode = 'active';
+  read=false;
+  byId('mode').value = mode;
   selected = null;
   updateOverview();
   location.hash = 'accounts';
@@ -318,6 +340,7 @@ async function start() {
     } catch { notify('Sign out failed. Please try again.'); }
   };
   icons();
+  setupPortal();
   plans();
   updateOverview();
   byId('loading').hidden = true;
@@ -327,6 +350,323 @@ async function start() {
   window.addEventListener('pageshow',event => { if (event.persisted) location.reload(); });
   route();
   window.addEventListener('load', () => window.scrollTo(0,0), {once:true});
+}
+let mode = visitor.plan ? 'new' : 'active';
+let period = 30;
+let month = 11;
+let read = false;
+const tickets = [];
+const requests = new Map();
+const screenContent = byId('screen');
+const dates = [1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22];
+const net = [95,-60,145,40,-85,180,45,-65,100,85,-40,150,-70,80,110,-55];
+const symbols = ['XAUUSD','EURUSD','XAUUSD','GBPUSD','USDJPY'];
+const trades = net.map((profit,index)=>({
+  id: 71001+index, day:dates[index], profit, symbol:symbols[index%5],
+  direction:index%3===1?'Sell':'Buy', minutes:12+index*3,
+  session:['Asia','London','New York'][index%3]
+}));
+const total = rows=>rows.reduce((value,row)=>value+row.profit,0);
+const sum = values=>values.reduce((a,b)=>a+b,0);
+const pnl = value=>(value<0?'−':value>0?'+':'')+money(Math.abs(value));
+const pct = value=>Math.round(value*100)+'%';
+const statusColor = value=>value<0?'loss':'gain';
+const link = (page,label)=>'<a href="#'+page+'">'+label+' →</a>';
+const rulesFile = 'FundedOne-Trading-Rules-and-Terms.pdf';
+function setupPortal(){
+  byId('mode').value=mode;
+  byId('mode').onchange=event=>{
+    mode=event.target.value;
+    read=false;
+    if(mode==='new') orders.length=0;
+    selected=null;
+    reviewReady=false;
+    if(location.hash==='#overview') route();
+    else location.hash='overview';
+  };
+  byId('theme').onclick=()=>document.body.classList.toggle('night');
+  byId('collapse').onclick=()=>document.body.classList.toggle('compact');
+}
+function snapshot(){
+  const fresh = mode==='active' && orders.length>0;
+  const capital = fresh?orders[0].amount:10000;
+  const locked = mode==='locked';
+  const rows = fresh||mode==='new'?[]:trades.map(row=>({...row}));
+  if(locked) rows.at(-1).profit=-capital*.2-total(rows.slice(0,-1));
+  const opening=capital+total(rows.filter(row=>row.day<22));
+  const floating=locked||fresh?0:-32;
+  const balance=capital+total(rows);
+  const equity=balance+floating;
+  const weekly=total(rows.filter(row=>row.day>=21));
+  const account=fresh?'FO-NEW':locked?'FO-LOCK':'FO-10284';
+  return {fresh,capital,locked,rows,opening,floating,balance,equity,weekly,account};
+}
+function metrics(items){
+  return '<div class="stats">'+items.map(([label,value,hint=''])=>
+    `<article><span>${label}</span><strong>${value}</strong><div class="sub">${hint}</div></article>`).join('')+'</div>';
+}
+function table(head,rows){
+  return '<div class="scroll"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function meter(label,used,max){
+  const fraction=Math.min(1,Math.max(0,used/max));
+  return `<div class="meter"><div class="row"><b>${label}</b><b>${pct(fraction)}</b></div>
+    <div class="bar"><div style="width:${pct(fraction)};background:${fraction>=.9?'#ed625b':fraction>=.7?'#efa736':'#0eb77a'}"></div></div>
+    <div class="row sub"><span>${money(Math.max(0,used))} used</span><span>${money(max)} limit</span></div></div>`;
+}
+function health(a){
+  return `<article><div class="row"><h2>Account health</h2><b class="${a.locked?'loss':'gain'}">${a.locked?'Locked':'Healthy'}</b></div>
+    ${meter('Daily risk',a.opening-a.equity,Math.round(a.opening*5)/100)}
+    ${meter('Overall drawdown',a.capital-a.equity,a.capital*.2)}
+    <p>Equity floor today <b>${money(Math.round(a.opening*95)/100)}</b><br>Daily buffer <b>${money(Math.max(0,Math.round(a.equity*100-a.opening*95)/100))}</b><br>Account lock level <b>${money(a.capital*.8)}</b></p>
+    ${link('rules','View risk limits')}</article>`;
+}
+function chart(a){
+  if(!a.rows.length)return '<article><h2>Balance history</h2><p>Your first closed trade will start this chart.</p></article>';
+  const all=[{day:0,value:a.capital}];
+  for(const row of a.rows) all.push({day:row.day,value:all.at(-1).value+row.profit});
+  const series=period===7?all.filter(point=>point.day>=15):all;
+  const values=series.map(p=>p.value);
+  const low=Math.floor(Math.min(...values)/100)*100;
+  const high=Math.ceil(Math.max(...values)/100)*100;
+  const points=series.map((p,i)=>[60+i*510/(series.length-1),190-(p.value-low)*165/(high-low)]);
+  const path='M'+points.join(' L');
+  return `<article class="plot"><div class="row"><h2>Balance history</h2><div class="switches">
+    ${[7,30].map(days=>`<button data-period="${days}" aria-pressed="${period===days}">${days===7?'1W':'All'}</button>`).join('')}</div></div>
+    <svg class="graph" viewBox="0 0 590 225" role="img" aria-label="Closing balance in US dollars by trading day">
+    <defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#15cf8a" stop-opacity=".32"/><stop offset="1" stop-color="#15cf8a" stop-opacity="0"/></linearGradient></defs>
+    ${[0,1,2,3,4].map(i=>`<path stroke="var(--line)" stroke-dasharray="4 5" d="M60 ${25+i*41.25}H570"/><text x="0" y="${29+i*41.25}">${money(Math.round(high-i*(high-low)/4))}</text>`).join('')}
+    <path fill="url(#area)" d="${path} L570 190H60Z"/><path stroke="#0bb67a" stroke-width="3" class="trace" d="${path}"/>
+    ${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="#10bd80"><title>${series[i].day||'Opening'} · ${money(series[i].value)}</title></circle>
+    ${i%Math.ceil(points.length/6)===0||i===points.length-1?`<text x="${x}" y="217" text-anchor="middle">${series[i].day?series[i].day+' Dec':'Start'}</text>`:''}`).join('')}</svg>
+    <div class="row sub">Closed trades · USD ${link('analytics','Analytics')}</div></article>`;
+}
+function breakdown(a){
+  if(!a.rows.length)return '';
+  const buys=a.rows.filter(t=>t.direction==='Buy');
+  const sell=a.rows.filter(t=>t.direction==='Sell');
+  return `<div class="bias"><small>Trade direction</small>
+    <div><b>${pct(buys.length/a.rows.length)} Long</b>　 /　 ${pct(sell.length/a.rows.length)} Short</div>
+    <span>${pnl(total(buys))}　 /　 ${pnl(total(sell))}</span></div>`;
+}
+function overview(a){
+  return `<div class="row intro"><div><small>${a.account}　 /　 MT5　 /　 USD</small><h2 id="welcome"></h2></div>
+    <a class="action" href="#accounts">Manage account ↗</a></div>
+    ${a.locked?'<article class="loss">Account locked · Overall loss limit reached on 22 Dec. '+link('accounts','Review options')+'</article>':''}
+    ${metrics([['Balance',money(a.balance),money(a.capital)+' allocation'],['Equity',money(a.equity),pnl(a.floating)+' floating'],['Weekly P&L',pnl(a.weekly),'21 – 22 Dec · realised'],['Next settlement','26 Dec','Saturday · 2026']])}
+    <div class="pair">${chart(a)}${health(a)}</div>
+    ${breakdown(a)}
+    <article><div class="row"><h2>Recent trades</h2>${link('history','All trades')}</div>${tradeTable(a.rows.slice(-4))}</article>`;
+}
+function tradeTable(rows){
+  if(!rows.length)return '<p>No matching trades.</p>';
+  return table(['Trade','Dec 2026','Instrument','Side','Session','Duration','Net P&L'],rows.slice().reverse().map(t=>
+    ['#'+t.id,t.day+' Dec',t.symbol,t.direction,t.session,t.minutes+' min','<b class="'+statusColor(t.profit)+'">'+pnl(t.profit)+'</b>']));
+}
+function analytics(a){
+  const wins=a.rows.filter(row=>row.profit>0);
+  const losses=a.rows.filter(row=>row.profit<0);
+  const avg=rows=>Math.round(total(rows)/rows.length);
+  const ratio=avg(wins)/-avg(losses);
+  const rate=wins.length/a.rows.length;
+  const values=a.rows.map(t=>t.profit);
+  const groups=(key)=>[...new Set(a.rows.map(t=>t[key]))].map(name=>{
+    const rows=a.rows.filter(t=>t[key]===name);
+    return [name,rows.length,pct(rows.filter(t=>t.profit>0).length/rows.length),pnl(total(rows))];
+  });
+  const score=[rate,Math.min(1,ratio/2),Math.max(0,Math.min(1,(a.equity-a.capital*.8)/(a.capital*.2))),a.locked?0:1,1];
+  const labels=['Wins','Payoff','Buffer','Limits','Holding'];
+  const polygon=(weights,r)=>weights.map((v,i)=>[150+Math.sin(i*2*Math.PI/5)*r*v,122-Math.cos(i*2*Math.PI/5)*r*v]);
+  const unit=score.map(()=>1);
+  return metrics([['Win rate',pct(rate),wins.length+' wins · '+losses.length+' losses'],['Average win',money(avg(wins))],['Average loss',pnl(avg(losses))],['Average hold',Math.round(sum(a.rows.map(t=>t.minutes))/a.rows.length)+' min']])+
+  `<div class="pair">${chart(a)}<article><div class="row"><h2>Trader score</h2><b>${Math.round(sum(score)*20)} / 100</b></div>
+  <svg class="graph" viewBox="0 0 300 235">${[20,40,60,80].map(r=>`<polygon stroke="var(--line)" points="${polygon(unit,r).join(' ')}"/>`).join('')}
+  <polygon points="${polygon(score,80).join(' ')}" stroke="#0cbc80" fill="#0cbc8044"/>
+  ${polygon(unit,112).map(([x,y],i)=>`<text x="${x}" y="${y+5}" text-anchor="middle">${labels[i]}</text>`).join('')}</svg>
+  <details><summary>How it works</summary>Five equal parts. Win rate, average win divided by twice average loss (capped at 1), remaining overall risk fraction (capped at 1), no limit breach and holding compliance. An illustrative score only.</details></article></div>`+
+  breakdown(a)+metrics([['Best day',pnl(Math.max(...values))],['Worst day',pnl(Math.min(...values))],
+  ...[1,-1].map(sign=>{
+    let run=0,best=0;
+    for(const value of values){run=value*sign>0?run+1:0;best=Math.max(run,best)}
+    return [sign===1?'Win streak':'Loss streak',best,'Longest run'];
+  })])+
+  ['session','symbol'].map(key=>'<article><h2>'+(key==='session'?'Sessions':'Instruments')+'</h2>'+table(['Group','Trades','Wins','Net P&L'],groups(key))+'</article>').join('')+
+  '<article><h2>Weekly performance</h2>'+table(['Week of','Realised P&L'],[1,7,14,21].map(start=>[start+' Dec',pnl(total(a.rows.filter(t=>t.day>=start&&t.day<start+(start===1?6:7))))]))+'</article>';
+}
+function calendar(a){
+  const date=new Date(2026,month,1);
+  const label=date.toLocaleString('en-US',{month:'long',year:'numeric'});
+  let cells='<span></span>'.repeat((date.getDay()+6)%7);
+  for(let day=1;day<=new Date(2026,month+1,0).getDate();day++){
+    const trade=month===11&&a.rows.find(t=>t.day===day);
+    cells+=trade?`<button data-day="${day}" class="${statusColor(trade.profit)}">${day}<br>${pnl(trade.profit)}</button>`:'<span>'+day+'</span>';
+  }
+  return `<article><div class="row"><button id="prev" aria-label="Previous month">←</button><h2>${label}</h2><button id="next" aria-label="Next month">→</button></div>
+    <div class="days">${'Mon Tue Wed Thu Fri Sat Sun'.split(' ').map(day=>'<b>'+day+'</b>').join('')}${cells}</div>
+    <div id="dayDetail">Select a trading day to see its trades. Sample history covers December 2026.</div></article>`;
+}
+function accounts(a){
+  if(mode==='new')return '<article><h2>No active account</h2><p>Choose your allocation to start.</p>'+link('plans','Buy Account')+'</article>';
+  return `<article><div class="row"><h2>${a.account} · MT5</h2><b>${a.locked?'Locked':'Active'}</b></div>
+  <p>Sample account · One account per trader · No fixed expiry</p>
+  ${table(['Milestone','Details'],[['Allocation',money(a.capital)],['Deposit',money(a.capital/10)],['Purchased & activated',a.fresh?'22 Dec 2026':'01 Dec 2026'],['First trade',a.fresh?'Awaiting trade':'01 Dec 2026'],['Account status',a.locked?'Locked on 22 Dec · Overall drawdown reached':'Active'],['KYC','Simulated approval'],['Profit share','100% of eligible net profit']])}
+  <p>${a.locked?'Trading is suspended. Review the breach before requesting a reset.':'Only one trading account is allowed. Review eligibility before requesting any change.'}</p>
+  <div class="buttons">${link('rules','Rule monitor')}<a href="funded-policies.html#changes" target="_blank">Reset, upgrade & downgrade rules ↗</a></div></article>
+  <article><h2>Account changes</h2><p>Requests require team review. The preview creates a local ticket.</p><div class="buttons">
+  ${(a.locked?['Reset','Downgrade']:['Upgrade','Reset',...(a.balance<a.capital?['Downgrade']:[])]).map(action=>`<button data-change="${action}">Request ${action.toLowerCase()} →</button>`).join('')}</div></article>`+health(a);
+}
+function renderScreen(){
+  const a=snapshot();
+  const isNew=mode==='new';
+  const request=requests.get(a.account);
+  const available=Math.max(0,a.balance-a.capital);
+  const eligible=!isNew&&a.fresh;
+  const items=[['Account',a.account],['Period','21 – 22 Dec 2026'],['Opening balance',money(a.balance-a.weekly)],['Realised P&L',pnl(a.weekly)],['Floating P&L',pnl(a.floating)],['Closing balance',money(a.balance)],['Profit above allocation',money(available)],['Review','Saturday, 26 Dec 2026']];
+  const events=isNew?[]:[['Deposit',money(a.capital/10),'Demo · Recorded'],...(request?[['Withdrawal',money(request),'Demo · Under review']]:[])];
+  const notices=isNew?['Complete your profile to get started.']:[
+    a.locked?'Trading locked · Overall drawdown threshold reached.':'Trading account activated · '+a.account,
+    'Saturday settlement review · 26 Dec 2026',...(request?['Withdrawal under review · '+money(request)]:[])];
+  const screens={
+    overview:()=>overview(a),
+    analytics:()=>analytics(a),
+    calendar:()=>calendar(a),
+    history:()=>`<article><div class="row"><h2>Closed trades</h2><button id="csv">Export CSV ↓</button></div>
+      <div class="fields"><label>Instrument<select id="instrument"><option value="">All instruments</option>${[...new Set(symbols)].map(s=>'<option>'+s+'</option>').join('')}</select></label>
+      <label>Result<select id="result"><option value="">All results</option><option>Profit</option><option>Loss</option></select></label></div><div id="trades"></div></article>`,
+    rules:()=>health(a)+`<article><h2>Rule checks</h2>
+      ${table(['Rule','Limit','Sample status'],[['Daily risk','5% of opening balance',a.locked?'Breached':'Within limit'],['Overall loss','20% of allocation',a.locked?'Locked':'Within limit'],['Initial hold','5 min',a.fresh?'No trades':'Passed'],['Re-entry hold','15 min','No re-entries'],['Market entries','Market only',a.fresh?'No trades':'Passed'],['Intraday','Close 15 min before market close',a.fresh?'No trades':'Passed']])}
+      <p>${a.locked?'Trade #71016 · 22 Dec 2026 · 15:30 IST. Equity fell to $8,000. Overall lock takes priority. ':''}Risk includes floating P&L and charges. Actual losses can exceed the lock level. No orders are executed here.</p>
+      <a href="funded-policies.html#rules" target="_blank">All rules ↗</a></article>`,
+    settlement:()=>`<article id="statement"><small>FundedOne · Sample statement</small><h2>Weekly settlement</h2>${table(['Item','USD / details'],items)}
+      <p>Snapshot on Tuesday, 22 December · 4 days until Saturday. Prior settlement outstanding $0. Final amounts depend on review.</p>
+      <div class="buttons"><button onclick="window.print()">Print / Save PDF</button>${link('withdraw','Withdrawals')}</div></article>`,
+    withdraw:()=>`<article><h2>Profit available for review</h2><strong>${money(available)}</strong><p>Requests open on Saturdays. This demo can simulate Saturday with this balance. Payment requires compliance approval and verified bank details.</p>
+      ${request?`<h2>Sample request · ${money(request)}</h2><ol><li>Submitted</li><li class="gain">Compliance review in progress</li><li>Approval pending</li><li>Payment pending</li><li>Receipt pending</li></ol>`:available?
+      `<form id="cash"><label>Withdrawal in USD<input type="number" step=".01" min=".01" max="${available}" required></label>
+      <button class="action">Simulate Saturday request</button></form>`:'<p>No eligible profit above allocation.</p>'}
+      ${link('bank','Payout details')}</article>`,
+    deposit:()=>`<article><h2>Security deposit · 10%</h2><strong>${money(a.capital/10)}</strong>
+      <p>${eligible?'No trades recorded. A request within seven calendar days qualifies for a full deposit refund. After seven days the refund is '+money(a.capital*.05)+' (5% of capital).':'Non-refundable because trading has started.'}</p>
+      <p>Eligible requests must be sent from the registered email address.</p><div class="buttons">${eligible?'<a href="mailto:director@twsenterprises.in?subject=FundedOne%20refund%20enquiry">Email support ↗</a>':''}<a href="funded-policies.html#refunds" target="_blank">Refund terms ↗</a></div></article>`,
+    transactions:()=>'<article><h2>Transaction history</h2>'+table(['Type','Amount','Status'],events)+'<p>Preview ledger · No funds transferred.</p><button onclick="window.print()">Print / Save PDF</button></article>',
+    docs:()=>`<article><h2>Programme documents</h2><p>Draft for review</p>
+      <a class="action" href="${rulesFile}" download>Download rules & terms ↓</a>
+      ${Object.entries({terms:'Account terms',rules:'Trading rules',payouts:'Profit retention & payouts',refunds:'Refund policy',privacy:'Privacy policy',risk:'Risk disclosure'}).map(([id,label])=>`<a class="line" href="funded-policies.html#${id}" target="_blank">${label} ↗</a>`).join('')}
+      <p>Signed trader and profit-sharing agreements are pending issuance.</p>
+      <div class="buttons">${link('transactions','Transactions')}${link('settlement','Statements')}${link('cert','Certificates')}</div></article>`,
+    cert:()=>'<article><h2>Payout certificates</h2><p>No completed payouts. Certificates become available after a verified payout.</p>'+link('withdraw','Check withdrawals')+'</article>',
+    kyc:()=>`<article><h2>${isNew?'Verification pending':'Demo verification complete'}</h2>
+      <p>Check your full name and birth date, government ID and PAN, contact details and matching bank account. Document uploads are disabled in preview.</p>
+      <div class="buttons">${link('profile','Edit profile')}${link('bank','Bank details')}</div></article>`,
+    settings:()=>'<article><h2>Preferences</h2><button class="line" onclick="byId(\'theme\').click()">Switch light / dark mode</button><a class="line" href="#profile">Edit profile →</a><a class="line" href="#kyc">Verification →</a><button class="line" onclick="byId(\'logout\').click()">Sign out</button></article>',
+    help:()=>`<article><h2>Help centre</h2>
+      <details><summary>When can I withdraw?</summary>Submit a request on Saturday. Approved withdrawals are scheduled within 24–48 hours of the request.</details>
+      <details><summary>Why is trading disabled?</summary>A daily breach pauses trading for the day. An overall breach locks the account. Review your rule monitor.</details>
+      <details><summary>Can I get a refund?</summary>Only unused accounts qualify. See the refund terms in Documents.</details>
+      <p><a href="https://wa.me/919833344392" target="_blank" rel="noopener">Contact relationship manager on WhatsApp ↗</a></p></article>
+      <form id="ticket"><h2>Raise a ticket</h2><label>Topic<select>${['Account','Payment','Trading rules','Reset','Upgrade','Downgrade','Other'].map(v=>'<option>'+v+'</option>').join('')}</select></label>
+      <label>Message<textarea required maxlength="900" placeholder="Use sample details only"></textarea></label>
+      <button class="action">Create demo ticket</button><p id="ticketStatus">Local preview · No message sent</p></form><article><h2>Ticket history</h2><div id="tickets"></div></article>`,
+    alerts:()=>'<article><h2>Account updates</h2>'+notices.map(msg=>'<p class="line">'+msg+'</p>').join('')+'<button id="read">'+(read?'All caught up':'Mark all read')+'</button></article>'
+  };
+  document.querySelector('[href="#alerts"]').classList.toggle('unread',!read);
+  document.querySelector('nav [href="#plans"]').hidden=!isNew;
+  screenContent.replaceChildren();
+  if(page==='accounts'){
+    updateOverview();
+    byId('accountBody').innerHTML=accounts(a);
+    document.querySelectorAll('[data-change]').forEach(button=>button.onclick=()=>{
+      location.hash='help';
+      window.addEventListener('hashchange',()=>{if(byId('ticket'))byId('ticket').querySelector('select').value=button.dataset.change},{once:true});
+    });
+    return;
+  }
+  if(!Object.hasOwn(screens,page)||(isNew&&page==='overview'))return;
+  byId('overview').hidden=true;
+  screenContent.hidden=false;
+  if(isNew&&!['help','settings','docs','kyc','alerts','cert'].includes(page)){
+    screenContent.innerHTML='<article><h2>No trading account yet</h2><p>Activate a sample plan or choose Demo · Active above to explore trading data.</p>'+link('plans','Buy Account')+'</article>';
+    return;
+  }
+  if(page==='analytics'&&!a.rows.length){
+    screenContent.innerHTML='<article>Analytics will appear after your first closed trade.</article>';
+    return;
+  }
+  screenContent.innerHTML=screens[page]();
+  if(page==='overview'){
+    const profileCard=document.createElement('article');
+    profileCard.className='row profileCard';
+    const identity=add(profileCard,'div','');
+    add(identity,'small','Trader profile');
+    add(identity,'h2',profile.fullName||'Demo Trader');
+    add(identity,'p',(profile.country||'India')+' · '+a.account+' · KYC simulated');
+    const edit=add(profileCard,'a','Edit profile →');
+    edit.href='#profile';
+    screenContent.append(profileCard);
+  }
+  if(byId('welcome'))byId('welcome').textContent='Welcome back, '+(profile.fullName?.split(' ')[0]||'Trader')+'.';
+  document.querySelectorAll('[data-period]').forEach(button=>button.onclick=()=>{
+    period=Number(button.dataset.period);
+    renderScreen();
+  });
+  if(page==='calendar'){
+    byId('prev').onclick=()=>{month--;renderScreen()};
+    byId('next').onclick=()=>{month++;renderScreen()};
+    document.querySelectorAll('[data-day]').forEach(button=>button.onclick=()=>{
+      byId('dayDetail').innerHTML=tradeTable(a.rows.filter(row=>row.day===Number(button.dataset.day)));
+    });
+  }
+  if(page==='history'){
+    let filtered;
+    function filter(){
+      const symbol=byId('instrument').value;
+      const result=byId('result').value;
+      filtered=a.rows.filter(t=>(!symbol||t.symbol===symbol)&&(!result||(result==='Profit')===(t.profit>0)));
+      byId('trades').innerHTML=tradeTable(filtered);
+    }
+    byId('instrument').onchange=byId('result').onchange=filter;
+    filter();
+    byId('csv').onclick=()=>{
+      const csv=['Demo ID,Day (Dec 2026),Profit USD,Symbol,Side,Minutes,Session',...filtered.map(t=>Object.values(t).join(','))].join('\r\n');
+      const file=document.createElement('a');
+      file.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+      file.download='FundedOne-demo-trades.csv';
+      file.click();
+      setTimeout(()=>URL.revokeObjectURL(file.href),1000);
+    };
+  }
+  if(byId('cash'))byId('cash').onsubmit=event=>{
+    event.preventDefault();
+    requests.set(a.account,Number(event.target.querySelector('input').value));
+    read=false;
+    renderScreen();
+  };
+  if(byId('read'))byId('read').onclick=()=>{read=true;renderScreen()};
+  if(byId('ticket')){
+    const form=byId('ticket');
+    function showTickets(){
+      const list=byId('tickets');
+      list.replaceChildren();
+      if(!tickets.length)add(list,'p','No tickets created.');
+      for(const ticket of tickets){
+        const row=add(list,'details','');
+        add(row,'summary',ticket.title);
+        add(row,'p',ticket.message);
+      }
+    }
+    showTickets();
+    form.onsubmit=event=>{
+      event.preventDefault();
+      const message=form.querySelector('textarea').value.trim();
+      if(!message)return;
+      const title='#'+(tickets.length+1)+' · '+form.querySelector('select').value+' · Local draft';
+      tickets.unshift({title,message});
+      form.reset();
+      showTickets();
+      byId('ticketStatus').textContent='Demo ticket created locally. No message sent.';
+    };
+  }
 }
 start().catch(() => {
   byId('loading').textContent = 'Unable to open dashboard. Check browser storage permissions and reload.';
