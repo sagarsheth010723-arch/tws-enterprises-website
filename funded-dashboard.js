@@ -169,7 +169,7 @@ function route() {
   byId('message').textContent = '';
   byId('title').textContent = titles[page];
   for (const section of document.querySelectorAll('main section')) section.hidden = true;
-  for (const link of document.querySelectorAll('nav a[href^="#"]')) {
+  for (const link of document.querySelectorAll('nav a[href^="#"], .dock a')) {
     if (link.hash === '#' + (checkout ? 'plans' : page)) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
@@ -373,17 +373,109 @@ const pct = value=>Math.round(value*100)+'%';
 const statusColor = value=>value<0?'loss':'gain';
 const link = (page,label)=>'<a href="#'+page+'">'+label+' →</a>';
 const rulesFile = 'FundedOne-Trading-Rules-and-Terms.pdf';
+// Demo-only records. The authenticated backend will supply the owner's record.
+const demoLogins = new Map([
+  ['FO-10284', {login:'10284', server:'FundedOne-Demo', password:'Example-Only-10284'}]
+]);
+let hideTimer;
+function maskPassword(){
+  clearTimeout(hideTimer);
+  const field = byId('mtPassword');
+  if(!field) return;
+  field.textContent = '••••••••••';
+  byId('revealMt').textContent = 'Show';
+  byId('revealMt').setAttribute('aria-pressed','false');
+}
+function mtStatus(account){
+  if(account.locked) return 'MT5 access suspended';
+  return demoLogins.has(account.account) ? 'MT5 login details ready' : 'Awaiting MT5 details';
+}
+function mtPanel(account){
+  const card = add(byId('accountBody'),'article','');
+  card.className = 'mtPanel';
+  const heading=add(card,'div','');
+  heading.className='mtHeading';
+  add(heading,'small','MetaTrader 5  /  Demo');
+  add(heading,'h2','MT5 login details');
+  add(heading,'span',account.account+'  ·  '+mtStatus(account));
+  const record = demoLogins.get(account.account);
+  if(account.locked || !record){
+    add(card,'p',account.locked ? 'Account locked. Contact support to review your account.' :
+      'Your login ID, password and server will appear here when the team assigns them.');
+    if(!account.locked && !visitor.configured){
+      const simulate = add(card,'button','Simulate assignment');
+      simulate.className='action';
+      simulate.onclick=()=>{
+        demoLogins.set(account.account,{login:'20001',server:'FundedOne-Demo',password:'Example-Only-20001'});
+        read=false;
+        renderScreen();
+        notify('Demo MT5 details assigned.');
+      };
+    }
+    return;
+  }
+  const feedback = document.createElement('div');
+  feedback.setAttribute('role','status');
+  for(const [label,value] of [['Login ID',record.login],['Password',record.password],['Server',record.server]]){
+    const row = add(card,'div','');
+    row.className='mtRow';
+    add(row,'span',label);
+    const display = add(row,'code',label==='Password'?'••••••••••':value);
+    if(label==='Password'){
+      display.id='mtPassword';
+      const reveal=add(row,'button','Show');
+      reveal.id='revealMt';
+      reveal.setAttribute('aria-pressed','false');
+      reveal.onclick=()=>{
+        if(reveal.getAttribute('aria-pressed')==='true') return maskPassword();
+        display.textContent=value;
+        reveal.textContent='Hide';
+        reveal.setAttribute('aria-pressed','true');
+        hideTimer=setTimeout(maskPassword,15000);
+      };
+    }
+    const copy=add(row,'button','Copy');
+    let resetCopy;
+    copy.setAttribute('aria-label','Copy '+label);
+    copy.onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(value);
+        feedback.textContent=label+' copied.';
+        clearTimeout(resetCopy);
+        copy.textContent='Done ✓';
+        copy.classList.toggle('copied',true);
+        resetCopy=setTimeout(()=>{
+          copy.textContent='Copy';
+          copy.classList.toggle('copied',false);
+        },1600);
+      }catch{
+        feedback.textContent='Clipboard unavailable. Select and copy the displayed value manually.';
+      }
+    };
+  }
+  card.append(feedback);
+  add(card,'p','Sample values only. The password hides after 15 seconds.');
+}
+
 function setupPortal(){
+  document.addEventListener('visibilitychange',maskPassword);
+  window.addEventListener('pagehide',maskPassword);
   byId('mode').value=mode;
   byId('mode').onchange=event=>{
     mode=event.target.value;
     read=false;
-    if(mode==='new') orders.length=0;
+    if(mode==='new'){orders.length=0;demoLogins.delete('FO-NEW');}
     selected=null;
     reviewReady=false;
     if(location.hash==='#overview') route();
     else location.hash='overview';
   };
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){
+      maskPassword();
+      setMenu(false);
+    }
+  });
   byId('theme').onclick=()=>document.body.classList.toggle('night');
   byId('collapse').onclick=()=>document.body.classList.toggle('compact');
 }
@@ -434,13 +526,56 @@ function chart(a){
   const path='M'+points.join(' L');
   return `<article class="plot"><div class="row"><h2>Balance history</h2><div class="switches">
     ${[7,30].map(days=>`<button data-period="${days}" aria-pressed="${period===days}">${days===7?'1W':'All'}</button>`).join('')}</div></div>
-    <svg class="graph" viewBox="0 0 590 225" role="img" aria-label="Closing balance in US dollars by trading day">
+    <output class="reading">22 Dec · ${money(a.balance)}</output>
+    <svg class="graph" viewBox="0 0 590 225" tabindex="0" role="img" aria-label="Closing balance in US dollars by trading day. Use arrow keys to inspect values.">
     <defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#15cf8a" stop-opacity=".32"/><stop offset="1" stop-color="#15cf8a" stop-opacity="0"/></linearGradient></defs>
     ${[0,1,2,3,4].map(i=>`<path stroke="var(--line)" stroke-dasharray="4 5" d="M60 ${25+i*41.25}H570"/><text x="0" y="${29+i*41.25}">${money(Math.round(high-i*(high-low)/4))}</text>`).join('')}
     <path fill="url(#area)" d="${path} L570 190H60Z"/><path stroke="#0bb67a" stroke-width="3" class="trace" d="${path}"/>
-    ${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="#10bd80"><title>${series[i].day||'Opening'} · ${money(series[i].value)}</title></circle>
+    <path class="cross" d="M570 25V190"/>
+    ${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="#10bd80"><title>${series[i].day?series[i].day+' Dec':'Opening'} · ${money(series[i].value)}</title></circle>
     ${i%Math.ceil(points.length/6)===0||i===points.length-1?`<text x="${x}" y="217" text-anchor="middle">${series[i].day?series[i].day+' Dec':'Start'}</text>`:''}`).join('')}</svg>
     <div class="row sub">Closed trades · USD ${link('analytics','Analytics')}</div></article>`;
+}
+function bindHistory(a){
+  const plot=document.querySelector('.plot');
+  if(!plot || !a.rows.length)return;
+  const graph=plot.querySelector('.graph');
+  const dots=[...graph.querySelectorAll('circle')];
+  if(!dots.length)return;
+  const cross=plot.querySelector('.cross');
+  const reading=plot.querySelector('.reading');
+  let index=-1;
+  function inspect(next){
+    next=Math.max(0,Math.min(next,dots.length-1));
+    if(index===next)return;
+    if(index>=0)dots[index].classList.remove('selected');
+    index=next;
+    const dot=dots[index];
+    dot.classList.add('selected');
+    cross.setAttribute('transform','translate('+(dot.cx.baseVal.value-570)+' 0)');
+    reading.textContent=dot.textContent;
+  }
+  function track(event){
+    const transform=graph.getScreenCTM();
+    if(!transform)return;
+    const local=new DOMPoint(event.clientX,event.clientY).matrixTransform(transform.inverse());
+    inspect(Math.round((local.x-60)*(dots.length-1)/510));
+  }
+  graph.onpointerdown=track;
+  graph.onpointermove=track;
+  graph.onkeydown=event=>{
+    if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+    event.preventDefault();
+    inspect(index+(event.key==='ArrowLeft'?-1:1));
+  };
+  inspect(dots.length-1);
+  plot.querySelectorAll('[data-period]').forEach(button=>button.onclick=()=>{
+    if(period===Number(button.dataset.period))return;
+    period=Number(button.dataset.period);
+    plot.outerHTML=chart(a);
+    bindHistory(a);
+    document.querySelector('.plot [aria-pressed="true"]').focus({preventScroll:true});
+  });
 }
 function breakdown(a){
   if(!a.rows.length)return '';
@@ -450,13 +585,23 @@ function breakdown(a){
     <div><b>${pct(buys.length/a.rows.length)} Long</b>　 /　 ${pct(sell.length/a.rows.length)} Short</div>
     <span>${pnl(total(buys))}　 /　 ${pnl(total(sell))}</span></div>`;
 }
+function directionBar(a){
+  const long=a.rows.filter(row=>row.direction==='Buy').length;
+  const fraction=long/a.rows.length;
+  return `<article class="direction">
+    <div class="row"><h2>Trade direction</h2>${link('analytics','Breakdown')}</div>
+    <div class="split"><div style="width:${pct(fraction)}"></div></div>
+    <div class="row sub"><b>Long · ${pct(fraction)}</b><b>Short · ${pct(1-fraction)}</b></div>
+  </article>`;
+}
 function overview(a){
-  return `<div class="row intro"><div><small>${a.account}　 /　 MT5　 /　 USD</small><h2 id="welcome"></h2></div>
-    <a class="action" href="#accounts">Manage account ↗</a></div>
+  return `<div class="intro"><div><small>${a.account}　 /　 MT5　 /　 USD</small><h2 id="welcome"></h2></div>
+    <a class="action" href="#accounts">MT5 details ↗</a></div>
+    ${!a.locked&&!demoLogins.has(a.account)?'<article>Awaiting MT5 details · <a href="#accounts">Check status →</a></article>':''}
     ${a.locked?'<article class="loss">Account locked · Overall loss limit reached on 22 Dec. '+link('accounts','Review options')+'</article>':''}
     ${metrics([['Balance',money(a.balance),money(a.capital)+' allocation'],['Equity',money(a.equity),pnl(a.floating)+' floating'],['Weekly P&L',pnl(a.weekly),'21 – 22 Dec · realised'],['Next settlement','26 Dec','Saturday · 2026']])}
     <div class="pair">${chart(a)}${health(a)}</div>
-    ${breakdown(a)}
+    ${a.rows.length?directionBar(a):''}
     <article><div class="row"><h2>Recent trades</h2>${link('history','All trades')}</div>${tradeTable(a.rows.slice(-4))}</article>`;
 }
 function tradeTable(rows){
@@ -525,6 +670,7 @@ function renderScreen(){
   const items=[['Account',a.account],['Period','21 – 22 Dec 2026'],['Opening balance',money(a.balance-a.weekly)],['Realised P&L',pnl(a.weekly)],['Floating P&L',pnl(a.floating)],['Closing balance',money(a.balance)],['Profit above allocation',money(available)],['Review','Saturday, 26 Dec 2026']];
   const events=isNew?[]:[['Deposit',money(a.capital/10),'Demo · Recorded'],...(request?[['Withdrawal',money(request),'Demo · Under review']]:[])];
   const notices=isNew?['Complete your profile to get started.']:[
+    mtStatus(a),
     a.locked?'Trading locked · Overall drawdown threshold reached.':'Trading account activated · '+a.account,
     'Saturday settlement review · 26 Dec 2026',...(request?['Withdrawal under review · '+money(request)]:[])];
   const screens={
@@ -572,10 +718,13 @@ function renderScreen(){
   };
   document.querySelector('[href="#alerts"]').classList.toggle('unread',!read);
   document.querySelector('nav [href="#plans"]').hidden=!isNew;
+  maskPassword();
+  byId('accountBody').replaceChildren();
   screenContent.replaceChildren();
   if(page==='accounts'){
     updateOverview();
-    byId('accountBody').innerHTML=accounts(a);
+    if(!isNew) mtPanel(a);
+    byId('accountBody').insertAdjacentHTML('beforeend',accounts(a));
     document.querySelectorAll('[data-change]').forEach(button=>button.onclick=()=>{
       location.hash='help';
       window.addEventListener('hashchange',()=>{if(byId('ticket'))byId('ticket').querySelector('select').value=button.dataset.change},{once:true});
@@ -606,10 +755,7 @@ function renderScreen(){
     screenContent.append(profileCard);
   }
   if(byId('welcome'))byId('welcome').textContent='Welcome back, '+(profile.fullName?.split(' ')[0]||'Trader')+'.';
-  document.querySelectorAll('[data-period]').forEach(button=>button.onclick=()=>{
-    period=Number(button.dataset.period);
-    renderScreen();
-  });
+  if(page==='overview'||page==='analytics')bindHistory(a);
   if(page==='calendar'){
     byId('prev').onclick=()=>{month--;renderScreen()};
     byId('next').onclick=()=>{month++;renderScreen()};
