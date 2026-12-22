@@ -283,22 +283,60 @@ $('editor-form').onsubmit=async event=>{
   editorBusy=true;$('save-editor').disabled=true;$('editor-status').textContent='Saving…';
   try{await editorAction(values);$('editor').close();}catch(error){$('editor-status').textContent='Unable to save: '+(error.message||error.code);}finally{editorBusy=false;$('save-editor').disabled=false;}
 };
+async function checkAdminAccess(user){
+  const version=++generation;
+  if(roleUnsubscribe){roleUnsubscribe();roleUnsubscribe=undefined;}
+  resetWorkspace();
+  $('gate-logout').hidden=!user;
+  $('login-form').hidden=Boolean(user);
+  $('verification-actions').hidden=!user||user.emailVerified;
+  loginEnabled(true);
+  if(!user){gateStatus('Sign in with your administrator credentials.');return;}
+  if(!user.emailVerified){gateStatus('Verify your email to continue.');return;}
+  gateStatus('Checking administrator access…');
+  try{
+    await session.sdk.getIdToken(user,true);
+    if(version!==generation)return;
+    roleUnsubscribe=session.fs.onSnapshot(doc('admins',user.uid),{includeMetadataChanges:true},snap=>{
+      if(version!==generation)return;
+      if(snap.metadata.fromCache){if(adminUser)resetWorkspace();gateStatus('Waiting for Firebase to verify administrator access…');return;}
+      if(snap.exists()&&snap.data().enabled===true){if(adminUser?.uid!==user.uid)openWorkspace(user);}
+      else{resetWorkspace();gateStatus('This account does not have administrator access.');}
+    },error=>{if(version===generation){resetWorkspace();gateStatus('Unable to verify administrator access: '+error.code);}});
+  }catch(error){if(version===generation)gateStatus('Unable to verify administrator access: '+(error.code||error.message));}
+}
+function verificationBusy(busy){
+  $('send-verification').disabled=busy;
+  $('check-verification').disabled=busy;
+}
+$('send-verification').onclick=async()=>{
+  const user=session?.auth.currentUser;
+  if(!user||user.emailVerified)return;
+  verificationBusy(true);
+  gateStatus('Sending verification email…');
+  try{
+    await session.sdk.sendEmailVerification(user);
+    if(session.auth.currentUser?.uid===user.uid)gateStatus('Verification link sent. Check your inbox and spam folder, then click the link and return here.');
+  }catch(error){if(session.auth.currentUser?.uid===user.uid)gateStatus('Unable to send verification email: '+(error.code||error.message));}
+  finally{verificationBusy(false);}
+};
+$('check-verification').onclick=async()=>{
+  const user=session?.auth.currentUser;
+  if(!user)return;
+  verificationBusy(true);
+  gateStatus('Checking email verification…');
+  try{
+    await session.sdk.reload(user);
+    if(session.auth.currentUser?.uid!==user.uid)return;
+    if(user.emailVerified)await checkAdminAccess(user);
+    else gateStatus('Email is still unverified. Open the verification link in your inbox, then try again.');
+  }catch(error){if(session.auth.currentUser?.uid===user.uid)gateStatus('Unable to check email verification: '+(error.code||error.message));}
+  finally{verificationBusy(false);}
+};
 async function init(){
   try{
     session=await visitor.connect();
-    session.sdk.onAuthStateChanged(session.auth,async user=>{
-      const version=++generation;if(roleUnsubscribe)roleUnsubscribe();resetWorkspace();
-      $('gate-logout').hidden=!user;$('login-form').hidden=Boolean(user);loginEnabled(true);
-      if(!user){gateStatus('Sign in with your administrator credentials.');return;}
-      if(!user.emailVerified){gateStatus('Verify your email, then sign in again.');return;}
-      gateStatus('Checking administrator access…');
-      roleUnsubscribe=session.fs.onSnapshot(doc('admins',user.uid),{includeMetadataChanges:true},snap=>{
-        if(version!==generation)return;
-        if(snap.metadata.fromCache){if(adminUser)resetWorkspace();gateStatus('Waiting for Firebase to verify administrator access…');return;}
-        if(snap.exists()&&snap.data().enabled===true){if(adminUser?.uid!==user.uid)openWorkspace(user);}
-        else{resetWorkspace();gateStatus('This account does not have administrator access.');}
-      },error=>{if(version===generation){resetWorkspace();gateStatus('Unable to verify administrator access: '+error.code);}});
-    });
+    session.sdk.onAuthStateChanged(session.auth,checkAdminAccess);
   }catch(error){gateStatus('Unable to connect to Firebase. Reload and try again.');}
 }
 init();

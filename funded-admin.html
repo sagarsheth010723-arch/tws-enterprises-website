@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Administration | FundedOne</title>
-<link rel="stylesheet" href="funded-admin.css?v=14">
-<script defer src="funded-session.js?v=14"></script><script defer src="funded-admin.js?v=14"></script>
+<link rel="stylesheet" href="funded-admin.css?v=14.1">
+<script defer src="funded-session.js?v=14"></script><script defer src="funded-admin.js?v=14.1"></script>
 </head>
 <body>
 <main id="gate" class="gate">
@@ -18,6 +18,10 @@
       <button class="primary" disabled>Sign in</button>
       <button type="button" id="google" disabled>Continue with Google</button>
     </form>
+    <div id="verification-actions" class="verification-actions" hidden>
+      <button type="button" class="primary" id="send-verification">Send verification email</button>
+      <button type="button" id="check-verification">I've verified my email</button>
+    </div>
     <button type="button" id="gate-logout" hidden>Sign out</button>
     <a href="funded.html">Back to FundedOne</a>
   </div>
