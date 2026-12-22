@@ -422,7 +422,15 @@ h1{font-size:clamp(46px,5.85vw,90px)}@media(max-width:700px){h1{font-size:11vw}}
 .downloadRules{display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:650;color:#0a3019;background:#91f7ac;min-height:44px;border-radius:28px;padding:11px 19px;text-decoration:none}
 .downloadRules:hover{background:#cbffd7;color:#082312;text-decoration:none}
 </style>
-</head>
+<style>
+#sizes{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sizes>div{display:grid;gap:8px;padding:10px;background:#0f2119;border-radius:18px;border:1px solid #294636}
+#sizes>div:has([aria-pressed=true]){border-color:#6ae698}
+#sizes button{width:100%;font-size:21px}
+.buyPlan{display:block;text-align:center;background:#9cf4b4;color:#07361e!important;font-size:14px;padding:11px 5px;border-radius:11px;white-space:nowrap;text-decoration:none}
+.buyPlan:hover{background:white}
+.table{overflow-x:auto}
+</style></head>
 <body>
 <header>
 <div class="wrap bar">
@@ -471,7 +479,7 @@ h1{font-size:clamp(46px,5.85vw,90px)}@media(max-width:700px){h1{font-size:11vw}}
 <div class="grid">
 <div>
 <div id="sizes" role="group" aria-label="Account size in US dollars"></div>
-<details><summary>Compare all accounts</summary><div class="table"><table><thead><tr><th>Size</th><th>Deposit (10%)</th><th>Daily Risk Limit</th><th>Overall limit</th></tr></thead><tbody id="comparison"></tbody></table></div></details>
+<details><summary>Compare all accounts</summary><div class="table"><table><thead><tr><th>Size</th><th>Deposit (10%)</th><th>Daily Risk Limit</th><th>Overall limit</th><th>Account</th></tr></thead><tbody id="comparison"></tbody></table></div></details>
 <div class="features">
 <h3>Included with every plan</h3>
 <div class="row"><span>Evaluation phases</span><b>None</b></div>
@@ -489,10 +497,10 @@ h1{font-size:clamp(46px,5.85vw,90px)}@media(max-width:700px){h1{font-size:11vw}}
 <div class="row"><span>Trading platform</span><b>MetaTrader 5</b></div>
 <small>Daily risk is 5% of the start-of-day balance. The example uses the selected account size.</small>
 <small id="markets"></small>
-<a class="btn" id="enquire" target="_blank" rel="noopener">Ask about this account ↗</a>
+<a class="btn" id="enquire" target="_blank" rel="noopener">Buy Account ↗</a>
 <div class="planActions"><button id="sharePlan">Copy plan link</button></div>
 <small id="planNotice" role="status"></small>
-<small>Opens WhatsApp with your selected plan. Confirm eligibility, fees, deposit treatment and liability for losses before paying.</small>
+<small>Sign in or create a profile to review this plan. Checkout is in preview.</small>
 </div>
 </div>
 </section>
@@ -580,7 +588,7 @@ function selectPlan(n){
 
   byId('offer').href = 'https://wa.me/919833344392?text=' + encodeURIComponent('Please confirm the TWS2027 offer terms, expiry and final price for FundedOne ' + money(n) + '.');
   updateDeck();
-  for(const button of byId('sizes').children){
+  for(const button of byId('sizes').querySelectorAll('button')){
     button.setAttribute('aria-pressed', Number(button.value) === n);
   }
   byId('size').textContent = money(n);
@@ -588,7 +596,7 @@ function selectPlan(n){
   byId('daily').textContent = money(dailyRisk(n));
   byId('total').textContent = money(overallLimit(n));
   byId('markets').textContent = 'Confirm access to NSE equity, futures and options, MCX Mini, energies, MCX Main and COMEX with TWS.';
-  byId('enquire').href = 'https://wa.me/919833344392?text=' + encodeURIComponent('Hi TWS, please share the eligibility, agreement, deposit terms and loss obligations for the FundedOne ' + money(n) + ' USD account with a 10% security deposit of ' + money(deposit(n)) + '.');
+  byId('enquire').href = 'funded-login.html?plan=' + n;
 
 }
 for(const n of plans){
@@ -599,6 +607,16 @@ for(const n of plans){
   byId('sizes').append(button);
   const row = byId('comparison').insertRow();
   for(const value of [n,deposit(n),dailyRisk(n),overallLimit(n)]) row.insertCell().textContent = money(value);
+  const buy = document.createElement('a');
+  buy.href = 'funded-login.html?plan=' + n;
+  buy.textContent = 'Buy Account';
+  buy.target = '_blank';
+  buy.rel = 'noopener';
+  buy.className = 'buyPlan';
+  row.insertCell().append(buy.cloneNode(true));
+  const tile = document.createElement('div');
+  button.replaceWith(tile);
+  tile.append(button,buy);
 }
 const root = document.documentElement;
 const motion = byId('motion');

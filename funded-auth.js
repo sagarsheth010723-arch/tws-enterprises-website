@@ -1,6 +1,3 @@
-// Paste the public web configuration for the dedicated visitor project here.
-// Enable Email/Password in Firebase Authentication.
-const firebaseConfig = {};
 const el = id => document.getElementById(id);
 const signup = document.body.classList.contains('signup');
 const email = el('email');
@@ -10,6 +7,19 @@ const confirmPassword = el('confirm');
 const form = el('auth');
 const submitButton = el('submit');
 let auth, sdk;
+const plan = visitor.plan;
+if (plan) {
+  el('selection').hidden = false;
+  el('selection').textContent = visitor.money(plan) + ' account · ' + visitor.money(plan / 10) + ' deposit';
+  document.querySelector('#access .switch a').search = '?plan=' + plan;
+}
+function enterDashboard() {
+  location.replace('funded-dashboard.html' + (plan ? '?plan=' + plan + '#checkout' : ''));
+}
+el('preview').onclick = () => {
+  sessionStorage.setItem('fundedDemo', 'preview');
+  enterDashboard();
+};
 if(signup){
   password.minLength=8;
   password.placeholder='At least 8 characters';
@@ -66,20 +76,18 @@ el('logout').onclick=async()=>{
 };
 async function init(){
   pending(true);
-  if(!firebaseConfig.apiKey||!firebaseConfig.projectId){
+  if(!visitor.configured){
+    el('preview').hidden = false;
     statusText.textContent='Preview only. Visitor login and signup will open after Firebase setup.';
     for(const input of form.querySelectorAll('input,button'))input.disabled=true;
     return;
   }
   try{
-    const base='https://www.gstatic.com/firebasejs/13.5.1/';
-    const app=await import(base+'firebase-app.js');
-    sdk=await import(base+'firebase-auth.js');
-    auth=sdk.getAuth(app.initializeApp(firebaseConfig,'funded-visitors'));
+    const session = await visitor.connect();
+    auth = session.auth;
+    sdk = session.sdk;
     sdk.onAuthStateChanged(auth,user=>{
-      el('access').hidden=!!user;
-      el('profile').hidden=!user;
-      el('identity').textContent=user?.email||'';
+      if (user) return enterDashboard();
       statusText.textContent='';
       pending(false);
     });

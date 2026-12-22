@@ -51,7 +51,7 @@ article{width:min(100%,480px)}.visual,.signup .visual{order:0;flex:none;width:14
 .downloadRules{display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:650;color:#0a3019;background:#91f7ac;min-height:44px;border-radius:28px;padding:11px 19px;text-decoration:none}
 .downloadRules:hover{background:#cbffd7;color:#082312;text-decoration:none}
 </style>
-</head>
+<style>#preview{margin-top:14px}#preview[hidden]{display:none}#selection{color:#98f3b8;font-weight:650}</style></head>
 <body class="signup">
 <header><a href="funded.html"><picture class="foBrand"><source type="image/svg+xml" srcset="fundedone-logo.svg"><img alt="FundedOne | Trade • Scale • Withdraw" src="fundedone-logo.png" width="1800" height="320" decoding="async"></picture></a><a href="funded.html">← FundedOne</a></header>
 <main><div class="visual" aria-hidden="true"><div class="glass"></div></div>
@@ -59,19 +59,19 @@ article{width:min(100%,480px)}.visual,.signup .visual{order:0;flex:none;width:14
 <div id="access">
 <h1>Create your profile</h1>
 <p>Use your FundedOne website email and password. Keep your MT5 credentials private.</p>
-<form id="auth" method="post">
+<p id="selection" hidden></p><form id="auth" method="post">
 <label>Email address<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
 <label for="password">Password</label>
 <div class="secret"><input required id="password" type="password" placeholder="Enter your password" autocomplete="new-password"><button type="button" id="toggle">Show</button></div>
 <label>Confirm password<input required type="password" autocomplete="new-password" id="confirm" placeholder="Repeat your password"></label>
 <button class="primary" id="submit" type="submit">Create account →</button>
-</form>
+</form><button id="preview" class="primary" hidden>Open demo dashboard →</button>
 <p class="switch">Already registered? <a href="funded-login.html" target="_blank" rel="noopener">Login ↗</a></p>
 </div>
 <div id="profile" hidden><h1>Your profile</h1><p id="identity"></p><a href="funded.html#accounts">Explore account plans →</a><button id="logout" class="primary">Log out</button></div>
 <p id="status" role="status">Connecting…</p>
 <p class="switch"><a href="funded-policies.html#terms">Terms</a> · <a href="funded-policies.html#privacy">Privacy policy</a></p></article></main>
-<script src="funded-auth.js"></script>
+<script src="funded-session.js"></script><script src="funded-auth.js?v=9"></script>
 <script>
 const brandImage = document.querySelector('.foBrand img');
 function usePngLogo(){

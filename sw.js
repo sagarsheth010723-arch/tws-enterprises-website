@@ -1,5 +1,5 @@
 const scope = self.registration.scope
-const cacheName = 'tws-v54-funded-rules-' + scope
+const cacheName = 'tws-v55-trader-dashboard-' + scope
 const core = [
   'index.html', 'ask-one.html', 'ask-one-page.css', 'config.js', 'app.js?v=one-chat', 'studio.js?v=final', 'hero-v51.js?v=final',
   'style.css?v=quotes', 'studio.css?v=20', 'edition20.css', 'content23.css',

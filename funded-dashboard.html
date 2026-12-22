@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Trader dashboard | FundedOne</title>
+<link rel="stylesheet" href="funded-dashboard.css">
+<script defer src="funded-session.js"></script>
+<script defer src="funded-dashboard.js"></script>
+</head>
+<body>
+<p id="loading" role="status">Opening your dashboard…</p>
+<div id="workspace" hidden>
+<aside>
+  <a class="brand" href="funded.html"><img src="fundedone-logo.png" width="2048" height="364" alt="FundedOne"></a>
+  <button id="menu" aria-expanded="false" aria-controls="navigation">Menu ☰</button>
+  <nav id="navigation">
+    <small>Workspace</small>
+    <a href="#overview" data-icon="grid">Overview</a>
+    <a href="#plans" data-icon="plus">Buy Account</a>
+    <a href="#accounts" data-icon="wallet">My Accounts</a>
+    <small>Settings</small>
+    <a href="#profile" data-icon="user">My Profile</a>
+    <a href="#bank" data-icon="bank">Bank &amp; UPI</a>
+    <small>Resources</small>
+    <a href="funded-policies.html" target="_blank" rel="noopener" data-icon="file">Trading rules ↗</a>
+    <a href="https://twsenterprises.in/contact.html" target="_blank" rel="noopener" data-icon="help">Get support ↗</a>
+    <button id="logout" data-icon="exit">Sign out</button>
+  </nav>
+</aside>
+<main>
+<header><h1 tabindex="-1" id="title">Overview</h1><a href="#profile" class="person"><span id="displayName">Trader</span><span class="avatar">T</span></a></header>
+<div class="notice"><b>Preview</b> Use sample details only. Refreshing or signing out clears edits and demo orders. Payments are off.</div>
+<p id="message" role="status"></p>
+<section id="overview">
+  <div class="hero">
+    <canvas aria-hidden="true"></canvas>
+    <div><small>FundedOne &nbsp; / &nbsp; Trader dashboard</small>
+    <h2 id="greeting">Welcome, trader.</h2>
+    <p id="intro">Choose an account size and review your deposit and risk limits.</p>
+    <a class="action" href="#plans">Buy Account &nbsp; ↗</a></div>
+  </div>
+  <div class="metrics">
+    <article><span data-icon="wallet">Active accounts</span><strong>0</strong></article>
+    <article><span data-icon="file">Demo orders</span><strong id="orderCount">0</strong></article>
+    <article><span data-icon="user">Profile completion</span><strong id="progress">0%</strong><progress max="100" value="0"></progress></article>
+  </div>
+</section>
+<section id="plans">
+  <div class="heading"><h2>Account plans</h2><a href="funded.html#accounts" target="_blank" rel="noopener">Compare plans ↗</a></div>
+  <div id="cards"></div>
+  <p>All amounts in USD. Daily risk is 5% of the start-of-day balance. The overall loss limit is 20% of the allocation.</p>
+</section>
+<section id="accounts" hidden>
+  <article><h2>Trading accounts</h2><p>No active trading accounts. Demo orders do not activate an account.</p><a class="action" href="#plans">Buy Account ↗</a></article>
+  <h2>Demo order history</h2><div id="orders"></div>
+</section>
+<section id="summary" hidden>
+  <article><div class="heading"><h2 id="chosen"></h2><a href="#plans">Change plan</a></div><div id="limits"></div></article>
+</section>
+<section id="details" hidden>
+<form id="personal" autocomplete="off">
+  <div id="photo"><span class="avatar">T</span>
+  <label>Profile photo (PNG, JPEG or WebP, up to 2 MB) <input type="file" accept="image/jpeg,image/png,image/webp" id="image"></label>
+  <button type="button" id="remove">Remove photo</button></div>
+  <h2>Personal details</h2>
+  <div class="fields">
+    <label>Full name<input required name="fullName" maxlength="80" pattern=".*\S.*"></label>
+    <label>Contact email<input required type="email" name="email" maxlength="254"></label>
+    <label>Contact number<input required type="tel" name="phone" placeholder="+91 98765 43210" maxlength="24"></label>
+    <label>Date of birth (18+)<input required type="date" name="dob" min="1900-01-01"></label>
+    <label class="wide">Street address<input required name="address" maxlength="190" pattern=".*\S.*"></label>
+    <label>City<input required name="city" maxlength="80" pattern=".*\S.*"></label>
+    <label>State / Region<input required name="state" maxlength="80" pattern=".*\S.*"></label>
+    <label>ZIP / Postal code<input required name="zip" pattern="[a-zA-Z0-9][a-zA-Z0-9 \x2d]{1,11}"></label>
+    <label>Country<input required name="country" maxlength="80" pattern=".*\S.*"></label>
+    <label>Trading experience<select required name="experience"><option value="">Select experience</option><option>New trader</option><option>Under 1 year</option><option>1–3 years</option><option>3–5 years</option><option>Over 5 years</option></select></label>
+    <label>Profession<input required name="profession" maxlength="80" pattern=".*\S.*"></label>
+  </div>
+  <div class="buttons"><button class="action" id="save">Save profile</button><a href="#overview">Cancel</a><button type="button" id="sample">Fill sample details</button></div>
+</form>
+</section>
+<section id="bank" hidden>
+<form id="payout" autocomplete="off">
+  <h2>Payout details</h2><p id="masked"></p>
+  <p>Enter a sample Indian bank account, a sample UPI ID or both. Never enter a PIN, password or OTP.</p>
+  <div class="fields">
+    <label>Account holder<input name="holder" maxlength="80"></label>
+    <label>Bank name<input name="bankName" maxlength="80"></label>
+    <label>Account number<input name="number" type="password" autocomplete="new-password" inputmode="numeric" pattern="[0-9]{6,20}" maxlength="20"></label>
+    <label>Confirm account number<input name="repeat" inputmode="numeric" maxlength="20"></label>
+    <label>IFSC code<input name="ifsc" pattern="[A-Za-z]{4}0[A-Za-z0-9]{6}" placeholder="ABCD0123456" maxlength="11"></label>
+    <label>UPI ID<input name="upi" placeholder="trader@bank" pattern="[a-zA-Z0-9._\x2d]+@[a-zA-Z0-9]+" maxlength="100"></label>
+  </div>
+  <div class="buttons"><button class="action">Save payout details</button><a href="#overview">Cancel</a><button id="clearBank" type="button">Clear details</button></div>
+</form>
+</section>
+<section id="review" hidden>
+  <article><div class="heading"><h2>Review your details</h2><a href="#checkout">Edit details</a></div>
+  <dl id="info"></dl>
+  <p>The deposit does not cap losses. Review the <a href="funded-policies.html#terms" target="_blank" rel="noopener">programme terms</a>, <a href="funded-policies.html#refunds" target="_blank" rel="noopener">refunds</a> and <a href="funded-policies.html#risk" target="_blank" rel="noopener">risk disclosure</a>.</p>
+  <p>Preview only. This saves a sample order in this page and sends no payment or application.</p>
+  <button class="action" id="confirm">Create demo order</button></article>
+</section>
+<footer><a href="funded.html">← FundedOne</a><a href="FundedOne-Trading-Rules-and-Terms.pdf" download>Download rules (PDF) ↓</a></footer>
+</main>
+</div>
+</body></html>
