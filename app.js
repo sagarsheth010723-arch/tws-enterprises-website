@@ -48,6 +48,38 @@ if (askOneTrigger?.tagName === 'BUTTON') {
   askOneTrigger.replaceWith(link)
   el('askOneDialog')?.remove()
 }
+
+// Use the same destination and brand artwork in every shared navigation area.
+function addFundedOneLinks(anchor) {
+  if (!anchor || document.getElementById('fundedOneLink')) return
+  menuTrigger.setAttribute('aria-label', 'Menu')
+  const base = document.currentScript.src
+  function fundedLink() {
+    const link = document.createElement('a')
+    link.href = new URL('funded.html', base).href
+    link.className = 'fundedOneNav'
+    const image = document.createElement('img')
+    image.src = new URL('fundedone-logo.webp', base).href
+    image.alt = 'FundedOne'
+    image.addEventListener('error', () => image.replaceWith('FundedOne'))
+    link.append(image)
+    return link
+  }
+  const headerLink = fundedLink()
+  headerLink.id = 'fundedOneLink'
+  anchor.after(headerLink)
+  const services = nav.querySelector('a[href$="portfolio.html"]')?.parentElement
+  if (services) {
+    const entry = fundedLink()
+    const description = document.createElement('small')
+    description.textContent = 'Compare accounts, trading rules and payouts.'
+    entry.append(description)
+    services.append(entry)
+  }
+  const portfolio = document.querySelector('.footGrid45 a[href$="portfolio.html"]')
+  portfolio?.after(fundedLink())
+}
+addFundedOneLinks(el('askOneTrigger'))
 for(const a of document.querySelectorAll('header a')){
   if(a.pathname===location.pathname || (location.pathname.endsWith('/') && a.getAttribute('href')==='index.html')) a.setAttribute('aria-current','page')
 }

@@ -27,3 +27,60 @@ body.tws51.reference48 .finalNav .headerContact45{display:none}
 }
 @media(prefers-reduced-motion:no-preference){.finalNav #nav.show,.finalNav #nav details[open] div{animation:finalMenuIn .18s ease-out both}}
 @keyframes finalMenuIn{from{opacity:.5;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* FundedOne navigation */
+.fundedOneNav img {
+  display:block;
+  width:114px;
+  height:auto;
+  box-sizing:border-box;
+  padding:5px 6px;
+  background:white;
+  border-radius:5px;
+}
+body.tws51.reference48 .finalNav #fundedOneLink {
+  order:5;
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  min-height:44px;
+  padding:0 6px;
+  background:white;
+  border:1px solid #67b47e;
+  border-radius:8px;
+  color:#0c452a;
+  font-weight:700;
+  font-size:13px;
+  transition:box-shadow .2s,border-color .2s;
+}
+body.tws51.reference48 .finalNav #fundedOneLink:hover,
+.fundedOneNav:focus-visible {
+  border-color:#12944b;
+  box-shadow:0 0 0 3px #22b65e38;
+}
+body.tws51.reference48 .finalNav #nav .drop a.fundedOneNav {
+  display:grid;
+  gap:2px;
+  justify-items:start;
+}
+.footer45 .footGrid45 a.fundedOneNav {display:flex;align-items:center;width:fit-content;min-height:38px}
+@media(min-width:1050px) and (max-width:1280px) {
+  body.tws51.reference48 .finalNav #nav summary {padding-inline:4px;gap:4px;font-size:12px}
+  body.tws51.reference48 .finalNav .bar .logo img {max-width:110px;height:auto}
+  body.tws51.reference48 .finalNav .headerContact45 {padding-inline:8px}
+  body.tws51.reference48 .finalNav .headerContact45 span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #fundedOneLink img {width:98px}
+}
+@media(max-width:600px) {
+  body.tws51.reference48 .finalNav .bar {gap:5px;width:96%;padding-inline:0}
+  body.tws51.reference48 .finalNav .bar .logo {min-width:0;flex:1 1 auto}
+  body.tws51.reference48 .finalNav .bar .logo img {width:100%;max-width:106px;height:auto}
+  body.tws51.reference48 .finalNav #menu span {display:none}
+  body.tws51.reference48 .finalNav #menu {padding:0;width:34px;flex:none;order:6}
+  body.tws51.reference48 .finalNav #askOneTrigger {padding-inline:6px;font-size:12px;gap:3px}
+  body.tws51.reference48 .finalNav #fundedOneLink {padding:0}
+  #fundedOneLink img {width:clamp(76px,23vw,108px);padding:4px}
+  body.tws51.reference48 .finalNav #theme {width:30px;padding:0;flex:none}
+}

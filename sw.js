@@ -1,16 +1,16 @@
 const scope = self.registration.scope
-const cacheName = 'tws-v51-one-analysis-' + scope
+const cacheName = 'tws-v52-funded-nav-' + scope
 const core = [
   'index.html', 'ask-one.html', 'ask-one-page.css', 'config.js', 'app.js?v=one-chat', 'studio.js?v=final', 'hero-v51.js?v=final',
   'style.css?v=quotes', 'studio.css?v=20', 'edition20.css', 'content23.css',
   'site42.css', 'site43.css', 'site45.css', 'site47.css', 'site48.css?v=notice',
-  'sessions21.css?v=44', 'craft49.css', 'site51.css?v=one-chat', 'menu-final.css',
+  'sessions21.css?v=44', 'craft49.css', 'site51.css?v=one-chat', 'menu-final.css', 'fundedone-logo.webp',
   'land.js', 'site48.js?v=notice', 'tws-logo.webp'
 ]
 
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(cacheName)
-  await cache.addAll(core.map(path => new URL(path, scope)))
+  await cache.addAll(core.map(path => new Request(new URL(path, scope), {cache: 'reload'})))
   await self.skipWaiting()
 })()))
 
