@@ -1,10 +1,10 @@
 const scope = self.registration.scope
-const cacheName = 'tws-v52-funded-nav-' + scope
+const cacheName = 'tws-v53-funded-logo-' + scope
 const core = [
   'index.html', 'ask-one.html', 'ask-one-page.css', 'config.js', 'app.js?v=one-chat', 'studio.js?v=final', 'hero-v51.js?v=final',
   'style.css?v=quotes', 'studio.css?v=20', 'edition20.css', 'content23.css',
   'site42.css', 'site43.css', 'site45.css', 'site47.css', 'site48.css?v=notice',
-  'sessions21.css?v=44', 'craft49.css', 'site51.css?v=one-chat', 'menu-final.css', 'fundedone-logo.webp',
+  'sessions21.css?v=44', 'craft49.css', 'site51.css?v=one-chat', 'menu-final.css', 'fundedone-logo.svg',
   'land.js', 'site48.js?v=notice', 'tws-logo.webp'
 ]
 

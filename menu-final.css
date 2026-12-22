@@ -34,8 +34,8 @@ body.tws51.reference48 .finalNav .headerContact45{display:none}
   width:114px;
   height:auto;
   box-sizing:border-box;
-  padding:5px 6px;
-  background:white;
+  padding:2px;
+  background:transparent;
   border-radius:5px;
 }
 body.tws51.reference48 .finalNav #fundedOneLink {
@@ -47,7 +47,7 @@ body.tws51.reference48 .finalNav #fundedOneLink {
   box-sizing:border-box;
   min-height:44px;
   padding:0 6px;
-  background:white;
+  background:transparent;
   border:1px solid #67b47e;
   border-radius:8px;
   color:#0c452a;
@@ -83,4 +83,13 @@ body.tws51.reference48 .finalNav #nav .drop a.fundedOneNav {
   body.tws51.reference48 .finalNav #fundedOneLink {padding:0}
   #fundedOneLink img {width:clamp(76px,23vw,108px);padding:4px}
   body.tws51.reference48 .finalNav #theme {width:30px;padding:0;flex:none}
+}
+
+.footer45 .fundedOneNav img,
+html[data-theme="dark"] .finalNav .fundedOneNav img {
+  filter:invert(1) hue-rotate(180deg);
+}
+html[data-theme="dark"] body.tws51.reference48 .finalNav #fundedOneLink {
+  color:#e2ffea;
+  background:#134331;
 }

@@ -59,9 +59,14 @@ function addFundedOneLinks(anchor) {
     link.href = new URL('funded.html', base).href
     link.className = 'fundedOneNav'
     const image = document.createElement('img')
-    image.src = new URL('fundedone-logo.webp', base).href
+    image.width = 1800
+    image.height = 320
+    image.src = new URL('fundedone-logo.svg', base).href
     image.alt = 'FundedOne'
-    image.addEventListener('error', () => image.replaceWith('FundedOne'))
+    image.addEventListener('error', () => {
+      image.addEventListener('error', () => image.replaceWith('FundedOne'), {once:true})
+      image.src = new URL('fundedone-logo.png', base).href
+    }, {once:true})
     link.append(image)
     return link
   }
