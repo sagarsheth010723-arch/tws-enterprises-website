@@ -13,8 +13,10 @@ const titles = {
 let selected = visitor.plan;
 let profile = {};
 let bank = {};
-let photo = '';
-let draftPhoto = '';
+let live, uid;
+const ref=(name,id=uid)=>live.fs.doc(live.db,name,id);
+const save=async(name,value)=>live.fs.setDoc(ref(name),value);
+let liveAccounts=[];
 let page;
 let reviewReady = false;
 const orders = [];
@@ -113,19 +115,19 @@ function updateOverview() {
   const name = profile.fullName?.split(' ')[0] || 'Trader';
   byId('displayName').textContent = name;
   byId('greeting').textContent = profile.fullName ? 'Welcome, ' + name + '.' : 'Welcome, trader.';
-  showAvatar(document.querySelector('header .avatar'),photo);
+  showAvatar(document.querySelector('header .avatar'),'');
   const required = [...personal.querySelectorAll('[required]')];
   const progress = Math.round(required.filter(field=>profile[field.name]).length / required.length * 100);
   byId('progress').textContent = progress + '%';
   document.querySelector('progress').value = progress;
   byId('orderCount').textContent = orders.length;
   byId('orders').replaceChildren();
-  if (!orders.length) add(byId('orders'),'p','Your demo orders will appear here.');
+  if (!orders.length) add(byId('orders'),'p','Your purchase requests will appear here.');
   orders.forEach(order => {
     const row = add(byId('orders'),'article','');
-    add(row,'small','Demo · No payment taken');
+    add(row,'small',String(order.status||'pending'));
     add(row,'strong',money(order.amount) + ' account');
-    add(row,'span',money(order.amount/10) + ' deposit · ' + order.time);
+    add(row,'span',money(order.amount/10) + ' deposit · ' + (order.createdAt?.toDate().toLocaleString()||'Pending'));
   });
 }
 
@@ -173,8 +175,7 @@ function route() {
     if (link.hash === '#' + (checkout ? 'plans' : page)) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
-  if (draftPhoto && draftPhoto !== photo) URL.revokeObjectURL(draftPhoto);
-  draftPhoto = photo;
+
   fill(personal,profile);
   fill(payout,{});
   if (checkout) {
@@ -184,8 +185,7 @@ function route() {
   if (page === 'profile' || page === 'checkout') {
     byId('details').hidden = false;
     byId('save').textContent = checkout ? 'Save & review →' : 'Save profile';
-    byId('photo').hidden = checkout;
-    showAvatar(document.querySelector('#photo .avatar'),photo);
+
   } else {
     (byId(page) || byId('screen')).hidden = false;
   }
@@ -225,63 +225,30 @@ byId('sample').onclick = () => {
   fill(personal,{fullName:'Alex Shah',email:'alex@example.com',phone:'+91 90000 00000',dob:'1995-06-12',
     address:'12 Sample Street',city:'Mumbai',state:'Maharashtra',zip:'400001',country:'India',experience:'1–3 years',profession:'Designer'});
 };
-function changePhoto(url) {
-  if (draftPhoto && draftPhoto !== photo) URL.revokeObjectURL(draftPhoto);
-  draftPhoto = url;
-  showAvatar(document.querySelector('#photo .avatar'),url);
-}
-byId('image').onchange = async event => {
-  const input = event.target;
-  const file = input.files[0];
-  if (!file) return;
-  input.setCustomValidity('Checking photo…');
-  const url = URL.createObjectURL(file);
-  const image = new Image();
-  image.src = url;
-  try {
-    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size>2*1024*1024) throw Error();
-    await image.decode();
-    if (input.files[0] !== file) return URL.revokeObjectURL(url);
-    changePhoto(url);
-    input.setCustomValidity('');
-  } catch {
-    URL.revokeObjectURL(url);
-    if (input.files[0] === file) {
-      input.setCustomValidity('Choose a valid PNG, JPEG or WebP photo up to 2 MB.');
-      input.reportValidity();
-    }
-  }
-};
-byId('remove').onclick = () => {
-  byId('image').value = '';
-  byId('image').setCustomValidity('');
-  changePhoto('');
-};
 const cutoff = new Date();
 cutoff.setFullYear(cutoff.getFullYear()-18);
 personal.elements.dob.max = [cutoff.getFullYear(),String(cutoff.getMonth()+1).padStart(2,'0'),String(cutoff.getDate()).padStart(2,'0')].join('-');
 personal.elements.phone.oninput = event => event.target.setCustomValidity('');
-personal.onsubmit = event => {
+personal.onsubmit = async event => {
   event.preventDefault();
   const values = data(personal);
   if (!/^\+?\d{7,15}$/.test(values.phone.replace(/[ ()-]/g,''))) {
     personal.elements.phone.setCustomValidity('Enter a phone number with 7 to 15 digits.');
     return personal.elements.phone.reportValidity();
   }
+  try{await save('users',values);}catch(e){return notify('Profile save failed: '+e.code);}
   profile = values;
-  if (photo && photo !== draftPhoto) URL.revokeObjectURL(photo);
-  photo = draftPhoto;
   updateOverview();
   if (page === 'checkout') {
     reviewReady = true;
     location.hash = 'review';
-  } else notify('Profile saved for this preview.');
+  } else notify('Profile saved.');
 };
 
 payout.oninput = () => {
   for (const input of payout.querySelectorAll('input')) input.setCustomValidity('');
 };
-payout.onsubmit = event => {
+payout.onsubmit = async event => {
   event.preventDefault();
   const values = data(payout);
   const fields = ['holder','bankName','number','repeat','ifsc'];
@@ -293,26 +260,21 @@ payout.onsubmit = event => {
   } else if (!values.upi) payout.elements.upi.setCustomValidity('Add bank details or a UPI ID.');
   if (!payout.reportValidity()) return;
   delete values.repeat;
+  try{await save('bankDetails',values);}catch(e){return notify('Bank details save failed: '+e.code);}
   bank = values;
   route();
-  notify('Payout details saved for this preview.');
+  notify('Payout details saved.');
 };
-byId('clearBank').onclick = () => {
+byId('clearBank').onclick = async () => {
   if (!confirm('Remove the bank and UPI details from this preview?')) return;
+  try{await live.fs.deleteDoc(ref('bankDetails'));}catch(e){return notify('Unable to clear details.');}
   bank = {};
   route();
 };
-byId('accept').onsubmit = event => {
-  event.preventDefault();
-  if (!reviewReady || page !== 'review') return;
-  reviewReady = false;
-  orders.unshift({amount:selected,time:new Date().toLocaleString()});
-  mode = 'active';
-  read=false;
-  byId('mode').value = mode;
-  selected = null;
-  updateOverview();
-  location.hash = 'accounts';
+byId('accept').onsubmit = async event => {
+ event.preventDefault(); if(!reviewReady||!selected)return;
+ const button=byId('confirm');button.disabled=true;
+ try{await live.fs.addDoc(live.fs.collection(live.db,'orders'),{uid,amount:selected,status:'pending',accepted:true,createdAt:live.fs.serverTimestamp()});reviewReady=false;selected=null;location.hash='accounts';}catch(e){notify('Request failed: '+e.code);}finally{button.disabled=false;}
 };
 byId('menu').onclick = () => setMenu(!byId('navigation').classList.contains('open'));
 byId('navigation').onclick = () => setMenu(false);
@@ -326,8 +288,14 @@ async function start() {
     session = await visitor.connect();
     await session.auth.authStateReady();
     if (!session.auth.currentUser) return login();
-    const uid = session.auth.currentUser.uid;
-    profile.email = session.auth.currentUser.email;
+    if(!session.auth.currentUser.emailVerified)return login();
+    live=session; uid=session.auth.currentUser.uid;
+    const [p,b]=await Promise.all([live.fs.getDoc(ref('users')),live.fs.getDoc(ref('bankDetails'))]);
+    profile=p.data()||{};bank=b.data()||{};
+    const watch=(name,callback)=>live.fs.onSnapshot(live.fs.query(live.fs.collection(live.db,name),live.fs.where('uid','==',uid)),snap=>{callback(snap.docs.map(d=>({id:d.id,...d.data()})));if(!byId('workspace').hidden){updateOverview();if(page==='accounts'||page==='alerts')renderScreen();}},e=>notify('Database access failed: '+e.code));
+    watch('orders',rows=>{orders.splice(0,orders.length,...rows)});
+    watch('tradingAccounts',rows=>{liveAccounts=rows});
+    profile.email ||= session.auth.currentUser.email;
     session.sdk.onAuthStateChanged(session.auth,user => {
       if (user?.uid !== uid) location.replace('funded-login.html');
     });
@@ -341,6 +309,7 @@ async function start() {
   };
   icons();
   setupPortal();
+  byId('mode').hidden=true;byId('sample').hidden=true;
   plans();
   updateOverview();
   byId('loading').hidden = true;
@@ -351,7 +320,7 @@ async function start() {
   route();
   window.addEventListener('load', () => window.scrollTo(0,0), {once:true});
 }
-let mode = visitor.plan ? 'new' : 'active';
+let mode = 'new';
 let period = 30;
 let month = 11;
 let read = false;
@@ -662,6 +631,26 @@ function accounts(a){
   ${(a.locked?['Reset','Downgrade']:['Upgrade','Reset',...(a.balance<a.capital?['Downgrade']:[])]).map(action=>`<button data-change="${action}">Request ${action.toLowerCase()} →</button>`).join('')}</div></article>`+health(a);
 }
 function renderScreen(){
+  if(live){
+    screenContent.replaceChildren();byId('accountBody').replaceChildren();
+    if(page==='accounts'){
+      for(const account of liveAccounts){
+        const card=add(byId('accountBody'),'article','');add(card,'h2','MT5 account · '+account.id);add(card,'p','Status: '+(account.status||'pending'));
+        if(account.status==='active'&&account.login&&account.server&&account.password){
+          for(const key of ['login','server','password']){const row=add(card,'div','');row.className='mtRow';add(row,'span',key);const value=add(row,'code',key==='password'?'••••••••':String(account[key]));const btn=add(row,'button',key==='password'?'Show':'Copy');btn.onclick=()=>{if(key==='password'){value.textContent=String(account[key]);setTimeout(()=>value.textContent='••••••••',15000);}else navigator.clipboard.writeText(String(account[key])).catch(()=>notify('Copy failed'));};}
+        }else add(card,'p','Awaiting account activation or credentials.');
+      }
+      if(!liveAccounts.length)add(byId('accountBody'),'p','No assigned trading accounts yet.');updateOverview();return;
+    }
+    if(['overview','plans','profile','bank','checkout','review'].includes(page))return;
+    screenContent.hidden=false;const card=add(screenContent,'article','');add(card,'h2',titles[page]);
+    if(page==='alerts'){add(card,'p',liveAccounts.some(a=>a.status==='active'&&a.login)?'Your MT5 account details are available.':'No account updates yet.');}
+    else if(page==='settings'){const a=add(card,'a','Edit profile');a.href='#profile';}
+    else if(page==='help'){const a=add(card,'a','Contact support on WhatsApp');a.href='https://wa.me/919833344392';}
+    else add(card,'p','No verified data available. Live trading metrics and financial processing are not connected yet.');
+    return;
+  }
+
   const a=snapshot();
   const isNew=mode==='new';
   const request=requests.get(a.account);

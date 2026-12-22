@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function verified(){return request.auth != null && request.auth.token.email_verified == true;}
+  function own(uid){return verified() && request.auth.uid == uid;}
+  match /users/{uid} {
+   allow read: if own(uid);
+   allow create, update: if own(uid) && request.resource.data.keys().hasOnly(['fullName','email','phone','dob','address','city','state','zip','country','experience','profession']);
+  }
+  match /bankDetails/{uid} {
+   allow read, delete: if own(uid);
+   allow create, update: if own(uid) && request.resource.data.keys().hasOnly(['holder','bankName','number','ifsc','upi']);
+  }
+  match /orders/{id} {
+   allow read: if own(resource.data.uid);
+   allow create: if own(request.resource.data.uid) && request.resource.data.keys().hasOnly(['uid','amount','status','accepted','createdAt']) && request.resource.data.amount in [5000,10000,25000,40000] && request.resource.data.status == 'pending' && request.resource.data.accepted == true && request.resource.data.createdAt == request.time;
+  }
+  match /tradingAccounts/{id} { allow read: if own(resource.data.uid); }
+ }
+}

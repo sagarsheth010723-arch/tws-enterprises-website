@@ -7,6 +7,7 @@ const confirmPassword = el('confirm');
 const form = el('auth');
 const submitButton = el('submit');
 let auth, sdk;
+el('google').onclick=async()=>{if(!auth)return;try{await sdk.signInWithPopup(auth,new sdk.GoogleAuthProvider());}catch(e){displayError(e);}};
 const plan = visitor.plan;
 if (plan) {
   el('selection').hidden = false;
@@ -56,7 +57,8 @@ form.onsubmit=async event=>{
   statusText.textContent=signup?'Creating profile…':'Signing in…';
   try{
     const action=signup?sdk.createUserWithEmailAndPassword:sdk.signInWithEmailAndPassword;
-    await action(auth,email.value.trim(),password.value);
+    const result = await action(auth,email.value.trim(),password.value);
+    if(signup) await sdk.sendEmailVerification(result.user);
     form.reset();
   }catch(error){displayError(error)}
   finally{pending(false)}
@@ -87,7 +89,8 @@ async function init(){
     auth = session.auth;
     sdk = session.sdk;
     sdk.onAuthStateChanged(auth,user=>{
-      if (user) return enterDashboard();
+      if (user?.emailVerified) return enterDashboard();
+      if(user){ statusText.textContent='Verify your email using the link in your inbox, then sign in again.'; pending(false); return; }
       statusText.textContent='';
       pending(false);
     });
