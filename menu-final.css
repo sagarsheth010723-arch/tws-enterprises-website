@@ -93,3 +93,5 @@ html[data-theme="dark"] body.tws51.reference48 .finalNav #fundedOneLink {
   color:#e2ffea;
   background:#134331;
 }
+
+body.tws51 .fundedOneNav img{display:block;max-width:100%;height:auto!important;object-fit:contain;aspect-ratio:1800/320}
