@@ -346,7 +346,7 @@ nav a[aria-current]{color:white;background:linear-gradient(130deg,#16482f,#06211
 .pass b{font-size:9.7cqw}
 #sizes button{font-variant-numeric:tabular-nums}
 .table{scrollbar-color:#3a7652 #0b1710}
-@media(max-width:1050px){
+@media(max-width:1210px){
 #menu{display:flex;align-items:center;gap:10px;border-radius:32px;padding:11px 15px;background:#e2eee6;color:#0c3923;font-weight:600;font-size:14px}
 #menu i{width:18px;display:grid;gap:5px}
 #menu i:before,#menu i:after{content:'';height:1.5px;background:currentColor;transition:transform .24s}
@@ -430,13 +430,16 @@ h1{font-size:clamp(46px,5.85vw,90px)}@media(max-width:700px){h1{font-size:11vw}}
 .buyPlan{display:block;text-align:center;background:#9cf4b4;color:#07361e!important;font-size:14px;padding:11px 5px;border-radius:11px;white-space:nowrap;text-decoration:none}
 .buyPlan:hover{background:white}
 .table{overflow-x:auto}
-</style></head>
+</style><link rel="stylesheet" href="funded-theme.css?v=15">
+<script>
+try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-theme')==='light') } catch {}
+</script></head>
 <body>
 <header>
 <div class="wrap bar">
 <a class="brand" href="https://twsenterprises.in/" aria-label="FundedOne by TradeWithSaagar, home"><picture class="foBrand"><source type="image/svg+xml" srcset="fundedone-logo.svg"><img alt="FundedOne | Trade • Scale • Withdraw" src="fundedone-logo.png" width="1800" height="320" decoding="async"></picture></a>
 <nav id="nav" aria-label="FundedOne"><a href="#overview" aria-current="location">Overview</a><a href="#accounts">Accounts</a><a href="#process">How it works</a><a href="#rules">Rules</a><a href="#payouts">Payouts</a><a href="#faq">Help</a><a href="#policies">Policies</a></nav>
-<div class="access"><a href="funded-login.html" target="_blank" rel="noopener">Login</a><a class="btn" href="funded-signup.html" target="_blank" rel="noopener">Sign up ↗</a></div>
+<div class="access"><button id="appearance" type="button" aria-label="Switch theme">☀</button><a href="funded-login.html" target="_blank" rel="noopener">Login</a><a class="btn" href="funded-signup.html" target="_blank" rel="noopener">Sign up ↗</a></div>
 <button id="menu" aria-label="Navigation menu" aria-controls="nav" aria-expanded="false"><span>Menu</span><i aria-hidden="true"></i></button>
 </div>
 </header>
@@ -1023,7 +1026,7 @@ document.addEventListener('pointerdown',event=>{
 document.addEventListener('focusin',event=>{
   if(!event.target.closest('nav,#menu')) toggleMenu(false);
 });
-matchMedia('(max-width: 1050px)').onchange=()=>toggleMenu(false);
+matchMedia('(max-width: 1210px)').onchange=()=>toggleMenu(false);
 </script>
 <script>
 const brandImage = document.querySelector('.foBrand img');
@@ -1033,5 +1036,22 @@ function usePngLogo(){
 brandImage.addEventListener('error',usePngLogo,{once:true});
 if(brandImage.complete && !brandImage.naturalWidth) usePngLogo();
 </script>
-</body>
+<script>
+(() => {
+  const control = document.getElementById('appearance');
+  function sync(){
+    const day = document.documentElement.classList.contains('day');
+    control.textContent = day ? '☾' : '☀';
+    control.title = day ? 'Switch to dark mode' : 'Switch to light mode';
+    control.setAttribute('aria-label',control.title);
+    document.querySelector('meta[name="theme-color"]').content = day ? '#f4faf6' : '#070908';
+  }
+  control.onclick = () => {
+    const day = document.documentElement.classList.toggle('day');
+    try { localStorage.setItem('fo-theme',day ? 'light' : 'dark') } catch {}
+    sync();
+  };
+  sync();
+})();
+</script></body>
 </html>

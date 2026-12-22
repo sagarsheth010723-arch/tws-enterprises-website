@@ -1,0 +1,38 @@
+#appearance{
+  display:grid;place-items:center;width:38px;height:38px;flex:none;
+  border-radius:50%;padding:0;background:#e4f1e9;color:#0b4c2e;font:22px/1 Arial
+}
+#appearance:hover{background:#bfefcf}
+.day{color-scheme:light;--mint:#006a37;--mute:#405d50;--line:#ccded3}
+.day body{background:#f5faf7;color:#102c20}
+.day .hero{background:radial-gradient(ellipse at 75% 50%,#a6ecc4,transparent 50%),#f4fbf6}
+.day .hero:after{background:linear-gradient(#e2f4e9,transparent)}
+.day .hero:before{opacity:.1}
+.day .intro p,.day .deckHint{color:#375747}
+.day .intro h1 span{background:linear-gradient(110deg,#006739,#008848);background-clip:text;color:transparent}
+.day .scene{mix-blend-mode:normal;background:radial-gradient(closest-side,#043b20 48%,#07592f 75%,transparent);border-radius:50%}
+.day .scene .base,.day .scene .art{mix-blend-mode:screen}
+.day .prism{background:#06341edb}
+.day .actions a:last-child{color:#0c4829;border-color:#86b398;background:#ffffff9c}
+.day .stats div,.day .steps div,.day .panel,.day .features,.day .reward,.day .offer,.day .receipt,.day .docs a,.day #sizes>div,.day #findFaq{
+  background:white;border-color:#cee1d6;box-shadow:0 10px 32px #0d4d2510
+}
+.day .rulelist b,.day .stats strong,.day .docs b{color:#133523}
+.day #sizes button{background:#eef7f0;color:#16412d}
+.day #sizes button[aria-pressed=true],.day .filters button[aria-pressed=true]{background:#d4f8df;color:#064825;border-color:#108b50}
+.day #sizes>div:has([aria-pressed=true]){border-color:#14864a}
+.day .pass:not([aria-pressed=true]),.day #motion{color:white}
+.day #dots i:not(.active){background:#a0baab}
+.day #findFaq{color:#143324}
+.day :focus-visible{outline-color:#008243}
+@media(max-width:760px){
+  #appearance{width:31px;height:31px;font-size:19px}
+  .bar .access{gap:6px}
+  .bar .brand{width:min(29vw,154px);min-width:0}
+  .bar{gap:5px;padding-inline:9px}
+}
+@media(max-width:380px){
+  .bar .brand{width:27vw}
+  .bar .access .btn{font-size:11px;padding:8px 6px}
+  .bar .access{font-size:11px;gap:4px}
+}

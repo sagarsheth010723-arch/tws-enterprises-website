@@ -90,10 +90,22 @@ function drawWaves() {
 function plans() {
   for (const amount of amounts) {
     const card = add(byId('cards'),'article','');
-    add(card,'small','Funded · USD');
-    add(card,'strong',money(amount));
-    add(card,'p',money(amount/10) + ' deposit');
-    add(card,'p','Opening daily risk '+money(amount/20)+' · Overall limit '+money(amount/5));
+    const face = add(card,'div','');
+    face.className = 'plan-face';
+    add(face,'small','FundedOne');
+    add(face,'strong',money(amount));
+    add(face,'span','USD allocation');
+    const conditions = [
+      ['Security deposit · 10%', amount / 10],
+      ['Opening daily risk', amount / 20],
+      ['Overall loss limit', amount / 5]
+    ];
+    for (const [label, value] of conditions) {
+      const line = add(card,'div','');
+      line.className = 'plan-line';
+      add(line,'span',label);
+      add(line,'b',money(value));
+    }
     const buy = add(card,'button','Buy Account ↗');
     buy.className = 'action';
     buy.onclick = () => {
@@ -462,7 +474,7 @@ function setupPortal(){
     }
   });
   byId('theme').onclick=()=>document.body.classList.toggle('night');
-  byId('collapse').onclick=()=>document.body.classList.toggle('compact');
+
 }
 function snapshot(){
   const fresh = mode==='active' && orders.length>0;

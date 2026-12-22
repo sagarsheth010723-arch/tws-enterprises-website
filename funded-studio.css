@@ -1,0 +1,59 @@
+#sidebar nav button,.side-bottom a,.side-bottom button{display:flex;align-items:center;justify-content:flex-start;gap:11px}
+#sidebar nav b{margin-left:auto}
+#sidebar svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#rail{font-size:23px;line-height:1;padding:7px 12px}
+#rail+button+div{margin-right:auto}
+.shell{transition:grid-template-columns .25s}
+.shell .hero,.metric{position:relative;isolation:isolate;overflow:hidden}
+.shell .hero:after,.plan-face:after,.metric:after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:repeating-radial-gradient(ellipse 62% 122% at 96% 128%,transparent 0 7px,#afffd952 8px,transparent 9px);
+ mask-image:linear-gradient(115deg,transparent 35%,black)
+}
+.metric:after{background:repeating-radial-gradient(ellipse 48% 80% at 96% 120%,transparent 0 5px,#0e885531 6px,transparent 7px)}
+.metric{transition:transform .22s,box-shadow .22s}
+.metric:hover{transform:translateY(-3px);box-shadow:0 12px 28px #0c643416}
+#cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,224px),1fr));gap:16px}
+#cards article{padding:10px 10px 14px;border-radius:23px;transition:transform .24s,box-shadow .24s}
+#cards article:hover{transform:translateY(-5px);box-shadow:0 16px 38px #008e5120}
+.plan-face{
+ position:relative;isolation:isolate;overflow:hidden;border-radius:16px;padding:18px;color:white;
+ background:radial-gradient(ellipse at 90% 120%,var(--glow,#11ad72),transparent 70%),linear-gradient(128deg,#071915,#094b36);
+ box-shadow:inset 0 1px 1px #ffffff40;margin-bottom:10px
+}
+#cards article:nth-child(2) .plan-face{--glow:#1faaa2;background-color:#154948}
+#cards article:nth-child(3) .plan-face{--glow:#96b853}
+#cards article:nth-child(4) .plan-face{--glow:#bf9344;background:radial-gradient(ellipse at 90% 120%,#bc9249,transparent 70%),#151c18}
+.plan-face:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 32%,#fff2,transparent 68%);transform:translateX(-110%);transition:transform .75s}
+article:hover .plan-face:before{transform:translateX(110%)}
+#cards .plan-face small{color:#d4ffe6;font-size:11px;letter-spacing:1.5px}
+#cards .plan-face strong{color:white;font-size:clamp(28px,2.4vw,40px);margin:22px 0 0;line-height:1.15;letter-spacing:-.045em}
+.plan-face span{font-size:12px;color:#ecfff4}
+.plan-line{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 6px;padding:11px 0;font-size:12px;color:var(--muted)}
+.plan-line+.plan-line{border-top:1px solid var(--line)}
+.plan-line b{color:var(--ink);font-size:14px}
+#cards .action{margin-top:10px;background:#0b6443;color:white;border-radius:12px}
+#cards .action:hover{background:#008750}
+@media(min-width:901px){
+ .compact aside{width:78px;display:block;visibility:visible;transform:none;padding:22px 10px;overflow-x:hidden}
+ .compact main:not(.main):not(.gate){margin-left:78px}
+ .compact .shell{grid-template-columns:78px minmax(0,1fr)}
+ .compact #sidebar{display:flex}
+ .compact aside .brand{display:block;width:44px;height:44px;border-radius:14px;background:#076341;margin:0 auto 22px;padding:0}
+ .compact aside .brand:before{content:"F";display:grid;place-items:center;height:100%;font:bold italic 27px Arial;color:white}
+ .compact aside .brand img,.compact aside .role,.compact aside nav b{display:none}
+ .compact aside nav small,.compact aside nav span{display:block;margin:9px auto;width:30px;height:1px;background:var(--line);font-size:0}
+ .compact aside nav a,.compact aside nav button,.compact .side-bottom a,.compact .side-bottom button{
+   width:44px;height:42px;display:flex;margin:3px auto;padding:0;font-size:0;gap:0;align-items:center;justify-content:center;border-radius:12px
+ }
+ .compact #sidebar nav button,.compact #sidebar .side-bottom>*{justify-content:center;gap:0}
+ .compact .side-bottom{padding-inline:0}
+}
+@media(max-width:900px){
+ #rail{display:none}
+ .shell{display:block}
+ #sidebar{display:none;position:fixed;inset:0 auto 0 0;width:245px;z-index:10;box-shadow:12px 0 40px #102a1f35}
+ #sidebar.open{display:flex}
+ .menu-toggle{display:block}
+}
+@media(prefers-reduced-motion:reduce){.shell,.metric,#cards article,.plan-face:before{transition:none}}
