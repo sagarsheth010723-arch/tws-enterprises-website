@@ -1,0 +1,44 @@
+FUNDEDONE V14 — ADMIN PANEL
+
+1. Extract this ZIP. Upload the extracted files to the root of the existing
+   tws-enterprises-website repository on GitHub and commit to main.
+   Wait for GitHub Pages to deploy. Do not delete the rest of your website.
+
+2. In Firebase project fundedone-5f605, go to Firestore Database > Rules.
+   Open the included firestore.rules file in a text editor. Replace the existing
+   rules with these rules and click Publish. If you have added unrelated
+   Firestore collections since V13, preserve those collections' own secure rules.
+   Do not put Firestore into test mode or open access to all signed-in users.
+
+3. In Firebase Authentication > Users, find YOUR verified administrator login
+   (the email or Google login already used by you). Copy its exact User UID.
+   In Firestore Database > Data, create collection admins, document ID = that UID,
+   and add field enabled with type boolean and value true. Save.
+   Only the Firebase project owner can grant admin access. For another admin,
+   repeat for that person's verified UID. To revoke access, set enabled to false.
+
+4. Visit https://twsenterprises.in/funded-admin.html and sign in with that same
+   email or Google account. The page will show an access error to ordinary users.
+   Existing traders retain the normal login and dashboard URLs.
+
+5. In Purchase requests, check the trader's identity and order. Click the green
+   tick to approve. The customer sees Approved in their portal. After checking
+   actual deposit receipt, click Confirm deposit received. Then choose Assign MT5
+   and enter the broker-issued login ID, server and password. It appears in that
+   trader's Account & MT5 section. Existing MT5 accounts can be edited under
+   Trading accounts. Portal suspension does not disable the broker-side login.
+
+6. Traders can submit withdrawal, refund and support requests. Approve financial
+   requests with the green tick and use Mark paid after actually transferring
+   funds. Publish reconciled weekly settlements manually. Support replies appear
+   in the corresponding trader's ticket. Review the trader's saved payment
+   details from the individual request or Traders page.
+
+The portal records manual decisions and updates. Online payment collection,
+actual fund transfers, broker-side trading data/control and automatic WhatsApp
+messages require separate integrations. There are no Firebase Storage uploads.
+
+Test after deployment using your own admin plus a separate verified trader login:
+submit a test purchase, approve it, check the trader dashboard status, and verify
+that the trader account cannot open the admin panel. Never publish real MT5
+passwords or bank information in the public GitHub repository.

@@ -1,0 +1,304 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const {money} = visitor;
+const titles = {overview:'Overview',orders:'Purchase requests',accounts:'Trading accounts',clients:'Traders',withdrawal:'Withdrawals',refund:'Refunds',settlements:'Weekly settlements',support:'Support tickets'};
+const sources = ['users','orders','tradingAccounts','portalRequests','settlements'];
+const records = Object.fromEntries(sources.map(name => [name, []]));
+const loaded = new Set();
+let session, adminUser, roleUnsubscribe, generation = 0, subscriptions = [];
+let page = 'overview', search = '', editorAction, editorBusy = false;
+const inFlight = new Set();
+const doc = (name,id) => session.fs.doc(session.db,name,id);
+const stamp = () => ({updatedAt: session.fs.serverTimestamp(), updatedBy: adminUser.uid});
+const date = value => value?.toDate ? value.toDate().toLocaleString('en-IN') : '—';
+const currency = value => Number.isFinite(value) ? money(value) : '—';
+const sortDate = rows => [...rows].sort((a,b) => (b.createdAt?.seconds || b.updatedAt?.seconds || 0) - (a.createdAt?.seconds || a.updatedAt?.seconds || 0));
+function node(parent,tag,text='',cls='') {
+  const el = document.createElement(tag); el.textContent = text;
+  if (cls) el.className = cls;
+  parent.append(el); return el;
+}
+function button(parent,label,action,cls='',tip='') {
+  const el = node(parent,'button',label,cls); el.type = 'button';
+  if(tip){el.title=tip;el.setAttribute('aria-label',tip);}
+  el.onclick = async () => { try { await action(el); } catch(error) { announce(error.message || 'Action failed.',true); } };
+  return el;
+}
+function badge(parent,status) {
+  const known = ['pending','approved','rejected','active','suspended','received','completed','resolved'];
+  node(parent,'span',status || 'unknown','badge '+(known.includes(status)?status:''));
+}
+function announce(message,error=false) {
+  $('message').textContent=message; $('message').classList.toggle('error',error); $('message').hidden=false;
+}
+function trader(uid) { return records.users.find(row=>row.id===uid); }
+function traderLabel(uid) { const person=trader(uid); return person?.fullName || person?.email || uid; }
+function traderCell(cell,uid) {
+  node(cell,'div',traderLabel(uid)); node(cell,'small',trader(uid)?.email || uid,'muted');
+}
+function matches(row) {
+  if(!search) return true;
+  return [row.id,row.uid,row.status,row.amount,row.login,row.server,row.message,row.period,traderLabel(row.uid || row.id),trader(row.uid || row.id)?.email].some(v=>String(v??'').toLowerCase().includes(search.toLowerCase()));
+}
+function count(type) { return records.portalRequests.filter(row=>row.type===type && row.status==='pending').length; }
+function go(next) {
+  page=next; search=''; location.hash=next; $('sidebar').classList.remove('open'); $('menu').setAttribute('aria-expanded','false'); render();
+}
+function panel(title,description) {
+  const root=node($('view'),'section','','panel');
+  const heading=node(root,'div','','panel-heading'); node(heading,'h2',title);
+  if(description) node(root,'p',description,'note');
+  return {root,heading};
+}
+function grid(parent,headers,rows,draw,source) {
+  const wrap=node(parent,'div','','table-wrap');
+  if(source && !loaded.has(source)){node(wrap,'p','Loading records…','empty');return;}
+  if(!rows.length){node(wrap,'p','No matching records.','empty');return;}
+  const table=node(wrap,'table'); const head=node(node(table,'thead'),'tr');
+  headers.forEach(title=>node(head,'th',title)); const body=node(table,'tbody');
+  for(const row of rows){const tr=node(body,'tr'); draw(row,()=>node(tr,'td'));}
+}
+function listPanel(title,description,draw) {
+  const {root,heading}=panel(title,description);
+  const input=node(heading,'input'); input.type='search'; input.placeholder='Search records'; input.setAttribute('aria-label','Search records'); input.value=search;
+  const table=node(root,'div');
+  function refresh(){table.replaceChildren();draw(table);}
+  input.oninput=()=>{search=input.value;refresh();}; refresh();
+  return root;
+}
+async function update(name,row,changes,guard,el) {
+  const key=name+'/'+row.id;
+  if(inFlight.has(key)) return;
+  inFlight.add(key); if(el)el.disabled=true;
+  try {
+    await session.fs.runTransaction(session.db,async tx=>{
+      const ref=doc(name,row.id); const current=await tx.get(ref);
+      if(!current.exists() || !guard(current.data())) throw new Error('This record has changed. Refresh and review its current status.');
+      tx.update(ref,{...changes,...stamp()});
+    });
+    announce('Saved successfully. The trader portal will receive the update.');
+  } finally { inFlight.delete(key); if(el)el.disabled=false; }
+}
+function actionTick(parent,tip,action) { return button(parent,'✓',action,'tick',tip); }
+function orderActions(parent,row) {
+  const action=node(parent,'div','','actions');
+  if(row.status==='pending') {
+    actionTick(action,'Approve purchase request',el=>update('orders',row,{status:'approved'},d=>d.status==='pending',el));
+    button(action,'Reject',el=>update('orders',row,{status:'rejected'},d=>d.status==='pending',el),'reject');
+  }
+  if(['pending','approved'].includes(row.status) && row.depositStatus!=='received') {
+    button(action,'Confirm deposit received',el=>{
+      if(!confirm('Confirm that the deposit has actually been received and verified for this order?')) return;
+      return update('orders',row,{depositStatus:'received'},d=>['pending','approved'].includes(d.status)&&d.depositStatus!=='received',el);
+    });
+  }
+  if(row.status==='approved' && row.depositStatus==='received') {
+    const linked=records.tradingAccounts.find(a=>a.orderId===row.id);
+    if(linked) node(action,'span','MT5 assigned','muted');
+    else if(loaded.has('tradingAccounts') && !records.tradingAccounts.some(a=>a.uid===row.uid)) button(action,'Assign MT5',()=>assign(row),'primary');
+    else node(action,'span','Review existing account','muted');
+  }
+}
+function drawOrders(parent,limit) {
+  const rows=sortDate(records.orders).filter(matches).slice(0,limit || records.orders.length);
+  grid(parent,['Trader / order','Allocation','Deposit','Status','Submitted','Actions'],rows,(row,cell)=>{
+    const t=cell(); traderCell(t,row.uid); node(t,'small',row.id,'muted');
+    node(cell(),'div',currency(row.amount)); const dep=cell(); node(dep,'div',currency(row.amount/10)); badge(dep,row.depositStatus||'unconfirmed');
+    badge(cell(),row.status); node(cell(),'div',date(row.createdAt)); orderActions(cell(),row);
+  },'orders');
+}
+function openEditor(title,fields,action,submit='Save') {
+  $('editor-title').textContent=title; $('editor-body').replaceChildren(); $('editor-status').textContent='';
+  editorAction=action; $('save-editor').textContent=submit; $('save-editor').hidden=!action;
+  fields($('editor-body')); $('editor').showModal();
+}
+function field(parent,label,name,value='',options={}) {
+  const wrapper=node(parent,'label',label); const input=node(wrapper,options.multiline?'textarea':'input');
+  input.name=name; input.value=value??''; input.required=options.required!==false;
+  if(!options.multiline)input.type=options.type||'text';
+  if(options.max)input.maxLength=options.max;
+  if(options.step)input.step=options.step;
+  if(options.min!==undefined)input.min=options.min;
+  if(options.maximum!==undefined)input.max=options.maximum;
+  if(options.type==='password')input.autocomplete='new-password'; return input;
+}
+function mtFields(parent,account={}) {
+  field(parent,'MT5 login ID','login',account.login,{max:80});
+  field(parent,'MT5 server','server',account.server,{max:150});
+  field(parent,'MT5 password','password','',{type:'password',max:200,required:!account.id});
+  node(parent,'p',account.id?'Leave password blank to keep the existing password.':'The assigned trader can view these credentials in their portal. Enter actual broker credentials.','note');
+}
+function assign(order) {
+  openEditor('Assign MT5 · '+traderLabel(order.uid),parent=>mtFields(parent),async values=>{
+    if(!values.login || !values.server || !values.password) throw new Error('Complete all three MT5 fields.');
+    const existing=await session.fs.getDocs(session.fs.query(session.fs.collection(session.db,'tradingAccounts'),session.fs.where('uid','==',order.uid)));
+    if(!existing.empty) throw new Error('This trader already has an account. Review it in Trading accounts.');
+    await session.fs.runTransaction(session.db,async tx=>{
+      const orderRef=doc('orders',order.id), accountRef=doc('tradingAccounts',order.uid);
+      const [purchase,account]=await Promise.all([tx.get(orderRef),tx.get(accountRef)]);
+      if(!purchase.exists() || purchase.data().uid!==order.uid || purchase.data().status!=='approved' || purchase.data().depositStatus!=='received') throw new Error('Approve the order and verify the deposit first.');
+      if(account.exists()) throw new Error('Account already assigned.');
+      tx.set(accountRef,{uid:order.uid,orderId:order.id,status:'active',...values,...stamp()});
+    });
+    announce('MT5 credentials assigned to the trader.');
+  },'Assign account');
+}
+function editAccount(row) {
+  openEditor('Update MT5 · '+traderLabel(row.uid),parent=>mtFields(parent,row),async values=>{
+    if(!values.login || !values.server) throw new Error('Enter login ID and server.');
+    if(!values.password)delete values.password;
+    await update('tradingAccounts',row,values,d=>d.uid===row.uid);
+  });
+}
+function drawAccounts(parent) {
+  grid(parent,['Trader','MT5 login','Server','Status','Actions'],records.tradingAccounts.filter(matches),(row,cell)=>{
+    traderCell(cell(),row.uid); node(cell(),'div',String(row.login||'—')); node(cell(),'div',row.server||'—'); badge(cell(),row.status);
+    const a=node(cell(),'div','','actions');button(a,'Edit MT5',()=>editAccount(row));
+    if(row.status==='active') button(a,'Suspend',el=>update('tradingAccounts',row,{status:'suspended'},d=>d.status==='active',el),'reject');
+    else actionTick(a,'Restore portal access',el=>update('tradingAccounts',row,{status:'active'},d=>d.status===row.status,el));
+  },'tradingAccounts');
+}
+function details(parent,values) {
+  const grid=node(parent,'div','','detail-grid'); for(const [key,value] of Object.entries(values)){const item=node(grid,'div');node(item,'span',key);node(item,'div',String(value||'—'));}
+}
+async function clientDetails(uid) {
+  const person=await session.fs.getDoc(doc('users',uid));
+  const values=person.data()||{};
+  openEditor('Trader details',parent=>{details(parent,{UID:uid,Name:values.fullName,Email:values.email,Phone:values.phone,'Date of birth':values.dob,Address:values.address,City:values.city,State:values.state,ZIP:values.zip,Country:values.country,Experience:values.experience,Profession:values.profession});},null);
+}
+async function bankDetails(uid) {
+  const bank=await session.fs.getDoc(doc('bankDetails',uid));
+  openEditor('Payout details · '+traderLabel(uid),parent=>{
+    const b=bank.data()||{}; details(parent,{'Account holder':b.holder,'Bank':b.bankName,'Account number':b.number,IFSC:b.ifsc,UPI:b.upi});
+    if(!bank.exists())node(parent,'p','No payout details saved.','note');
+  },null);
+}
+function drawClients(parent) {
+  const ids=new Set([...records.users.map(r=>r.id),...records.orders.map(r=>r.uid),...records.tradingAccounts.map(r=>r.uid),...records.portalRequests.map(r=>r.uid)]);
+  const rows=[...ids].map(id=>({...trader(id),id,uid:id})).filter(matches);
+  grid(parent,['Trader','Contact','Country','Orders','Actions'],rows,(row,cell)=>{
+    traderCell(cell(),row.uid);node(cell(),'div',row.phone||'—');node(cell(),'div',row.country||'—');node(cell(),'div',String(records.orders.filter(o=>o.uid===row.uid).length));
+    const actions=node(cell(),'div','','actions');button(actions,'Profile',()=>clientDetails(row.uid));button(actions,'Bank & UPI',()=>bankDetails(row.uid));
+  },'users');
+}
+function drawRequests(parent,type) {
+  const rows=sortDate(records.portalRequests.filter(r=>r.type===type)).filter(matches);
+  grid(parent,['Trader','Request','Status','Submitted','Actions'],rows,(row,cell)=>{
+    traderCell(cell(),row.uid); const info=cell();
+    node(info,'div',type==='withdrawal'?currency(row.amount):row.message||'—');
+    if(row.accountId||row.orderId)node(info,'small','Ref: '+(row.accountId||row.orderId),'muted');
+    if(row.reply)node(info,'p','Reply: '+row.reply,'muted');
+    badge(cell(),row.status); node(cell(),'div',date(row.createdAt)); const a=node(cell(),'div','','actions');
+    if(type!=='support')button(a,'Bank & UPI',()=>bankDetails(row.uid));
+    if(row.status==='pending' && type==='support') button(a,'Reply & resolve',()=>openEditor('Resolve ticket',parent=>field(parent,'Reply','reply','',{multiline:true,max:2000}),async values=>{
+      if(!values.reply)throw new Error('Enter a reply.'); await update('portalRequests',row,{status:'resolved',reply:values.reply},d=>d.status==='pending');
+    },'Resolve'));
+    if(row.status==='pending' && type!=='support') {
+      actionTick(a,'Approve '+type,el=>update('portalRequests',row,{status:'approved'},d=>d.status==='pending',el));
+      button(a,'Reject',el=>update('portalRequests',row,{status:'rejected'},d=>d.status==='pending',el),'reject');
+    }
+    if(row.status==='approved' && type!=='support')button(a,'Mark paid',el=>{
+      if(!confirm('Confirm that the funds were actually transferred. This will record payment completion in the trader portal.'))return;
+      return update('portalRequests',row,{status:'completed'},d=>d.status==='approved',el);
+    });
+  },'portalRequests');
+}
+function settlementEditor() {
+  openEditor('Publish weekly settlement',parent=>{
+    const label=node(parent,'label','Trading account'); const select=node(label,'select');select.name='accountId';select.required=true;
+    const blank=node(select,'option','Select an account');blank.value='';
+    records.tradingAccounts.forEach(a=>{const option=node(select,'option',traderLabel(a.uid)+' · '+(a.login||a.id));option.value=a.id;});
+    field(parent,'Week ending date','period','',{type:'date'});
+    field(parent,'Verified net P&L (USD)','net','',{type:'number',step:'0.01',min:-1000000000,maximum:1000000000});
+    field(parent,'Settlement note','note','',{multiline:true,max:2000,required:false});
+    node(parent,'p','Publish only figures reconciled against broker records.','note');
+  },async values=>{
+    const account=records.tradingAccounts.find(a=>a.id===values.accountId); if(!account)throw new Error('Choose an account.');
+    const net=Number(values.net);if(!values.net||!Number.isFinite(net))throw new Error('Enter verified P&L.');
+    const settlementId=account.id+'_'+values.period;
+    await session.fs.runTransaction(session.db,async tx=>{
+      const ref=doc('settlements',settlementId); if((await tx.get(ref)).exists())throw new Error('A settlement for this account and week already exists.');
+      tx.set(ref,{uid:account.uid,accountId:account.id,period:values.period,net,note:values.note,...stamp()});
+    });
+    announce('Weekly settlement published to trader portal.');
+  },'Publish settlement');
+}
+function render() {
+  if(!adminUser)return;
+  $('title').textContent=titles[page];
+  document.querySelectorAll('nav [data-page]').forEach(b=>{if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  const pending=records.orders.filter(r=>r.status==='pending').length;
+  $('order-badge').textContent=loaded.has('orders')?pending||'':'';
+  ['withdrawal','refund','support'].forEach(type=>{$(type+'-badge').textContent=loaded.has('portalRequests')?count(type)||'':'';});
+  $('view').replaceChildren();
+  if(page==='overview'){
+    const hero=node($('view'),'div','','hero');node(hero,'h2','Manage FundedOne');node(hero,'p','Review purchase requests, verify deposits, assign MT5 accounts and manage trader finance from one workspace.');
+    const metrics=node($('view'),'div','','metric-grid');
+    for(const [label,value,target,source] of [['Pending purchases',pending,'orders','orders'],['Active MT5 accounts',records.tradingAccounts.filter(a=>a.status==='active').length,'accounts','tradingAccounts'],['Pending withdrawals',count('withdrawal'),'withdrawal','portalRequests'],['Open support tickets',count('support'),'support','portalRequests']]){
+      const card=button(metrics,'',()=>go(target),'metric');node(card,'span',label,'muted');node(card,'strong',loaded.has(source)?String(value):'…');
+    }
+    const p=panel('Recent purchase requests','Use the green tick to approve a pending order.');button(p.heading,'View all',()=>go('orders'));drawOrders(p.root,6);
+    const shortcuts=node(panel('Quick actions').root,'div','','shortcuts');button(shortcuts,'Review traders →',()=>go('clients'));button(shortcuts,'Review refunds →',()=>go('refund'));button(shortcuts,'Weekly settlements →',()=>go('settlements'));return;
+  }
+  if(page==='orders')listPanel(titles[page],'Approval updates the trader’s status immediately. Verify actual deposits separately before assigning credentials.',parent=>drawOrders(parent));
+  else if(page==='accounts')listPanel(titles[page],'Suspending portal access hides credentials in the trader screen. Broker-side trading permissions require manual action in MT5.',drawAccounts);
+  else if(page==='clients')listPanel(titles[page],'Open an individual trader’s profile or payout details.',drawClients);
+  else if(page==='settlements'){
+    const p=panel('Weekly settlement records','Publish reconciled results to the account owner.');button(p.heading,'+ Publish settlement',settlementEditor,'primary');
+    grid(p.root,['Trader','Week ending','Net P&L','Note','Published'],sortDate(records.settlements),(row,cell)=>{traderCell(cell(),row.uid);node(cell(),'div',row.period);node(cell(),'div',currency(row.net));node(cell(),'div',row.note||'—');node(cell(),'div',date(row.updatedAt));},'settlements');
+  }else listPanel(titles[page],page==='support'?'Reply to a trader and resolve their ticket.':'Approve after reviewing eligibility. Mark paid after actual transfer.',parent=>drawRequests(parent,page));
+}
+function resetWorkspace() {
+  subscriptions.forEach(stop=>stop()); subscriptions=[]; loaded.clear(); sources.forEach(name=>records[name]=[]);
+  $('workspace').hidden=true; $('gate').hidden=false; $('view').replaceChildren(); $('message').hidden=true; $('message').textContent='';
+  if($('editor').open)$('editor').close(); $('editor-body').replaceChildren(); adminUser=null;
+}
+function openWorkspace(user) {
+  resetWorkspace(); adminUser=user; $('gate').hidden=true; $('workspace').hidden=false; $('identity').textContent=user.email||user.uid;
+  for(const name of sources) {
+    const unsubscribe=session.fs.onSnapshot(session.fs.collection(session.db,name),snapshot=>{
+      if(adminUser?.uid!==user.uid)return;
+      records[name]=snapshot.docs.map(d=>({id:d.id,...d.data()}));loaded.add(name);render();
+    },error=>{if(adminUser?.uid===user.uid)announce('Unable to load '+name+': '+error.code,true);});subscriptions.push(unsubscribe);
+  }
+  page=Object.hasOwn(titles,location.hash.slice(1))?location.hash.slice(1):'overview';render();
+}
+function gateStatus(message){$('gate-status').textContent=message;}
+function loginEnabled(enabled){$('login-form').querySelectorAll('button').forEach(b=>b.disabled=!enabled);}
+async function loginAction(action){loginEnabled(false);gateStatus('Signing in…');try{await action();}catch(error){gateStatus('Sign-in failed: '+(error.code||error.message));}finally{loginEnabled(true);}}
+$('login-form').onsubmit=event=>{event.preventDefault();if(!session)return;const form=event.currentTarget;loginAction(()=>session.sdk.signInWithEmailAndPassword(session.auth,form.elements.email.value.trim(),form.elements.password.value));};
+$('google').onclick=()=>{if(session)loginAction(()=>session.sdk.signInWithPopup(session.auth,new session.sdk.GoogleAuthProvider()));};
+async function logout(){try{await session.sdk.signOut(session.auth);}catch(error){gateStatus('Sign-out failed. Try again.');announce('Sign-out failed. Try again.',true);}}
+$('logout').onclick=$('gate-logout').onclick=logout;
+$('menu').onclick=()=>{$('sidebar').classList.toggle('open');$('menu').setAttribute('aria-expanded',String($('sidebar').classList.contains('open')));};
+document.querySelectorAll('nav [data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
+window.addEventListener('hashchange',()=>{const next=location.hash.slice(1);if(Object.hasOwn(titles,next)&&page!==next){page=next;search='';render();}});
+function closeEditor(){if(!editorBusy)$('editor').close();}
+$('close-editor').onclick=$('cancel-editor').onclick=closeEditor;
+$('editor').addEventListener('cancel',event=>{if(editorBusy)event.preventDefault();});
+$('editor').addEventListener('close',()=>{$('editor-body').replaceChildren();editorAction=null;});
+$('editor-form').onsubmit=async event=>{
+  event.preventDefault();if(editorBusy||!editorAction)return;
+  const values=Object.fromEntries([...new FormData(event.currentTarget)].map(([key,value])=>[key,key==='password'?value:value.trim()]));
+  editorBusy=true;$('save-editor').disabled=true;$('editor-status').textContent='Saving…';
+  try{await editorAction(values);$('editor').close();}catch(error){$('editor-status').textContent='Unable to save: '+(error.message||error.code);}finally{editorBusy=false;$('save-editor').disabled=false;}
+};
+async function init(){
+  try{
+    session=await visitor.connect();
+    session.sdk.onAuthStateChanged(session.auth,async user=>{
+      const version=++generation;if(roleUnsubscribe)roleUnsubscribe();resetWorkspace();
+      $('gate-logout').hidden=!user;$('login-form').hidden=Boolean(user);loginEnabled(true);
+      if(!user){gateStatus('Sign in with your administrator credentials.');return;}
+      if(!user.emailVerified){gateStatus('Verify your email, then sign in again.');return;}
+      gateStatus('Checking administrator access…');
+      roleUnsubscribe=session.fs.onSnapshot(doc('admins',user.uid),{includeMetadataChanges:true},snap=>{
+        if(version!==generation)return;
+        if(snap.metadata.fromCache){if(adminUser)resetWorkspace();gateStatus('Waiting for Firebase to verify administrator access…');return;}
+        if(snap.exists()&&snap.data().enabled===true){if(adminUser?.uid!==user.uid)openWorkspace(user);}
+        else{resetWorkspace();gateStatus('This account does not have administrator access.');}
+      },error=>{if(version===generation){resetWorkspace();gateStatus('Unable to verify administrator access: '+error.code);}});
+    });
+  }catch(error){gateStatus('Unable to connect to Firebase. Reload and try again.');}
+}
+init();

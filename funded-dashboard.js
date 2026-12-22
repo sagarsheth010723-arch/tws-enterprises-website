@@ -17,6 +17,9 @@ let live, uid;
 const ref=(name,id=uid)=>live.fs.doc(live.db,name,id);
 const save=async(name,value)=>live.fs.setDoc(ref(name),value);
 let liveAccounts=[];
+let liveRequests=[];
+let liveSettlements=[];
+const liveLoaded = new Set();
 let page;
 let reviewReady = false;
 const orders = [];
@@ -121,13 +124,17 @@ function updateOverview() {
   byId('progress').textContent = progress + '%';
   document.querySelector('progress').value = progress;
   byId('orderCount').textContent = orders.length;
+  byId('activeCount').textContent = liveAccounts.filter(a=>a.status==='active').length;
+  const latest = [...orders].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))[0];
+  byId('latestOrder').textContent = latest ? money(latest.amount)+' account · '+(latest.status||'pending') : 'No purchase requests yet.';
   byId('orders').replaceChildren();
   if (!orders.length) add(byId('orders'),'p','Your purchase requests will appear here.');
   orders.forEach(order => {
     const row = add(byId('orders'),'article','');
     add(row,'small',String(order.status||'pending'));
     add(row,'strong',money(order.amount) + ' account');
-    add(row,'span',money(order.amount/10) + ' deposit · ' + (order.createdAt?.toDate().toLocaleString()||'Pending'));
+    add(row,'span',money(order.amount/10) + ' deposit · '+(order.depositStatus==='received'?'Received':'Unconfirmed')+' · ' + (order.createdAt?.toDate().toLocaleString()||'Pending'));
+    if(order.status==='approved')add(row,'p','Purchase approved. MT5 credentials will appear here when assigned.');
   });
 }
 
@@ -266,7 +273,7 @@ payout.onsubmit = async event => {
   notify('Payout details saved.');
 };
 byId('clearBank').onclick = async () => {
-  if (!confirm('Remove the bank and UPI details from this preview?')) return;
+  if (!confirm('Remove your saved bank and UPI details?')) return;
   try{await live.fs.deleteDoc(ref('bankDetails'));}catch(e){return notify('Unable to clear details.');}
   bank = {};
   route();
@@ -292,9 +299,18 @@ async function start() {
     live=session; uid=session.auth.currentUser.uid;
     const [p,b]=await Promise.all([live.fs.getDoc(ref('users')),live.fs.getDoc(ref('bankDetails'))]);
     profile=p.data()||{};bank=b.data()||{};
-    const watch=(name,callback)=>live.fs.onSnapshot(live.fs.query(live.fs.collection(live.db,name),live.fs.where('uid','==',uid)),snap=>{callback(snap.docs.map(d=>({id:d.id,...d.data()})));if(!byId('workspace').hidden){updateOverview();if(page==='accounts'||page==='alerts')renderScreen();}},e=>notify('Database access failed: '+e.code));
+    const watch=(name,callback)=>live.fs.onSnapshot(live.fs.query(live.fs.collection(live.db,name),live.fs.where('uid','==',uid)),snap=>{
+      callback(snap.docs.map(d=>({id:d.id,...d.data()})));liveLoaded.add(name);
+      if(!byId('workspace').hidden){
+        updateOverview();
+        if(page==='accounts' && name==='tradingAccounts')renderScreen();
+        else if(['alerts','withdraw','deposit','transactions','settlement','help'].includes(page))refreshLiveRecords();
+      }
+    },e=>notify('Unable to load '+name+': '+e.code));
     watch('orders',rows=>{orders.splice(0,orders.length,...rows)});
     watch('tradingAccounts',rows=>{liveAccounts=rows});
+    watch('portalRequests',rows=>{liveRequests=rows});
+    watch('settlements',rows=>{liveSettlements=rows});
     profile.email ||= session.auth.currentUser.email;
     session.sdk.onAuthStateChanged(session.auth,user => {
       if (user?.uid !== uid) location.replace('funded-login.html');
@@ -630,6 +646,107 @@ function accounts(a){
   <article><h2>Account changes</h2><p>Requests require team review. The preview creates a local ticket.</p><div class="buttons">
   ${(a.locked?['Reset','Downgrade']:['Upgrade','Reset',...(a.balance<a.capital?['Downgrade']:[])]).map(action=>`<button data-change="${action}">Request ${action.toLowerCase()} →</button>`).join('')}</div></article>`+health(a);
 }
+function portalField(form,label,name,type='text') {
+  const wrapper=add(form,'label',label);
+  const input=add(wrapper,type==='select'?'select':type==='textarea'?'textarea':'input','');
+  input.name=name;input.required=true;
+  if(input.tagName==='INPUT')input.type=type;
+  return input;
+}
+function populateOptions(select,rows,label) {
+  if(!select)return;
+  const previous=select.value;
+  select.replaceChildren();
+  const placeholder=add(select,'option','Select an option');placeholder.value='';
+  rows.forEach(row=>{const option=add(select,'option',label(row));option.value=row.id;});
+  if(rows.some(row=>row.id===previous))select.value=previous;
+}
+function liveDate(value){return value?.toDate?value.toDate().toLocaleString():'Pending';}
+function liveRequestForm(type) {
+  const form=add(screenContent,'form','');form.id='live-request';form.dataset.type=type;
+  add(form,'h2',type==='withdrawal'?'Request a withdrawal':type==='refund'?'Request a refund':'Open a support ticket');
+  if(type==='withdrawal'){
+    add(form,'p','Enter an amount in USD. The team will review verified trading results and saved payout details before approval.');
+    portalField(form,'Trading account','accountId','select');
+    const amount=portalField(form,'Requested amount (USD)','amount','number');amount.min='0.01';amount.step='0.01';amount.max='1000000000';
+    const link=add(form,'a','Edit bank and UPI details');link.href='#bank';
+  }else if(type==='refund'){
+    add(form,'p','Select the order and provide the reason for your refund request. Eligibility and the amount will be reviewed under the programme rules.');
+    portalField(form,'Purchase order','orderId','select');
+  }
+  if(type!=='withdrawal'){
+    const input=portalField(form,type==='support'?'Your message':'Refund reason','message','textarea');input.maxLength=2000;input.rows=4;
+  }
+  const submit=add(form,'button',type==='support'?'Submit ticket':'Submit request');submit.className='action';submit.type='submit';
+  const feedback=add(form,'p','');feedback.setAttribute('role','status');
+  form.onsubmit=async event=>{
+    event.preventDefault(); if(submit.disabled)return;
+    const fields=data(form);
+    if(type==='withdrawal')fields.amount=Number(fields.amount);
+    else if(!fields.message){feedback.textContent='Enter a message.';return;}
+    submit.disabled=true;feedback.textContent='Submitting…';
+    try{
+      await live.fs.addDoc(live.fs.collection(live.db,'portalRequests'),{uid,type,...fields,status:'pending',createdAt:live.fs.serverTimestamp()});
+      form.reset();feedback.textContent='Submitted. You can track the status below.';
+    }catch(error){feedback.textContent='Unable to submit: '+error.code;}finally{submit.disabled=false;}
+  };
+}
+function requestRows(root,types){
+  if(!liveLoaded.has('portalRequests')){add(root,'p','Loading requests…');return;}
+  const rows=liveRequests.filter(r=>types.includes(r.type)).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  if(!rows.length){add(root,'p','No requests yet.');return;}
+  for(const row of rows){
+    const item=add(root,'div','');item.className='live-record';
+    add(item,'strong',row.type==='withdrawal'?'Withdrawal · '+money(row.amount):row.type==='refund'?'Refund request':'Support ticket');
+    add(item,'span',String(row.status||'pending')+' · '+liveDate(row.createdAt));
+    if(row.message)add(item,'p',row.message);
+    if(row.reply)add(item,'p','Support reply: '+row.reply);
+    if(row.status==='approved'&&row.type!=='support')add(item,'p','Approved. Awaiting payment confirmation.');
+    if(row.status==='completed')add(item,'p','Payment recorded as completed.');
+  }
+}
+function refreshLiveRecords(){
+  const root=byId('live-records');if(!root)return;
+  const form=byId('live-request');
+  if(form?.dataset.type==='withdrawal')populateOptions(form.elements.accountId,liveAccounts.filter(a=>a.status==='active'),a=>'MT5 · '+(a.login||a.id));
+  if(form?.dataset.type==='refund')populateOptions(form.elements.orderId,orders,o=>money(o.amount)+' · '+o.id);
+  root.replaceChildren();
+  if(page==='withdraw')requestRows(root,['withdrawal']);
+  if(page==='help')requestRows(root,['support']);
+  if(page==='deposit'||page==='transactions'||page==='alerts'){
+    add(root,'h3',page==='alerts'?'Account updates':'Purchase & deposit records');
+    if(!liveLoaded.has('orders'))add(root,'p','Loading purchase requests…');
+    else if(!orders.length)add(root,'p','No purchase requests yet.');
+    for(const row of orders){
+      const item=add(root,'div','');item.className='live-record';
+      add(item,'strong',money(row.amount)+' account');add(item,'span',(row.status||'pending')+' · Deposit '+(row.depositStatus==='received'?'received':'unconfirmed'));
+      if(row.status==='approved')add(item,'p','Your purchase request has been approved.');
+    }
+    if(page==='alerts'&&liveAccounts.some(a=>a.status==='active'&&a.login)){const link=add(root,'a','Your MT5 credentials are available →');link.href='#accounts';}
+    add(root,'h3',page==='deposit'?'Refund requests':'Financial requests');requestRows(root,page==='deposit'?['refund']:['withdrawal','refund']);
+    if(page==='alerts'){add(root,'h3','Support updates');requestRows(root,['support']);}
+  }
+  if(page==='settlement'){
+    if(!liveLoaded.has('settlements'))add(root,'p','Loading settlement records…');
+    else if(!liveSettlements.length)add(root,'p','No verified weekly settlements have been published.');
+    for(const row of [...liveSettlements].sort((a,b)=>String(b.period).localeCompare(String(a.period)))){
+      const item=add(root,'div','');item.className='live-record';add(item,'strong','Week ending '+row.period);add(item,'span','Verified net P&L · '+pnl(row.net));if(row.note)add(item,'p',row.note);
+    }
+  }
+}
+function renderLiveScreen(){
+  if(page==='settings'){const card=add(screenContent,'article','');add(card,'h2','Account settings');const link=add(card,'a','Edit profile');link.href='#profile';return;}
+  if(page==='withdraw')liveRequestForm('withdrawal');
+  if(page==='deposit')liveRequestForm('refund');
+  if(page==='help'){
+    liveRequestForm('support');const contact=add(screenContent,'article','');const link=add(contact,'a','Contact support on WhatsApp');link.href='https://wa.me/919833344392';link.target='_blank';link.rel='noopener';
+  }
+  const card=add(screenContent,'article','');add(card,'h2',titles[page]);
+  if(['withdraw','deposit','transactions','alerts','settlement','help'].includes(page)){
+    const root=add(card,'div','');root.id='live-records';refreshLiveRecords();return;
+  }
+  add(card,'p','No verified trading data available. Broker metrics are awaiting integration.');
+}
 function renderScreen(){
   if(live){
     screenContent.replaceChildren();byId('accountBody').replaceChildren();
@@ -643,11 +760,8 @@ function renderScreen(){
       if(!liveAccounts.length)add(byId('accountBody'),'p','No assigned trading accounts yet.');updateOverview();return;
     }
     if(['overview','plans','profile','bank','checkout','review'].includes(page))return;
-    screenContent.hidden=false;const card=add(screenContent,'article','');add(card,'h2',titles[page]);
-    if(page==='alerts'){add(card,'p',liveAccounts.some(a=>a.status==='active'&&a.login)?'Your MT5 account details are available.':'No account updates yet.');}
-    else if(page==='settings'){const a=add(card,'a','Edit profile');a.href='#profile';}
-    else if(page==='help'){const a=add(card,'a','Contact support on WhatsApp');a.href='https://wa.me/919833344392';}
-    else add(card,'p','No verified data available. Live trading metrics and financial processing are not connected yet.');
+    screenContent.hidden=false;
+    renderLiveScreen();
     return;
   }
 
@@ -803,6 +917,6 @@ function renderScreen(){
     };
   }
 }
-start().catch(() => {
-  byId('loading').textContent = 'Unable to open dashboard. Check browser storage permissions and reload.';
+start().catch(error => {
+  byId('loading').textContent = 'Unable to open dashboard. Reload or contact support. '+(error.code||'');
 });

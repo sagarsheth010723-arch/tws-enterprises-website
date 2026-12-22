@@ -1,20 +1,107 @@
 rules_version = '2';
 service cloud.firestore {
- match /databases/{database}/documents {
-  function verified(){return request.auth != null && request.auth.token.email_verified == true;}
-  function own(uid){return verified() && request.auth.uid == uid;}
-  match /users/{uid} {
-   allow read: if own(uid);
-   allow create, update: if own(uid) && request.resource.data.keys().hasOnly(['fullName','email','phone','dob','address','city','state','zip','country','experience','profession']);
+  match /databases/{database}/documents {
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function own(uid) { return verified() && request.auth.uid == uid; }
+    function admin() {
+      return verified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true;
+    }
+    function stamped() {
+      return request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+    }
+    function orderOwned(id, uid) {
+      return get(/databases/$(database)/documents/orders/$(id)).data.uid == uid;
+    }
+    function accountOwned(id, uid) {
+      return get(/databases/$(database)/documents/tradingAccounts/$(id)).data.uid == uid;
+    }
+    match /admins/{uid} {
+      allow get: if own(uid);
+    }
+    match /users/{uid} {
+      allow read: if own(uid) || admin();
+      allow create, update: if own(uid) && request.resource.data.keys().hasOnly(['fullName','email','phone','dob','address','city','state','zip','country','experience','profession']);
+    }
+    match /bankDetails/{uid} {
+      allow get: if own(uid) || admin();
+      allow delete: if own(uid);
+      allow create, update: if own(uid) && request.resource.data.keys().hasOnly(['holder','bankName','number','ifsc','upi']);
+    }
+    match /orders/{id} {
+      allow read: if own(resource.data.uid);
+      allow read: if admin();
+      allow create: if own(request.resource.data.uid) && request.resource.data.keys().hasOnly(['uid','amount','status','accepted','createdAt'])
+        && request.resource.data.amount in [5000,10000,25000,40000] && request.resource.data.status == 'pending'
+        && request.resource.data.accepted == true && request.resource.data.createdAt == request.time;
+      allow update: if admin() && stamped() && (
+        (resource.data.status == 'pending' && request.resource.data.status in ['approved','rejected']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt','updatedBy'])) ||
+        (resource.data.status in ['pending','approved'] && request.resource.data.depositStatus == 'received'
+          && (!('depositStatus' in resource.data) || resource.data.depositStatus != 'received')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['depositStatus','updatedAt','updatedBy']))
+      );
+    }
+    match /tradingAccounts/{id} {
+      allow read: if own(resource.data.uid);
+      allow read: if admin();
+      function validAccount() {
+        return request.resource.data.status in ['active','suspended']
+          && request.resource.data.login is string && request.resource.data.login.size() > 0 && request.resource.data.login.size() <= 80
+          && request.resource.data.server is string && request.resource.data.server.size() > 0 && request.resource.data.server.size() <= 150
+          && request.resource.data.password is string && request.resource.data.password.size() > 0 && request.resource.data.password.size() <= 200;
+      }
+      allow create: if admin() && stamped() && validAccount()
+        && id == request.resource.data.uid && request.resource.data.keys().hasOnly(['uid','orderId','status','login','server','password','updatedAt','updatedBy'])
+        && orderOwned(request.resource.data.orderId,request.resource.data.uid)
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.status == 'approved'
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.depositStatus == 'received';
+      allow update: if admin() && stamped() && (
+        (validAccount() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['login','server','password','updatedAt','updatedBy'])) ||
+        (request.resource.data.status == 'suspended' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt','updatedBy'])) ||
+        (validAccount() && request.resource.data.status == 'active' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt','updatedBy']))
+      );
+    }
+    match /portalRequests/{id} {
+      allow read: if own(resource.data.uid);
+      allow read: if admin();
+      allow create: if own(request.resource.data.uid) && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time && (
+        (request.resource.data.type == 'withdrawal'
+          && request.resource.data.keys().hasOnly(['uid','type','accountId','amount','status','createdAt'])
+          && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 1000000000
+          && accountOwned(request.resource.data.accountId,request.resource.data.uid)
+          && get(/databases/$(database)/documents/tradingAccounts/$(request.resource.data.accountId)).data.status == 'active') ||
+        (request.resource.data.type == 'refund'
+          && request.resource.data.keys().hasOnly(['uid','type','orderId','message','status','createdAt'])
+          && orderOwned(request.resource.data.orderId,request.resource.data.uid)
+          && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 2000) ||
+        (request.resource.data.type == 'support'
+          && request.resource.data.keys().hasOnly(['uid','type','message','status','createdAt'])
+          && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 2000)
+      );
+      allow update: if admin() && stamped() && (
+        (resource.data.type in ['withdrawal','refund']
+          && ((resource.data.status == 'pending' && request.resource.data.status in ['approved','rejected']) ||
+              (resource.data.status == 'approved' && request.resource.data.status == 'completed'))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt','updatedBy'])) ||
+        (resource.data.type == 'support' && resource.data.status == 'pending'
+          && request.resource.data.status == 'resolved' && request.resource.data.reply is string
+          && request.resource.data.reply.size() > 0 && request.resource.data.reply.size() <= 2000
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reply','updatedAt','updatedBy']))
+      );
+    }
+    match /settlements/{id} {
+      allow read: if own(resource.data.uid);
+      allow read: if admin();
+      allow create: if admin() && stamped() && request.resource.data.keys().hasOnly(['uid','accountId','period','net','note','updatedAt','updatedBy'])
+        && accountOwned(request.resource.data.accountId,request.resource.data.uid)
+        && request.resource.data.period is string && request.resource.data.period.size() == 10
+        && request.resource.data.net is number && request.resource.data.net >= -1000000000 && request.resource.data.net <= 1000000000
+        && request.resource.data.note is string && request.resource.data.note.size() <= 2000;
+    }
   }
-  match /bankDetails/{uid} {
-   allow read, delete: if own(uid);
-   allow create, update: if own(uid) && request.resource.data.keys().hasOnly(['holder','bankName','number','ifsc','upi']);
-  }
-  match /orders/{id} {
-   allow read: if own(resource.data.uid);
-   allow create: if own(request.resource.data.uid) && request.resource.data.keys().hasOnly(['uid','amount','status','accepted','createdAt']) && request.resource.data.amount in [5000,10000,25000,40000] && request.resource.data.status == 'pending' && request.resource.data.accepted == true && request.resource.data.createdAt == request.time;
-  }
-  match /tradingAccounts/{id} { allow read: if own(resource.data.uid); }
- }
 }

@@ -7,12 +7,18 @@ const confirmPassword = el('confirm');
 const form = el('auth');
 const submitButton = el('submit');
 let auth, sdk;
-el('google').onclick=async()=>{if(!auth)return;try{await sdk.signInWithPopup(auth,new sdk.GoogleAuthProvider());}catch(e){displayError(e);}};
+el('google').onclick=async()=>{if(!auth)return;try{const result=await sdk.signInWithPopup(auth,new sdk.GoogleAuthProvider());await checkVerified(result.user);}catch(e){displayError(e);}};
 const plan = visitor.plan;
 if (plan) {
   el('selection').hidden = false;
   el('selection').textContent = visitor.money(plan) + ' account · ' + visitor.money(plan / 10) + ' deposit';
   document.querySelector('#access .switch a').search = '?plan=' + plan;
+}
+async function checkVerified(user) {
+  if(!user)return;
+  if(!user.emailVerified)await sdk.reload(user);
+  if(user.emailVerified){await sdk.getIdToken(user,true);enterDashboard();return;}
+  statusText.textContent='Verify your email using the link in your inbox, then sign in again.';
 }
 function enterDashboard() {
   location.replace('funded-dashboard.html' + (plan ? '?plan=' + plan + '#checkout' : ''));
@@ -59,6 +65,7 @@ form.onsubmit=async event=>{
     const action=signup?sdk.createUserWithEmailAndPassword:sdk.signInWithEmailAndPassword;
     const result = await action(auth,email.value.trim(),password.value);
     if(signup) await sdk.sendEmailVerification(result.user);
+    await checkVerified(result.user);
     form.reset();
   }catch(error){displayError(error)}
   finally{pending(false)}
@@ -88,11 +95,10 @@ async function init(){
     const session = await visitor.connect();
     auth = session.auth;
     sdk = session.sdk;
-    sdk.onAuthStateChanged(auth,user=>{
-      if (user?.emailVerified) return enterDashboard();
-      if(user){ statusText.textContent='Verify your email using the link in your inbox, then sign in again.'; pending(false); return; }
-      statusText.textContent='';
-      pending(false);
+    sdk.onAuthStateChanged(auth,async user=>{
+      try{if(user)await checkVerified(user);else statusText.textContent='';}
+      catch(error){displayError(error);}
+      finally{pending(false);}
     });
   }catch{
     statusText.textContent='Unable to load authentication. Check the connection or contact TWS.';

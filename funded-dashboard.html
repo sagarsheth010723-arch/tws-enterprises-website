@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Trader dashboard | FundedOne</title>
-<link rel="stylesheet" href="funded-dashboard.css?v=13">
-<script defer src="funded-session.js"></script>
-<script defer src="funded-dashboard.js?v=13"></script>
+<link rel="stylesheet" href="funded-dashboard.css?v=14">
+<script defer src="funded-session.js?v=14"></script>
+<script defer src="funded-dashboard.js?v=14"></script>
 </head>
 <body>
 <p id="loading" role="status">Opening your dashboard…</p>
@@ -59,10 +59,11 @@
     <a class="action" href="#plans">Buy Account &nbsp; ↗</a></div>
   </div>
   <div class="metrics">
-    <article><span data-icon="wallet">Active accounts</span><strong>0</strong></article>
+    <article><span data-icon="wallet">Active accounts</span><strong id="activeCount">0</strong></article>
     <article><span data-icon="file">Purchase requests</span><strong id="orderCount">0</strong></article>
     <article><span data-icon="user">Profile completion</span><strong id="progress">0%</strong><progress max="100" value="0"></progress></article>
   </div>
+  <article class="latest-purchase"><h2>Latest purchase</h2><p id="latestOrder">Loading purchase requests…</p><a href="#accounts">View account &amp; purchase history →</a></article>
 </section>
 <section id="plans">
   <div class="heading"><h2>Account plans</h2><a href="funded.html#accounts" target="_blank" rel="noopener">Compare plans ↗</a></div>
