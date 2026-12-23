@@ -5,7 +5,7 @@ const COMPANY_DOCUMENT = doc(db, "securePanelSettings", "company");
 const PREFERENCES_KEY = "tws-secure-panel-preferences";
 
 export const defaultCompanySettings = Object.freeze({
-  companyName: "TWS Enterprises Private Limited",
+  companyName: "TWS Enterprises",
   companyEmail: "hello@twsenterprises.in",
   companyPhone: "+91 88281 67181",
   companyAddress: "C/o. Vishu Harsha Momaya, Maruti Nagar, St. Xaviers School Road, Baroi, Mundra, Kachchh, Gujarat, 370421."

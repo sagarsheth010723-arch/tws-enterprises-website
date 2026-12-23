@@ -176,7 +176,7 @@ This indicator is intended for educational and decision-support purposes only. I
 
 
 
-Developed by TradeWithSaagar (TWS Enterprises Pvt. Ltd.)
+Developed by TradeWithSaagar (TWS Enterprises)
 
 
 
@@ -361,7 +361,7 @@ This indicator is intended for educational and decision-support purposes only. I
 
 
 
-Developed by TradeWithSaagar (TWS Enterprises Pvt. Ltd.)
+Developed by TradeWithSaagar (TWS Enterprises)
 
 
 
@@ -546,7 +546,7 @@ This indicator is intended for educational and decision-support purposes only. I
 
 
 
-Developed by TradesWithSaagar (TWS Enterprises Pvt. Ltd.)
+Developed by TradesWithSaagar (TWS Enterprises)
 
 
 
