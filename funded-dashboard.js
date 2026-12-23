@@ -152,7 +152,7 @@ function updateOverview() {
 }
 
 // Test checkout only. Backend independently enforces TEST_UID and payment verification.
-const paymentTester = 'DUR1rIrNP1aOk4OCKWxpABst22g2';
+const paymentTester = 'DUR1rIrNP1aOk40CKWxpABst22g2';
 const paymentBusy = new Set();
 const paymentMessages = new Map();
 let razorpayLoader;
