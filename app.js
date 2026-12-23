@@ -73,16 +73,7 @@ function addFundedOneLinks(anchor) {
   const headerLink = fundedLink()
   headerLink.id = 'fundedOneLink'
   anchor.after(headerLink)
-  const services = nav.querySelector('a[href$="portfolio.html"]')?.parentElement
-  if (services) {
-    const entry = fundedLink()
-    const description = document.createElement('small')
-    description.textContent = 'Compare accounts, trading rules and payouts.'
-    entry.append(description)
-    services.append(entry)
-  }
-  const portfolio = document.querySelector('.footGrid45 a[href$="portfolio.html"]')
-  portfolio?.after(fundedLink())
+
 }
 addFundedOneLinks(el('askOneTrigger'))
 for(const a of document.querySelectorAll('header a')){
