@@ -147,7 +147,62 @@ function updateOverview() {
     add(row,'strong',money(order.amount) + ' account');
     add(row,'span',money(order.amount/10) + ' deposit · '+(order.depositStatus==='received'?'Received':'Unconfirmed')+' · ' + (order.createdAt?.toDate().toLocaleString()||'Pending'));
     if(order.status==='approved')add(row,'p','Purchase approved. MT5 credentials will appear here when assigned.');
+    paymentControls(row,order);
   });
+}
+
+// Test checkout only. Backend independently enforces TEST_UID and payment verification.
+const paymentTester = 'DUR1rIrNP1aOk4OCKWxpABst22g2';
+const paymentBusy = new Set();
+const paymentMessages = new Map();
+let razorpayLoader;
+async function paymentAPI(path, orderId, extra = {}) {
+  const user = live?.auth.currentUser;
+  if (!user || user.uid !== paymentTester || !user.emailVerified) throw new Error('Test access required');
+  const response = await fetch('https://fundedone-payment-backend.onrender.com/'+path, {
+    method:'POST', headers:{Authorization:'Bearer '+await user.getIdToken(), 'Content-Type':'application/json'},
+    body:JSON.stringify({...extra,orderId}), signal:AbortSignal.timeout(90000)
+  });
+  const result = await response.json();
+  if (!response.ok || result.mode !== 'test') throw new Error(result.error || 'Test service unavailable');
+  return result;
+}
+function loadRazorpay() {
+  if (window.Razorpay) return Promise.resolve();
+  if (!razorpayLoader) razorpayLoader = new Promise((resolve,reject)=>{
+    const script=document.createElement('script'); script.src='https://checkout.razorpay.com/v1/checkout.js';
+    script.onload=()=>window.Razorpay?resolve():reject(new Error('Checkout unavailable'));
+    script.onerror=()=>reject(new Error('Could not load Razorpay')); document.head.append(script);
+  }).catch(error=>{razorpayLoader=null;throw error;});
+  return razorpayLoader;
+}
+function paymentControls(parent, order) {
+  if (!live || uid !== paymentTester || order.uid !== uid || order.status !== 'approved' || order.accepted !== true || order.depositStatus === 'received') return;
+  const controls=add(parent,'div',''); controls.className='buttons';
+  const pay=add(controls,'button','Pay Deposit (TEST)'); pay.type='button'; pay.className='action';
+  const status=add(controls,'button','Check test payment'); status.type='button';
+  const message=add(parent,'p',paymentMessages.get(order.id)||'Test mode only. No real deposit or MT5 activation.'); message.setAttribute('role','status');
+  const refresh=()=>{pay.disabled=status.disabled=paymentBusy.has(order.id);message.textContent=paymentMessages.get(order.id)||'Test mode only. No real deposit or MT5 activation.';};
+  const say=text=>{paymentMessages.set(order.id,text);refresh();};
+  const finish=()=>{paymentBusy.delete(order.id);refresh();updateOverview();};
+  const run=async checkout=>{
+    if(paymentBusy.has(order.id))return; paymentBusy.add(order.id);say('Connecting to test backend…');
+    let opened=false;
+    try {
+      const result=await paymentAPI(checkout?'checkout':'status',order.id);
+      if(result.status==='captured'){say('Test payment captured. Real deposit remains unchanged.');return;}
+      if(!checkout){say('Test payment status: '+result.status);return;}
+      if(!/^rzp_test_[a-zA-Z0-9]+$/.test(result.key)||!/^order_[a-zA-Z0-9]+$/.test(result.order_id)||!Number.isSafeInteger(result.amount)||result.amount<=0||result.currency!=='INR')throw new Error('Invalid test checkout');
+      await loadRazorpay();
+      if(live.auth.currentUser?.uid!==paymentTester)throw new Error('Session changed');
+      const gateway=new window.Razorpay({key:result.key,order_id:result.order_id,amount:result.amount,currency:'INR',name:'FundedOne TEST',description:'Simulated deposit only',
+        handler:async response=>{try{say('Verifying test payment…');const verified=await paymentAPI('verify',order.id,response);say(verified.status==='captured'?'Test payment captured. Real deposit remains unchanged.':'Capture pending. Check test payment.');}catch(error){say(error.message+' Check test payment before retrying.');}finally{finish();}},
+        modal:{ondismiss:()=>{say('Checkout closed. Check test payment before retrying.');finish();}}});
+      gateway.on('payment.failed',()=>say('Test payment failed. Retry in checkout or close it.'));
+      gateway.open();opened=true;
+    }catch(error){say(error.message);}finally{if(!opened)finish();}
+  };
+  pay.onclick=()=>run(true);status.onclick=()=>run(false);refresh();
 }
 
 function summary() {
