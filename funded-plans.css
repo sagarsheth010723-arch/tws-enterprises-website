@@ -1,20 +1,20 @@
 /* The same allocation artwork travels with the trader from plans to deposit. */
 .fo-wallet, .fo-face, .fo-back {
   --tint: 55 245 162;
-  --twist: 15deg;
+  --twist: 0deg;
   --lift: cubic-bezier(.2, .78, .2, 1);
 }
 :is(.fo-wallet, .fo-face, .fo-back)[data-amount="10000"] {
   --tint: 76 188 255;
-  --twist: 79deg;
+  --twist: 55deg;
 }
 :is(.fo-wallet, .fo-face, .fo-back)[data-amount="25000"] {
   --tint: 186 142 255;
-  --twist: 157deg;
+  --twist: 135deg;
 }
 :is(.fo-wallet, .fo-face, .fo-back)[data-amount="40000"] {
   --tint: 255 191 104;
-  --twist: -74deg;
+  --twist: -103deg;
 }
 .fo-wallet {
   --label: var(--mute, #b7c8c0);
@@ -51,6 +51,7 @@
   -webkit-user-select: none;
   padding: 26px 0 32px;
   overflow: clip;
+  overscroll-behavior-inline: contain;
   border-radius: 28px;
   cursor: grab;
 }
@@ -62,7 +63,8 @@
   z-index: -1;
 }
 .fo-stage::before {
-  background: radial-gradient(ellipse 50% 68% at 50% 54%, rgb(var(--tint) / .27), transparent);
+  background: radial-gradient(ellipse 50% 55% at 50% 65%, rgb(var(--tint) / .29), transparent),
+              radial-gradient(ellipse 26% 6% at 50% 93%, rgb(var(--tint) / .7),transparent);
 }
 .fo-stage::after {
   background: radial-gradient(currentColor .7px, transparent 1px) 50% 50% / 11px 11px;
@@ -82,7 +84,7 @@
   touch-action: pan-y pinch-zoom;
   transform: translate3d(var(--drag, 0px), 0, 0);
   transform-style: preserve-3d;
-  transition: transform .56s var(--lift), opacity .35s, filter .4s;
+  transition: transform .62s cubic-bezier(.2,.94,.3,1.04), opacity .35s, filter .4s;
   -webkit-tap-highlight-color: transparent;
 }
 .fo-pass[data-slot="0"] {
@@ -128,9 +130,9 @@
   color: white;
   border: 1px solid rgb(var(--tint) / .64);
   background:
-    radial-gradient(ellipse 72% 86% at 86% 120%, rgb(var(--tint) / .52), transparent),
-    radial-gradient(ellipse 82% 110% at 2% -12%, rgb(var(--tint) / .35), transparent),
-    linear-gradient(124deg, #04100f 35%, #101e1f 66%, #060b0f 98%);
+    radial-gradient(ellipse 58% 74% at 102% 105%, rgb(var(--tint) / .48), transparent),
+    radial-gradient(ellipse 64% 90% at 5% -32%, rgb(var(--tint) / .56), transparent),
+    linear-gradient(125deg, #081313 14%, #0e1c1c 32%, #02060b 70%, #0a0d10);
   box-shadow: inset 0 1px 1px #fff7, inset 0 -1px 0 #0009, 0 2px 0 rgb(var(--tint) / .7),
     0 4px 0 #10201b, 0 14px 25px -10px #030c0b69;
   backface-visibility: hidden;
@@ -157,24 +159,24 @@
 }
 .fo-waves {
   position: absolute;
-  right: -24%;
-  bottom: -115%;
+  right: -14%;
+  bottom: -134%;
   width: 158%;
   height: 168%;
   transform: rotate(-18deg);
   background: repeating-radial-gradient(ellipse, transparent 0 1.3cqw, rgb(var(--tint) / .51) 1.4cqw, transparent 1.58cqw);
-  mask-image: linear-gradient(78deg, transparent 30%, black 61%, transparent);
+  mask-image: linear-gradient(104deg, transparent 10%, black 55%, transparent 78%);
 }
 .fo-crystal {
   position: absolute;
-  width: 60%;
+  width: 49%;
   aspect-ratio: 1;
-  right: -8%;
-  top: 3%;
-  background: var(--emblem, url(funded-emblem.webp)) center / contain no-repeat;
-  filter: hue-rotate(var(--twist)) saturate(.8);
+  right: .2%;
+  top: 6%;
+  background: url(funded-sculpture.webp) center / contain no-repeat;
+  filter: hue-rotate(var(--twist)) saturate(.88);
   mix-blend-mode: screen;
-  mask-image: linear-gradient(black 72%, transparent 76%);
+
 }
 .fo-mark, .fo-amount, .fo-caption, .fo-platform {
   position: absolute;
@@ -189,13 +191,22 @@
   left: 4.3%;
   filter: brightness(0) invert(1);
 }
-.fo-amount { top: 48%; font-size: 10.9cqw; font-weight: 620; letter-spacing: -.064em }
+.fo-amount {
+  top: 48%;
+  font-size: 10.9cqw;
+  font-weight: 660;
+  letter-spacing: -.064em;
+  background: linear-gradient(176deg,#fff 30%,#c1d0d5 62%,white 73%);
+  background-clip: text;
+  color: transparent;
+  padding-right: .06em;
+}
 .fo-platform, .fo-caption { font-size: 2.85cqw; font-weight: 550; letter-spacing: .12em; text-transform: uppercase }
 .fo-caption { top: 39%; color: #d1dedb }
 .fo-platform { bottom: 10.5%; color: rgb(var(--tint)); white-space: pre }
 .fo-pass[data-slot="1"] :is(.fo-amount, .fo-caption, .fo-platform) { left: 39% }
 .fo-pass[data-slot="1"] .fo-mark { left: 36.3% }
-.fo-pass[data-slot="1"] .fo-crystal { right: -28%; opacity: .6 }
+.fo-pass[data-slot="1"] .fo-crystal { right: -30%; opacity: .58 }
 .fo-back {
   transform: rotateY(180deg);
   display: flex;
@@ -292,7 +303,7 @@
   font-weight: 650;
   letter-spacing: -.025em;
   background: var(--press);
-  border-radius: 30px;
+  border-radius: 15px;
   border: 0;
   position: relative;
   overflow: hidden;
@@ -336,6 +347,22 @@ body:has(.fo-preview) #selection {
   .fo-pass[data-slot="0"] .fo-crystal { animation: fo-hover 5.5s infinite ease-in-out }
   .fo-pass[data-slot="0"] .fo-waves { animation: fo-tide 8s ease-in-out infinite alternate }
   .fo-wallet { animation: fo-appear .6s var(--lift) both }
+  .fo-pass { animation: fan-out .78s var(--lift) backwards }
+  .fo-quote { animation: fo-appear .52s .15s var(--lift) backwards }
+  .fo-pass.is-back .fo-limit { animation: fo-appear .26s .27s var(--lift) backwards }
+  .fo-pass.is-back .fo-limit:nth-child(2) { animation-delay: .32s }
+  .fo-pass.is-back .fo-limit:nth-child(3) { animation-delay: .38s }
+  .fo-crystal { translate: calc((var(--glint-x, 50%) - 50%) * .09) calc((var(--glint-y, 50%) - 50%) * .07) }
+  .fo-buy::before {
+    content: ""; position: absolute; inset:0; pointer-events:none;
+    background:linear-gradient(110deg,transparent 25%,#eeffff64 47%,transparent 61%);
+    transform:translateX(-120%);
+  }
+  .fo-buy:hover::before { animation: light-run 1.35s both }
+}
+@keyframes fan-out {
+  from { opacity: 0; transform: translate3d(0,18px,-200px) rotateX(28deg) scale(.75) }
+
   .fo-preview .fo-face { animation: fo-arrive .6s var(--lift) both, fo-drift 6s .6s ease-in-out infinite }
   body:has(.fo-preview) #selection { animation: fo-appear .45s .2s ease-out backwards }
 }
@@ -347,7 +374,7 @@ body:has(.fo-preview) #selection {
 @keyframes fo-appear { from { opacity: 0; transform: translateY(14px) } }
 @container wallet (max-width: 860px) {
   .fo-pass:not([data-slot="0"]) :is(.fo-mark, .fo-caption, .fo-amount, .fo-platform) { opacity: 0; visibility: hidden }
-  .fo-pass[data-slot="1"] .fo-crystal { right: 42% }
+  .fo-pass[data-slot="1"] .fo-crystal { right: 46% }
   .fo-quote { padding: 18px; gap: 15px }
   .fo-buy { padding-inline: 18px; font-size: 14px }
   .fo-buy::after { margin-left: 13px }

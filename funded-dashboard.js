@@ -95,6 +95,7 @@ function plans() {
     initial: selected,
     onSelect(amount) {
       byId('comparePlans').href = 'funded.html?plan=' + amount + '#accounts';
+      byId('plans').querySelector('[data-offer-chat]').href = FundedOffer.linkFor(amount);
     },
     onBuy(amount) {
       selected = amount;
@@ -251,9 +252,9 @@ function drawPayment() {
     return;
   }
 
-  summary(order.amount);
   const [status, heading, note] = purchaseState(order);
   state.dataset.state = status;
+  summary(order.amount);
   add(state, 'span', '').className = 'status-symbol';
   add(state, 'h3', heading);
   add(state, 'p', note);
@@ -405,6 +406,10 @@ byId('checkTest').onclick = () => testAction(true);
 
 function summary(amount) {
   const chosen = byId('chosen');
+  const ticket = byId('summary').querySelector('.season-ticket');
+  ticket.querySelector('a').href = FundedOffer.linkFor(amount);
+  ticket.classList.toggle('past-order', page === 'payment' &&
+    ['received', 'rejected'].includes(byId('paymentState').dataset.state));
   if (chosen.dataset.amount !== String(amount)) {
     chosen.dataset.amount = amount;
     chosen.replaceChildren(FundedPlans.front(amount));
@@ -445,6 +450,7 @@ function countFields() {
   const fields = [...personal.querySelectorAll('[required]')];
   const count = fields.filter(field => field.value.trim() && field.validity.valid).length;
   byId('fieldCount').textContent = count + ' / ' + fields.length + ' complete';
+  byId('fieldProgress').style.setProperty('--fraction', count / fields.length);
 }
 
 personal.addEventListener('input', countFields);
@@ -813,7 +819,18 @@ function setupPortal(){
       setMenu(false);
     }
   });
-  byId('theme').onclick=()=>document.body.classList.toggle('night');
+  function syncTheme(dark) {
+    document.body.classList.toggle('night', dark);
+    byId('theme').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+  let dark = true;
+  try { dark = localStorage.getItem('fo-theme') !== 'light'; } catch {}
+  syncTheme(dark);
+  byId('theme').onclick = () => {
+    const night = !document.body.classList.contains('night');
+    syncTheme(night);
+    try { localStorage.setItem('fo-theme', night ? 'dark' : 'light'); } catch {}
+  };
 
 }
 function snapshot(){

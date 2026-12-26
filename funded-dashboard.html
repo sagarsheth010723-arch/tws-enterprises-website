@@ -7,13 +7,15 @@
 <title>Trader dashboard | FundedOne</title>
 <link rel="stylesheet" href="funded-dashboard.css?v=15">
 <script defer src="funded-session.js?v=15"></script>
-<script defer src="funded-plans.js?v=17"></script>
-<script defer src="funded-dashboard.js?v=17"></script>
+<script defer src="funded-experience.js?v=18"></script>
+<script defer src="funded-plans.js?v=18"></script>
+<script defer src="funded-dashboard.js?v=18"></script>
 <link rel="stylesheet" href="funded-studio.css?v=15"><script defer src="funded-studio.js?v=15"></script>
-<link rel="stylesheet" href="funded-plans.css?v=17">
-<link rel="stylesheet" href="funded-checkout.css?v=17">
+<link rel="stylesheet" href="funded-plans.css?v=18">
+<link rel="stylesheet" href="funded-checkout.css?v=18">
+<link rel="stylesheet" href="funded-experience.css?v=18">
 </head>
-<body>
+<body class="portal">
 <p id="loading" role="status">Opening your dashboard…</p>
 <div id="workspace" hidden>
 <aside>
@@ -59,7 +61,7 @@
 </ol>
 <section id="screen"></section>
 <section id="overview">
-  <div class="hero">
+  <div class="hero" data-glass>
     <canvas aria-hidden="true"></canvas>
     <div><small>FundedOne &nbsp; / &nbsp; Trader dashboard</small>
     <h2 id="greeting">Welcome, trader.</h2>
@@ -77,6 +79,10 @@
 <section id="plans">
   <h2>Choose your account size</h2>
   <div id="cards"></div>
+  <div class="season-ticket" data-campaign hidden>
+  <span><b>30% off on all purchases</b><small>Through 1 Jan 2027 · IST</small></span>
+  <a data-offer-chat target="_blank" rel="noopener">Confirm offer ↗</a>
+</div>
   <p class="fo-risk">Daily risk is 5% of your start-of-day balance. The example uses the selected account size.</p>
   <a id="comparePlans" href="funded.html#accounts" target="_blank" rel="noopener">Compare all plans →</a>
 </section>
@@ -86,10 +92,14 @@
 </section>
 <div id="purchase">
 <section id="summary" hidden>
-  <article class="fo-summary">
+  <article class="fo-summary" data-glass>
     <div class="heading"><h2>Account summary</h2><a href="#plans" id="changePlan">Change plan</a></div>
     <div id="chosen"></div>
     <div id="limits"></div>
+    <div class="season-ticket" data-campaign hidden>
+  <span><b>30% off on all purchases</b><small>Through 1 Jan 2027 · IST</small></span>
+  <a data-offer-chat target="_blank" rel="noopener">Confirm offer ↗</a>
+</div>
     <p class="summary-note">Daily risk is based on the start-of-day balance.</p>
     <a class="rules-link" href="funded-policies.html#rules" target="_blank" rel="noopener">Trading rules ↗</a>
   </article>
@@ -101,6 +111,7 @@
     <h2>Personal details</h2>
     <span id="fieldCount"></span>
   </div>
+  <div id="fieldProgress" aria-hidden="true"></div>
   <div class="fields">
     <label>Full name<input required name="fullName" maxlength="80" pattern=".*\S.*"></label>
     <label>Contact email<input required type="email" name="email" maxlength="254"></label>
@@ -146,11 +157,11 @@
   <article>
     <div class="heading"><h2>Payment details</h2><a href="#accounts">All orders →</a></div>
     <label id="switchOrder" hidden>Purchase request<select id="orderSelect"></select></label>
-    <div id="paymentState" role="status"></div>
+    <div id="paymentState" data-glass role="status"></div>
     <div id="gateway" hidden>
       <div class="gateway-heading"><h3>Razorpay</h3><span>Test mode</span></div>
       <p>Simulated payment only. A test does not pay the deposit or activate MT5.</p>
-      <div id="quote" hidden>
+      <div id="quote" data-glass hidden>
         <span>Test amount in INR</span><strong id="inr"></strong><span id="rate"></span>
       </div>
       <p id="testMessage" role="status"></p>

@@ -386,7 +386,7 @@ h1{font-size:clamp(46px,5.85vw,90px)}@media(max-width:700px){h1{font-size:11vw}}
 </style><link rel="stylesheet" href="funded-theme.css?v=15">
 <script>
 try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-theme')==='light') } catch {}
-</script><link rel="stylesheet" href="funded-plans.css?v=17">
+</script><link rel="stylesheet" href="funded-plans.css?v=18">
 <style>
 #accounts { padding-top: 40px; scroll-margin-top: 0 }
 #accounts h2 { margin-bottom: 6px }
@@ -410,8 +410,9 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
   #accounts .plan-tools { padding: 0 6px }
 }
 </style>
+<link rel="stylesheet" href="funded-experience.css?v=18">
 </head>
-<body>
+<body class="landing">
 <header>
 <div class="wrap bar">
 <a class="brand" href="https://twsenterprises.in/" aria-label="FundedOne by TradeWithSaagar, home"><picture class="foBrand"><source type="image/svg+xml" srcset="fundedone-logo.svg"><img alt="FundedOne | Trade • Scale • Withdraw" src="fundedone-logo.png" width="1800" height="320" decoding="async"></picture></a>
@@ -431,6 +432,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <button id="motion" aria-label="Pause animations">Ⅱ</button>
 <div class="wrap intro">
 <div class="kicker">FundedOne · Programme preview</div>
+<button type="button" class="mini-offer" data-campaign data-new-year-open hidden>30% off on all purchases <span>↗</span></button>
 <h1>Trade directly.<br><span>No challenge.</span></h1>
 <p>Choose a live MT5 account from <span id="planRange">$5,000 to $40,000</span>. Keep 100% of eligible net profits after weekly review.</p>
 <div class="actions"><a class="btn" href="#accounts">Compare plans <span>→</span></a><a href="#process">How it works ↓</a></div>
@@ -442,9 +444,11 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <div><strong>5%</strong><small>Daily Risk Limit</small></div>
 <div><strong>20%</strong><small>Overall loss limit</small></div>
 </div>
-<aside class="wrap offer">
-<div><strong>Have a launch code?</strong><p>Ask TWS to check TWS2027 for your plan, expiry date and final price before payment.</p></div>
-<a class="btn" id="offer" target="_blank" rel="noopener">Check my offer ↗</a>
+<aside class="wrap offer" data-campaign hidden>
+  <div><strong>30% off on all purchases</strong>
+    <p>Through 1 Jan 2027, 11:59 PM IST. Confirm your final amount with TWS on WhatsApp.</p>
+  </div>
+  <a id="offer" class="btn" data-offer-chat target="_blank" rel="noopener">Confirm offer ↗</a>
 </aside>
 <section class="wrap" id="accounts">
 <div class="kicker">Account plans</div>
@@ -453,6 +457,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <div class="plan-tools">
   <p class="fo-risk">Daily risk is 5% of your start-of-day balance. The example uses the selected account size.</p>
   <div class="plan-links">
+    <a data-campaign data-offer-chat hidden target="_blank" rel="noopener">Confirm 30% offer ↗</a>
     <button id="sharePlan" type="button">Copy plan link</button>
     <a href="#rules">Read the trading rules →</a>
   </div>
@@ -498,7 +503,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <div><div class="kicker">Saturday payouts</div><h2>How weekly<br>settlement works.</h2>
 <p>Review the closed trades on your statement. Check charges, past losses and any adjustments before requesting a payout.</p>
 <a class="more" href="funded-policies.html#payouts">Read the payout policy →</a></div>
-<div class="receipt"><small>ILLUSTRATIVE WEEK · USD</small>
+<div class="receipt" data-glass><small>ILLUSTRATIVE WEEK · USD</small>
 <div class="row"><span>Closed trading profit</span><b>$420</b></div>
 <div class="row"><span>Example charges</span><b>−$20</b></div>
 <div class="row"><span>Unrecovered loss</span><b>−$100</b></div>
@@ -514,7 +519,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <details data-group="Accounts"><summary>Is there a challenge or profit target?</summary><p>There is no evaluation phase or profit target. Eligibility checks and acceptance of the written agreement come before activation.</p></details>
 <details data-group="Accounts"><summary>Does signing up give me MT5 access?</summary><p>Signup creates a website profile when enabled. TWS confirms trading access separately. Ask for the server, available instruments and session times at activation.</p></details>
 <details data-group="Accounts"><summary>Can I upgrade or reset my account?</summary><p>Ask support for an itemised quote. Earlier losses carry forward on upgrade. A reset or downgrade is available after overall lock. Both require a fresh deposit and reset prior losses.</p></details>
-<details data-group="Accounts"><summary>How do I check an offer?</summary><p>Choose your plan, then use <a href="#offer">Check my offer</a> to ask TWS about TWS2027. Confirm the final payable amount in writing.</p></details>
+<details data-group="Accounts"><summary>How do I check an offer?</summary><p>Select your account size and use the offer link during a promotion. <a href="https://wa.me/919833344392" target="_blank" rel="noopener">Contact TWS</a> to confirm the final amount in writing before payment.</p></details>
 <details data-group="Trading"><summary>How is daily risk calculated?</summary><p>Use 5% of the start-of-day balance including the effect of realised and floating losses on equity. A $9,800 opening balance gives $490 of daily risk.</p></details>
 <details data-group="Trading"><summary>Can I trade during news releases?</summary><p>Yes, within the holding, session and risk limits. Spreads and slippage can increase during news.</p></details>
 <details data-group="Trading"><summary>Can I scalp or re-enter a trade?</summary><p>Scalping is prohibited. Hold the first trade for at least five minutes and hold any re-entry in the same instrument for at least 15 minutes. Early exits void profits, including automatic exits.</p></details>
@@ -536,7 +541,23 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <div class="wrap"><a href="#policies">Programme policies ↑</a><a href="FundedOne-Trading-Rules-and-Terms.pdf" download>Download PDF ↓</a><a href="https://twsenterprises.in/">← TradeWithSaagar</a><a href="funded-policies.html#risk">Risk disclosure ↗</a><a href="https://twsenterprises.in/contact.html">Contact us ↗</a>
 <small>TWS Enterprises · Programme preview. Trading involves substantial risk. Leverage can magnify losses and execution prices can move beyond loss thresholds. Returns are never guaranteed. Availability depends on eligibility, applicable permissions and the final written agreement.</small></div>
 </footer>
-<script src="funded-plans.js?v=17"></script>
+<dialog id="newYear" aria-labelledby="specialTitle" aria-describedby="specialDate">
+  <div class="celebrate" data-glass>
+    <button class="dismiss" type="button" aria-label="Close offer">×</button>
+    <div class="gift-scene" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="special-copy">
+      <span class="occasion">New Year offer</span>
+      <h2 id="specialTitle"><strong>30% OFF</strong> on all purchases</h2>
+      <p id="specialDate">Valid through 1 Jan 2027, 11:59 PM IST</p>
+      <time datetime="2027-01-02T00:00:00+05:30" role="timer" aria-label="Offer time remaining">
+        <span><b>00</b>Days</span><span><b>00</b>Hours</span><span><b>00</b>Mins</span><span><b>00</b>Secs</span>
+      </time>
+      <a href="#accounts" class="explore btn">Explore plans <span>→</span></a>
+      <p>Confirm your offer with TWS before payment.</p>
+    </div>
+  </div>
+</dialog>
+<script src="funded-plans.js?v=18"></script>
 <script>
 const byId = id => document.getElementById(id);
 const usd = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
@@ -564,9 +585,10 @@ FundedPlans.create(byId('wallet'), {
   initial: requestedPlan,
   onSelect(amount) {
     selected = amount;
+    if (typeof FundedOffer !== 'undefined') {
+      for (const link of document.querySelectorAll('[data-offer-chat]')) link.href = FundedOffer.linkFor(amount);
+    }
     byId('planNotice').textContent = '';
-    byId('offer').href = 'https://wa.me/919833344392?text=' +
-      encodeURIComponent('Please confirm the TWS2027 offer terms, expiry date and final price for FundedOne ' + money(amount) + '.');
     for (const row of byId('comparison').rows) {
       row.toggleAttribute('data-selected', Number(row.dataset.amount) === amount);
     }
@@ -737,7 +759,7 @@ const observer=new IntersectionObserver(entries=>{
   }
 });
 observer.observe(hero);
-for(const el of document.querySelectorAll('.steps>div,.stats div,section.wrap h2,#wallet,#faq details')){
+for(const el of document.querySelectorAll('.steps>div,.stats div,section.wrap h2,#wallet,#faq details,.reward,.rulelist>div,.docs>a')){
   el.classList.add('reveal');
   if(el.getBoundingClientRect().top>innerHeight) el.classList.add('pending');
   observer.observe(el);
@@ -895,5 +917,6 @@ if(brandImage.complete && !brandImage.naturalWidth) usePngLogo();
   };
   sync();
 })();
-</script></body>
+</script><script src="funded-experience.js?v=18"></script>
+</body>
 </html>

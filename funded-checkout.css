@@ -380,3 +380,102 @@ body:is([data-view=checkout], [data-view=review], [data-view=payment]) #purchase
   #summary .fo-caption { top: 36% }
 }
 @media print { #flow, #gateway .buttons, #switchOrder { display: none } }
+
+/* Trader workspace */
+.portal.night aside .brand { background:transparent; box-shadow:none; border:0 }
+.portal #overview .hero { position:relative; isolation:isolate; overflow:hidden }
+.portal #overview .hero > div { position:relative; z-index:1; max-width:62% }
+.portal #overview .hero::after, #quote::after {
+  content:""; position:absolute; inset:0 2% 0 auto; width:38%;
+  background:var(--crystal-art) center/contain no-repeat;
+  mix-blend-mode:screen; pointer-events:none;
+  transform:perspective(700px) rotateY(var(--turn,0deg)) rotateX(var(--lean,0deg));
+}
+.portal .metrics article, .portal .latest-purchase, .portal #orders article {
+  background:radial-gradient(ellipse at right top,#29dc9214,transparent 70%),var(--panel);
+  transition:translate .32s,box-shadow .32s,border-color .32s;
+}
+.portal .metrics article:hover,.portal #orders article:hover,.portal .latest-purchase:hover {
+  translate:0 -3px; border-color:#22c48085; box-shadow:0 16px 30px #002a1a18;
+}
+.portal aside a:hover { color:var(--green) }
+.portal .fo-summary,.portal #personal,.portal #review article {
+  background:radial-gradient(420px circle at var(--hot-x,95%) var(--hot-y,0%),#2ade9c12,transparent),var(--panel);
+  box-shadow:0 18px 58px #0022190d;
+}
+.portal #flow::after,#fieldProgress::after {
+  background:linear-gradient(90deg,#0b9465,#65faba,#0b9465);
+  background-size:200% 100%; box-shadow:0 0 10px #40eca87a;
+}
+.portal #flow li[aria-current]::before { box-shadow:0 0 0 5px #29da941b,0 0 24px #2edb995e }
+#fieldProgress { height:3px; margin:12px 0 19px; background:var(--line); border-radius:8px }
+#fieldProgress::after {
+  content:""; display:block; height:100%; transform-origin:left;
+  transform:scaleX(var(--fraction,0)); transition:transform .45s var(--ease);
+}
+.portal #personal :is(input,select):focus { border-color:var(--green); box-shadow:0 0 0 4px #30d09020 }
+.portal #limits .fo-limit:first-child { padding:12px; border-radius:12px; background:var(--soft); color:var(--green) }
+.portal .season-ticket {
+  display:grid; grid-column:1/-1; grid-template-columns:48px 1fr; gap:6px 10px; align-items:center;
+  padding:14px; border-radius:15px; border:1px solid #37967476;
+  background:radial-gradient(circle at 8% 0%,#216b43,transparent 55%),#05261e;
+  color:white; text-align:left; margin:15px auto; max-width:538px; width:100%;
+}
+.portal .season-ticket::before {
+  content:""; background:url(funded-gift.webp) center/contain no-repeat;
+  mix-blend-mode:screen; width:100%; aspect-ratio:1;
+}
+.portal .season-ticket span b { display:block; font-size:14px; color:#c1ffd7; line-height:1.35 }
+.portal .season-ticket span small { line-height:1.5; font-size:11px; color:#c3e3d7; letter-spacing:0; text-transform:none }
+.portal .season-ticket a[data-offer-chat] {
+  grid-column:1/-1; background:#d0ffe5; color:#073726; padding:9px 12px; border-radius:9px;
+  font-size:13px; text-align:center; font-weight:660; transition:background .2s;
+}
+.portal .season-ticket a:hover { background:white }
+.portal #paymentState {
+  position:relative; overflow:hidden; isolation:isolate; border-radius:19px; padding:34px 16px 18px;
+  --signal:#81ffc3; --ink:#f3fff9; --muted:#bcddd1; --panel:#10352b;
+  color:var(--ink); background:radial-gradient(ellipse at var(--hot-x,50%) 0%,#12684e,transparent 70%),#05241f;
+}
+.portal #paymentState[data-state=pending] { --signal:#ffdb8d }
+.portal #paymentState[data-state=rejected] { --signal:#ff9d91 }
+.portal #paymentState::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:repeating-radial-gradient(ellipse at 50% 75px,#a3fadb36,transparent 1px 10px);
+  mask-image:linear-gradient(#000,transparent 58%);
+}
+.portal #paymentState::after {
+  content:""; position:absolute; top:26px; left:calc(50% - 49px); pointer-events:none;
+  width:98px; height:98px; border-radius:50%; box-sizing:border-box; border:1px dashed var(--signal); opacity:.6;
+}
+.portal #paymentState h3 { color:white }
+.portal #paymentState p { color:var(--muted) }
+.portal #paymentState .pay-reference { background:#ffffff0a; border:1px dashed #bdffe543; flex-wrap:wrap; gap:5px }
+.portal #paymentState a:not(.action) { color:#a6f9ce }
+.portal #quote { position:relative; isolation:isolate; overflow:hidden }
+.portal #quote::after { width:24%; opacity:.56; z-index:-1; background-image:url(funded-emblem.webp) }
+.portal #gateway { margin-top:18px }
+@media(min-width:640px) {
+  .portal #plans .season-ticket { grid-template-columns:58px 1fr auto }
+  .portal #plans .season-ticket a { grid-column:auto }
+}
+@media(max-width:540px) {
+  .portal #overview .hero::after { inset:10% -5% 0 auto; width:47% }
+  .portal #overview .hero > div { max-width:70% }
+  .portal #summary .fo-crystal { width:64%; right:-13%; top:14% }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .portal #overview .hero::after,.portal #quote::after,.portal .season-ticket::before { animation:hover-in-air 5s ease-in-out infinite }
+  .portal #paymentState::after { animation:orbit-dot 32s linear infinite }
+  .portal #flow::after,#fieldProgress::after { animation:foil 3s linear infinite }
+  .portal .metrics article,.portal .season-ticket { animation:rise-in .52s var(--ease) backwards }
+  .portal .metrics article:nth-child(2) { animation-delay:.09s }
+  .portal .metrics article:nth-child(3) { animation-delay:.18s }
+  .portal .action { position:relative; overflow:hidden }
+  .portal .action:hover::after {
+    content:""; pointer-events:none; position:absolute; inset:0;
+    background:linear-gradient(105deg,transparent 30%,#ffffff50,transparent 67%);
+    animation:light-run 1.35s both;
+  }
+}
+
