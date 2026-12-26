@@ -427,11 +427,12 @@ body:is([data-view=checkout], [data-view=review], [data-view=payment]) #purchase
 }
 .portal .season-ticket span b { display:block; font-size:14px; color:#c1ffd7; line-height:1.35 }
 .portal .season-ticket span small { line-height:1.5; font-size:11px; color:#c3e3d7; letter-spacing:0; text-transform:none }
-.portal .season-ticket a[data-offer-chat] {
+.portal .season-ticket .ticket-cta {
   grid-column:1/-1; background:#d0ffe5; color:#073726; padding:9px 12px; border-radius:9px;
   font-size:13px; text-align:center; font-weight:660; transition:background .2s;
 }
-.portal .season-ticket a:hover { background:white }
+.portal .season-ticket:hover { text-decoration:none }
+.portal .season-ticket:hover .ticket-cta { background:white }
 .portal #paymentState {
   position:relative; overflow:hidden; isolation:isolate; border-radius:19px; padding:34px 16px 18px;
   --signal:#81ffc3; --ink:#f3fff9; --muted:#bcddd1; --panel:#10352b;
@@ -457,7 +458,7 @@ body:is([data-view=checkout], [data-view=review], [data-view=payment]) #purchase
 .portal #gateway { margin-top:18px }
 @media(min-width:640px) {
   .portal #plans .season-ticket { grid-template-columns:58px 1fr auto }
-  .portal #plans .season-ticket a { grid-column:auto }
+  .portal #plans .season-ticket .ticket-cta { grid-column:auto }
 }
 @media(max-width:540px) {
   .portal #overview .hero::after { inset:10% -5% 0 auto; width:47% }
@@ -479,3 +480,14 @@ body:is([data-view=checkout], [data-view=review], [data-view=payment]) #purchase
   }
 }
 
+
+.portal #appliedPrice {
+  padding:15px; border:1px solid #34b8804d; border-radius:14px;
+  margin:15px 0; background:linear-gradient(110deg,#13ce8012,#1ac78208);
+  font-size:13px; font-variant-numeric:tabular-nums;
+}
+.portal #appliedPrice > div { display:flex; justify-content:space-between; gap:10px }
+.portal #appliedPrice > div + div { margin-top:8px; font-size:16px; font-weight:700 }
+.portal #appliedPrice > div:first-child { color:var(--green) }
+.portal.night #appliedPrice > div:first-child { color:#85f6bd }
+.portal #appliedPrice p { margin:8px 0 0; font-size:12px }

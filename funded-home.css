@@ -272,9 +272,7 @@ footer small { color:var(--mute); font-size:13px; line-height:1.75 }
 :root:not([data-paused]) .pending:focus-within { opacity:1; translate:none }
 .reveal:nth-child(3n+2) { transition-delay:.06s,.06s,0s,0s }
 .reveal:nth-child(3n) { transition-delay:.12s,.12s,0s,0s }
-#newYear .explore { background:#91ffbc; color:#051f16 }
-#newYear .occasion { color:#9bfbc1 }
-.offstage *,html:has(#newYear[open]) main * { animation-play-state:paused!important }
+.offstage * { animation-play-state:paused!important }
 [data-paused] { scroll-behavior:auto }
 [data-paused] *,[data-paused] *::before,[data-paused] *::after { animation:none!important; transition:none!important }
 

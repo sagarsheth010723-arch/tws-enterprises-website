@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Choose a plan &amp; pay | FundedOne</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="funded-plans.css?v=19">
+  <link rel="stylesheet" href="funded-experience.css?v=20">
+  <link rel="stylesheet" href="funded-payment.css?v=20">
+  <script defer src="funded-session.js?v=15"></script>
+  <script defer src="funded-pricing.js?v=20"></script>
+  <script defer src="funded-experience.js?v=20"></script>
+  <script defer src="funded-plans.js?v=19"></script>
+  <script defer src="funded-gateway.js?v=20"></script>
+  <script defer src="funded-payment.js?v=20"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="foBrand" href="funded.html"><img src="fundedone-logo.png" width="2048" height="364" alt="FundedOne"></a>
+      <div class="top-actions">
+        <button type="button" data-mode aria-label="Switch theme">☼</button>
+        <a id="back" href="funded.html#accounts">← Back to plans</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section aria-labelledby="prompt">
+      <span class="caption">FundedOne &nbsp; / &nbsp; Payment</span>
+      <h1 id="prompt">Choose your plan</h1>
+      <div id="options" role="group" aria-label="Select an account size"></div>
+      <a class="rules" href="funded-policies.html#rules" target="_blank" rel="noopener">Trading rules &amp; risk limits →</a>
+    </section>
+    <section class="summary" data-glass aria-label="Payment summary">
+      <h2>Payment summary</h2>
+      <div class="ticket" id="ticket" hidden>
+        <div><strong>30% off applied</strong><span id="deadline">Through 1 Jan 2027 · IST</span></div>
+        <span class="check" aria-hidden="true">✓</span>
+      </div>
+      <div aria-live="polite" aria-atomic="true" id="bill">
+        <div><span>Account size</span><strong id="allocation"></strong></div>
+        <div><span>Security deposit (10%)</span><strong id="deposit"></strong></div>
+        <div class="saving" id="savingLine"><span>New Year discount</span><strong id="discount"></strong></div>
+        <div class="total"><span>Amount due</span><strong id="total"></strong></div>
+      </div>
+      <p id="paymentNote" role="status"></p>
+      <div id="next">
+        <a id="continue" class="action" href="funded-login.html">Continue to checkout →</a>
+        <p id="newTrader" hidden>New to FundedOne? <a id="signup" href="funded-signup.html">Sign up</a></p>
+      </div>
+      <div id="gateway" hidden>
+        <div class="gateway-heading"><h3>Razorpay</h3><span>Test mode</span></div>
+        <p>Simulated payments only. Account activation requires a confirmed deposit.</p>
+        <div id="quote" hidden>
+          <span>Test amount in INR</span><strong id="inr"></strong><span id="rate"></span>
+        </div>
+        <p id="testMessage" role="status"></p>
+        <button class="action" id="payTest" type="button">Prepare test checkout</button>
+        <button id="checkTest" type="button">Check test payment</button>
+      </div>
+      <a id="requestLink" hidden>View purchase request →</a>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>FundedOne · TWS Enterprises</span>
+    <a href="funded-policies.html#terms">Terms</a>
+    <a href="funded-policies.html#refunds">Refund policy</a>
+    <a href="funded-policies.html#risk">Risk disclosure</a>
+  </footer>
+</body>
+</html>

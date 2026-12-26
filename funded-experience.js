@@ -1,74 +1,27 @@
 'use strict';
 
-const FundedOffer = (() => {
-  // Valid through the entire final day in India, wherever the visitor is located.
-  const end = Date.parse('2027-01-02T00:00:00+05:30');
-  const dialog = document.getElementById('newYear');
-  const ribbon = document.getElementById('ribbonTime');
-  const digits = dialog?.querySelectorAll('time b');
+(() => {
   const sections = document.querySelectorAll('[data-campaign]');
+  if (!sections.length) return;
+  const ribbon = document.getElementById('ribbonTime');
   let timer;
 
-  function linkFor(amount) {
-    const plan = amount ? ' for the $' + amount.toLocaleString('en-US') + ' account' : '';
-    const question = 'Please confirm the FundedOne 30% New Year offer' + plan +
-      ' and the final amount payable. Offer valid through 1 January 2027.';
-    return 'https://wa.me/919833344392?text=' + encodeURIComponent(question);
+  function countdown() {
+    const seconds = Math.ceil((FundedOffer.end - Date.now()) / 1000);
+    if (seconds <= 0 || document.hidden) return;
+    const units = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24,
+      Math.floor(seconds / 60) % 60, seconds % 60];
+    const [d,h,m,s] = units.map(n => String(n).padStart(2,'0'));
+    ribbon.textContent = d + 'd  ' + h + 'h  ' + m + 'm  ' + s + 's';
+    timer = setTimeout(countdown, 1000);
   }
 
-  function update() {
-    clearTimeout(timer);
-    const remaining = end - Date.now();
-    const active = remaining > 0;
+  FundedOffer.bindExpiry(active => {
     document.documentElement.toggleAttribute('data-new-year', active);
     for (const section of sections) section.hidden = !active;
-    if (!active) {
-      if (dialog?.open) dialog.close();
-      return;
-    }
-    if (dialog?.open || ribbon) {
-      const seconds = Math.ceil(remaining / 1000);
-      const units = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24,
-        Math.floor(seconds / 60) % 60, seconds % 60];
-      if (ribbon) {
-        const [days,hours,minutes,secondsLeft] = units.map(n => String(n).padStart(2,'0'));
-        ribbon.textContent = days + 'd  ' + hours + 'h  ' + minutes + 'm  ' + secondsLeft + 's';
-      }
-      digits.forEach((digit, i) => {
-        const next = String(units[i]).padStart(2, '0');
-        if (digit.textContent !== next) digit.textContent = next;
-      });
-    }
-    timer = setTimeout(update, Math.min(remaining, dialog?.open || ribbon ? 1000 : 60000));
-  }
-
-  if (sections.length) {
-    for (const link of document.querySelectorAll('[data-offer-chat]')) {
-      link.href = linkFor(Number(document.querySelector('.fo-wallet')?.dataset.amount));
-    }
-    addEventListener('pageshow', update);
-    document.addEventListener('visibilitychange', update);
-    document.addEventListener('click', event => {
-      if (event.target.closest('[data-offer-chat]') && Date.now() >= end) {
-        event.preventDefault();
-        update();
-      }
-    });
-    if (dialog) {
-      function open() {
-        if (Date.now() < end && !dialog.open) dialog.showModal();
-        update();
-      }
-      for (const button of document.querySelectorAll('[data-new-year-open]')) button.onclick = open;
-      dialog.querySelector('.dismiss').onclick = () => dialog.close();
-      dialog.querySelector('.explore').onclick = () => dialog.close();
-      dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
-      dialog.onclose = update;
-
-    }
-    update();
-  }
-  return {linkFor};
+    clearTimeout(timer);
+    if (active && ribbon) countdown();
+  });
 })();
 
 (() => {

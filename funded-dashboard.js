@@ -22,6 +22,7 @@ let liveSettlements=[];
 const liveLoaded = new Set();
 let page;
 let reviewReady = false;
+let reviewedOffer = false;
 const orders = [];
 
 function add(parent, tag, text) {
@@ -95,7 +96,7 @@ function plans() {
     initial: selected,
     onSelect(amount) {
       byId('comparePlans').href = 'funded.html?plan=' + amount + '#accounts';
-      byId('plans').querySelector('[data-offer-chat]').href = FundedOffer.linkFor(amount);
+      byId('plans').querySelector('[data-offer]').href = FundedOffer.linkFor(amount);
     },
     onBuy(amount) {
       selected = amount;
@@ -149,7 +150,10 @@ function updateOverview() {
     add(details, 'strong', money(order.amount) + ' account');
     const deposit = order.depositStatus === 'received' ? 'Received' : 'Unconfirmed';
     const date = order.createdAt?.toDate().toLocaleString() || 'Pending';
-    add(details, 'span', money(order.amount / 10) + ' deposit · ' + deposit + ' · ' + date);
+    const applied = FundedOffer.forOrder(order);
+    const invalid = order.id.startsWith(FundedOffer.prefix) && !applied;
+    const price = money(FundedOffer.price(order.amount, applied).total) + ' deposit' + (applied ? ' · 30% off' : '');
+    add(details, 'span', invalid ? 'Offer expired' : price + ' · ' + deposit + ' · ' + date);
     if (order.status === 'approved') add(details, 'p', 'MT5 credentials will appear here when assigned.');
     const link = add(row, 'a', eligible(order) ? 'Pay deposit (test) →' : 'View payment →');
     link.className = 'action';
@@ -157,58 +161,20 @@ function updateOverview() {
   }
 }
 
-// Test checkout only. Backend independently enforces TEST_UID and payment verification.
-const paymentTester = 'DUR1rIrNP1aOk40CKWxpABst22g2';
-let razorpayLoader;
-async function paymentAPI(path, orderId, extra = {}) {
-  const user = live?.auth.currentUser;
-  if (!user || user.uid !== paymentTester || !user.emailVerified) throw new Error('Test access required');
-  const response = await fetch('https://fundedone-payment-backend.onrender.com/'+path, {
-    method:'POST', headers:{Authorization:'Bearer '+await user.getIdToken(), 'Content-Type':'application/json'},
-    body:JSON.stringify({...extra,orderId}), signal:AbortSignal.timeout(90000)
-  });
-  const result = await response.json();
-  if (!response.ok || result.mode !== 'test') throw new Error(result.error || 'Test service unavailable');
-  return result;
-}
-function loadRazorpay() {
-  if (window.Razorpay) return Promise.resolve();
-  if (!razorpayLoader) razorpayLoader = new Promise((resolve,reject)=>{
-    const script=document.createElement('script'); script.src='https://checkout.razorpay.com/v1/checkout.js';
-    const timeout = setTimeout(() => {
-      script.remove();
-      reject(new Error('Razorpay took too long to load. Try again.'));
-    }, 20000);
-    script.onload = () => {
-      clearTimeout(timeout);
-      if (window.Razorpay) resolve();
-      else reject(new Error('Checkout unavailable'));
-    };
-    script.onerror = () => {
-      clearTimeout(timeout);
-      script.remove();
-      reject(new Error('Could not load Razorpay'));
-    };
-    document.head.append(script);
-  }).catch(error=>{razorpayLoader=null;throw error;});
-  return razorpayLoader;
-}
-const inr = new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR'});
-const testState = new Map();
 let paymentOrderId = '';
-let gatewayOpen = false;
+const {eligible, draw:drawTest} = createFundedGateway({
+  session:() => live,
+  currentOrder:() => page === 'payment' ? orders.find(row => row.id === paymentOrderId) : null
+});
 
 function paymentLink(id) {
   return '#payment/' + encodeURIComponent(id);
 }
 
-function eligible(order) {
-  return live?.auth.currentUser?.uid === paymentTester && uid === paymentTester &&
-    order?.uid === uid && order.status === 'approved' && order.accepted === true &&
-    order.depositStatus !== 'received' && amounts.includes(order.amount);
-}
-
 function purchaseState(order) {
+  if (order.id.startsWith(FundedOffer.prefix) && !FundedOffer.forOrder(order)) {
+    return ['expired', 'Offer unavailable', 'This request missed the offer deadline. Choose a new plan to review current pricing.'];
+  }
   if (order.status === 'rejected') {
     return ['rejected', 'Request declined', 'Contact support if you have a question about this decision.'];
   }
@@ -259,7 +225,7 @@ function drawPayment() {
 
   const [status, heading, note] = purchaseState(order);
   state.dataset.state = status;
-  summary(order.amount);
+  summary(order.amount, order);
   add(state, 'span', '').className = 'status-symbol';
   add(state, 'h3', heading);
   add(state, 'p', note);
@@ -293,6 +259,7 @@ function drawPayment() {
     if (!declined && i === complete.indexOf(false)) step.setAttribute('aria-current','step');
     else step.removeAttribute('aria-current');
   });
+  if (status === 'expired') add(state, 'a', 'Choose a new plan →').href = '#plans';
   if (status === 'rejected') add(state, 'a', 'Contact support →').href = '#help';
   if (status === 'approved' && !eligible(order)) add(state, 'a', 'Ask about your deposit →').href = '#help';
   if (status === 'received') add(state, 'a', 'Account & MT5 →').href = '#accounts';
@@ -303,144 +270,16 @@ byId('orderSelect').onchange = event => {
   location.hash = paymentLink(event.target.value);
 };
 
-function drawTest(order) {
-  if (testState.has(order.id) && testState.get(order.id).plan !== order.amount) testState.delete(order.id);
-  const state = testState.get(order.id) || {};
-  const quote = state.quote;
-  const captured = state.captured === true;
-  const busy = !!state.busy || gatewayOpen;
-  byId('quote').hidden = !quote;
-  byId('inr').textContent = quote ? inr.format(quote.amount / 100) : '';
-  byId('rate').textContent = quote ? '1 USD = ' + inr.format(quote.usdInr) : '';
-  const message = byId('testMessage');
-  message.textContent = state.message || '';
-  message.dataset.status = state.phase || 'idle';
-  const pay = byId('payTest');
-  pay.hidden = captured || !!state.pendingResponse;
-  pay.disabled = busy;
-  pay.textContent = state.busy || (quote ? 'Pay ' + inr.format(quote.amount / 100) + ' · Test' : 'Prepare test checkout');
-  pay.setAttribute('aria-busy', String(busy));
-  byId('checkTest').disabled = busy;
-}
-
-function currentOrder() {
-  return orders.find(row => row.id === paymentOrderId);
-}
-
-// Keep the backend quote tied to this specific approved order. A capture only
-// changes the test panel. Firestore's deposit status drives the real receipt.
-async function requestTest(path, order, response) {
-  const state = testState.get(order.id);
-  if (!state || !eligible(order) || state.busy) return;
-  state.busy = {checkout: 'Preparing checkout…', verify: 'Verifying payment…', status: 'Checking status…'}[path];
-  state.phase = 'loading';
-  state.message = path === 'verify' ? 'Waiting for server confirmation.' : 'Connecting to the test payment service…';
-  if (page === 'payment' && order.id === paymentOrderId) drawTest(order);
-  try {
-    let result = await paymentAPI(path, order.id, response);
-    // A lost verification response can be retried without opening a second checkout.
-    if (path === 'status' && result.status === 'created' && state.pendingResponse &&
-        state.quote?.order_id === result.order_id && eligible(currentOrder()) && currentOrder().id === order.id) {
-      result = await paymentAPI('verify', order.id, state.pendingResponse);
-    }
-    if (!/^rzp_test_[a-zA-Z0-9]+$/.test(result.key) ||
-        !/^order_[a-zA-Z0-9]+$/.test(result.order_id) ||
-        !Number.isSafeInteger(result.amount) || result.amount <= 0 ||
-        result.currency !== 'INR' || !Number.isFinite(result.usdInr) ||
-        result.amount !== order.amount / 10 * Math.round(result.usdInr * 100) ||
-        (state.quote && (state.quote.order_id !== result.order_id || state.quote.amount !== result.amount))) {
-      throw new Error('Unable to confirm the test amount.');
-    }
-    if (result.status === 'captured') {
-      delete state.pendingResponse;
-      state.quote = result;
-      state.captured = true;
-      state.phase = 'success';
-      state.message = 'Test payment verified. Your actual deposit still needs confirmation.';
-    } else if (result.status === 'created' && path !== 'verify' && !state.pendingResponse && !state.captured) {
-      await loadRazorpay();
-      state.quote = result;
-      state.phase = 'ready';
-      state.message = 'Review the test amount before opening Razorpay.';
-    } else {
-      state.phase = 'waiting';
-      state.message = 'Capture pending. Check the test payment again shortly.';
-    }
-  } catch (error) {
-    if (!state.pendingResponse && !state.captured) delete state.quote;
-    state.phase = 'error';
-    state.message = error.message + (path === 'verify' ? ' Check the test payment again.' : '');
-  } finally {
-    state.busy = '';
-    if (page === 'payment' && paymentOrderId === order.id && eligible(currentOrder())) {
-      drawTest(currentOrder());
-      const panel = byId('gateway');
-      const bounds = panel.getBoundingClientRect();
-      if (bounds.top > 0 && bounds.top < innerHeight && bounds.bottom > innerHeight) {
-        panel.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
-      }
-    }
-  }
-}
-
-function testAction(checkStatus) {
-  const order = currentOrder();
-  if (!eligible(order) || gatewayOpen) return;
-  if (!testState.has(order.id)) testState.set(order.id, {plan: order.amount});
-  const state = testState.get(order.id);
-  if (state.busy || state.plan !== order.amount) return;
-  if (checkStatus || state.pendingResponse || state.captured) return requestTest('status', order);
-  if (!state.quote) return requestTest('checkout', order);
-
-  // Open directly on the click, with the SDK loaded during the quote step.
-  const quote = state.quote;
-  let settled = false;
-  function closeGateway(message) {
-    if (settled) return;
-    settled = true;
-    gatewayOpen = false;
-    state.phase = 'waiting';
-    state.message = message;
-    if (page === 'payment') drawPayment();
-  }
-  try {
-    const gateway = new window.Razorpay({
-      key: quote.key, order_id: quote.order_id, amount: quote.amount, currency: 'INR',
-      name: 'FundedOne TEST', description: 'Simulated deposit only',
-      theme: {color: '#066643'},
-      handler(response) {
-        if (settled) return;
-        closeGateway('Checking test payment…');
-        state.pendingResponse = response;
-        requestTest('verify', order, response);
-      },
-      modal: {ondismiss: () => closeGateway('Checkout closed. Check the test payment before retrying.')}
-    });
-    gateway.on('payment.failed', () => {
-      if (settled) return;
-      state.phase = 'error';
-      state.message = 'Test payment failed. Retry in Razorpay or close checkout.';
-      if (page === 'payment' && paymentOrderId === order.id) drawTest(order);
-    });
-    gatewayOpen = true;
-    state.message = 'Razorpay test checkout is open.';
-    state.phase = 'loading';
-    drawTest(order);
-    gateway.open();
-  } catch {
-    closeGateway('Unable to open Razorpay. Check the test payment and try again.');
-  }
-}
-
-byId('payTest').onclick = () => testAction(false);
-byId('checkTest').onclick = () => testAction(true);
-
-function summary(amount) {
+function summary(amount, order) {
   const chosen = byId('chosen');
-  const ticket = byId('summary').querySelector('.season-ticket');
-  ticket.querySelector('a').href = FundedOffer.linkFor(amount);
-  ticket.classList.toggle('past-order', page === 'payment' &&
-    ['received', 'rejected'].includes(byId('paymentState').dataset.state));
+  const applied = order ? FundedOffer.forOrder(order) : FundedOffer.active();
+  const {discount, total} = FundedOffer.price(amount, applied);
+  byId('appliedPrice').hidden = !applied;
+  byId('savedUsd').textContent = '−' + money(discount);
+  byId('netUsd').textContent = money(total);
+  byId('priceNote').textContent = order ? 'New Year offer · Applied at submission' :
+    'Submit by 1 Jan 2027, 11:59 PM IST to keep this price through approval.';
+  byId('changePlan').href = applied ? FundedOffer.linkFor(amount) : '#plans';
   if (chosen.dataset.amount !== String(amount)) {
     chosen.dataset.amount = amount;
     chosen.replaceChildren(FundedPlans.front(amount));
@@ -557,7 +396,10 @@ function route() {
       add(pair,'dd',profile[field.name]);
     }
   } else reviewReady = false;
-  if(page==='review') byId('accept').reset();
+  if (page === 'review') {
+    reviewedOffer = FundedOffer.active();
+    byId('accept').reset();
+  }
   renderScreen();
   window.scrollTo(0,0);
   byId('title').focus({preventScroll:true});
@@ -650,12 +492,22 @@ byId('accept').onsubmit = async event => {
   event.preventDefault();
   const button = byId('confirm');
   if (button.disabled || !reviewReady || !selected) return;
+  if (reviewedOffer !== FundedOffer.active()) return refreshOffer();
   const amount = selected;
+  const open = reviewedOffer && FundedOffer.openRequest(sortedOrders(), amount);
+  if (open) {
+    location.replace(paymentLink(open.id));
+    return;
+  }
   button.disabled = true;
   button.setAttribute('aria-busy', 'true');
   button.textContent = 'Submitting…';
   try {
-    const order = await live.fs.addDoc(live.fs.collection(live.db, 'orders'), {
+    const collection = live.fs.collection(live.db, 'orders');
+    const order = reviewedOffer
+      ? ref('orders', FundedOffer.prefix + live.fs.doc(collection).id)
+      : live.fs.doc(collection);
+    await live.fs.setDoc(order, {
       uid, amount, status: 'pending', accepted: true, createdAt: live.fs.serverTimestamp()
     });
     if (page === 'review' && amount === selected) {
@@ -673,6 +525,16 @@ byId('accept').onsubmit = async event => {
 };
 byId('menu').onclick = () => setMenu(!byId('navigation').classList.contains('open'));
 byId('navigation').onclick = () => setMenu(false);
+
+function refreshOffer() {
+  if (page !== 'checkout' && page !== 'review') return;
+  summary(selected);
+  if (page === 'review' && reviewedOffer !== FundedOffer.active() && !byId('confirm').disabled) {
+    reviewedOffer = FundedOffer.active();
+    byId('accept').reset();
+    notify('The offer has ended. Review the updated total before submitting.');
+  }
+}
 
 function login() {
   location.replace('funded-login.html' + (selected ? '?plan=' + selected : ''));
@@ -716,6 +578,7 @@ async function start() {
   setupPortal();
   byId('mode').hidden=true;byId('sample').hidden=true;
   plans();
+  FundedOffer.bindExpiry(refreshOffer);
   updateOverview();
   byId('loading').hidden = true;
   byId('workspace').hidden = false;

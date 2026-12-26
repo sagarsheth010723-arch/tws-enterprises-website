@@ -52,7 +52,7 @@ article{width:min(100%,480px)}.visual,.signup .visual{order:0;flex:none;width:14
 .downloadRules:hover{background:#cbffd7;color:#082312;text-decoration:none}
 </style>
 <style>#preview{margin-top:14px}#preview[hidden]{display:none}#selection{color:#98f3b8;font-weight:650}</style><link rel="stylesheet" href="funded-plans.css?v=19">
-<link rel="stylesheet" href="funded-experience.css?v=19">
+<link rel="stylesheet" href="funded-experience.css?v=20">
 <link rel="stylesheet" href="funded-portal.css?v=19">
 
 </head>
@@ -80,7 +80,8 @@ article{width:min(100%,480px)}.visual,.signup .visual{order:0;flex:none;width:14
 <p id="status" role="status">Connecting…</p>
 <p class="switch"><a href="funded-policies.html#terms">Terms</a> · <a href="funded-policies.html#privacy">Privacy policy</a></p></article></main>
 <script src="funded-session.js?v=14"></script>
-<script src="funded-auth.js?v=14"></script>
+<script src="funded-pricing.js?v=20"></script>
+<script src="funded-auth.js?v=20"></script>
 <script src="funded-plans.js?v=19"></script>
 <script>
 for (const tab of document.querySelectorAll('.auth-tabs a')) {
@@ -88,14 +89,14 @@ for (const tab of document.querySelectorAll('.auth-tabs a')) {
     tab.setAttribute('aria-current','page');
     tab.removeAttribute('href');
   } else if (visitor.plan) {
-    tab.search = '?plan=' + visitor.plan;
+    tab.search = '?plan=' + visitor.plan + offerQuery;
   }
 }
 if (visitor.plan && typeof FundedPlans !== 'undefined') {
   const visual = document.querySelector('.visual');
   visual.classList.add('fo-preview');
   visual.replaceChildren(FundedPlans.front(visitor.plan));
-  document.querySelector('header a:last-child').href = 'funded.html?plan=' + visitor.plan + '#accounts';
+  document.querySelector('header a:last-child').href = offerQuery ? FundedOffer.linkFor(visitor.plan) : 'funded.html?plan=' + visitor.plan + '#accounts';
 }
 const brandImage = document.querySelector('.foBrand img');
 function usePngLogo(){
@@ -104,6 +105,6 @@ function usePngLogo(){
 brandImage.addEventListener('error',usePngLogo,{once:true});
 if(brandImage.complete && !brandImage.naturalWidth) usePngLogo();
 </script>
-<script src="funded-experience.js?v=19"></script>
+<script src="funded-experience.js?v=20"></script>
 </body>
 </html>

@@ -7,13 +7,15 @@
 <title>Trader dashboard | FundedOne</title>
 <link rel="stylesheet" href="funded-dashboard.css?v=15">
 <script defer src="funded-session.js?v=15"></script>
-<script defer src="funded-experience.js?v=19"></script>
+<script defer src="funded-pricing.js?v=20"></script>
+<script defer src="funded-experience.js?v=20"></script>
 <script defer src="funded-plans.js?v=19"></script>
-<script defer src="funded-dashboard.js?v=19"></script>
+<script defer src="funded-gateway.js?v=20"></script>
+<script defer src="funded-dashboard.js?v=20"></script>
 <link rel="stylesheet" href="funded-studio.css?v=15"><script defer src="funded-studio.js?v=15"></script>
 <link rel="stylesheet" href="funded-plans.css?v=19">
-<link rel="stylesheet" href="funded-checkout.css?v=19">
-<link rel="stylesheet" href="funded-experience.css?v=19">
+<link rel="stylesheet" href="funded-checkout.css?v=20">
+<link rel="stylesheet" href="funded-experience.css?v=20">
 <link rel="stylesheet" href="funded-portal.css?v=19">
 <script defer src="funded-finder.js?v=19"></script>
 </head>
@@ -93,10 +95,10 @@
 <section id="plans">
   <h2>Choose your account size</h2>
   <div id="cards"></div>
-  <div class="season-ticket" data-campaign hidden>
+  <a class="season-ticket" data-campaign data-offer href="funded-payment.html" hidden>
     <span><b>30% off on all purchases</b><small>Through 1 Jan 2027 · IST</small></span>
-    <a data-offer-chat target="_blank" rel="noopener">Confirm via WhatsApp ↗</a>
-  </div>
+    <span class="ticket-cta">Choose plan &amp; pay →</span>
+  </a>
   <p class="fo-risk">Daily risk is 5% of your start-of-day balance. The example uses the selected account size.</p>
   <a id="comparePlans" href="funded.html#accounts" target="_blank" rel="noopener">Compare all plans →</a>
 </section>
@@ -111,9 +113,10 @@
     <div id="chosen"></div>
     <div id="limits"></div>
     <a class="summary-terms" href="funded-policies.html#refunds" target="_blank" rel="noopener">Refund conditions →</a>
-    <div class="season-ticket" data-campaign hidden>
-      <span><b>30% off on all purchases</b><small>Through 1 Jan 2027 · IST<br>Confirm the final amount before paying.</small></span>
-      <a data-offer-chat target="_blank" rel="noopener">Confirm via WhatsApp ↗</a>
+    <div id="appliedPrice" aria-live="polite" hidden>
+      <div><span>30% off applied</span><b id="savedUsd"></b></div>
+      <div><span>Deposit due</span><b id="netUsd"></b></div>
+      <p id="priceNote"></p>
     </div>
     <p class="summary-note">Daily risk is based on the start-of-day balance.</p>
     <a class="rules-link" href="funded-policies.html#rules" target="_blank" rel="noopener">Trading rules ↗</a>

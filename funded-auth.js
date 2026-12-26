@@ -9,10 +9,15 @@ const submitButton = el('submit');
 let auth, sdk;
 el('google').onclick=async()=>{if(!auth)return;try{const result=await sdk.signInWithPopup(auth,new sdk.GoogleAuthProvider());await checkVerified(result.user);}catch(e){displayError(e);}};
 const plan = visitor.plan;
+const offerQuery = plan && new URLSearchParams(location.search).get('from') === 'offer' ? '&from=offer' : '';
 if (plan) {
   el('selection').hidden = false;
-  el('selection').textContent = visitor.money(plan) + ' account · ' + visitor.money(plan / 10) + ' deposit';
-  document.querySelector('#access .switch a').search = '?plan=' + plan;
+  FundedOffer.bindExpiry(active => {
+    const {total} = FundedOffer.price(plan, active);
+    el('selection').textContent = visitor.money(plan) + ' account · ' + visitor.money(total) +
+      ' deposit' + (active ? ' · 30% off applied' : '');
+  });
+  document.querySelector('#access .switch a').search = '?plan=' + plan + offerQuery;
 }
 async function checkVerified(user) {
   if(!user)return;
@@ -21,6 +26,10 @@ async function checkVerified(user) {
   statusText.textContent='Verify your email using the link in your inbox, then sign in again.';
 }
 function enterDashboard() {
+  if (offerQuery) {
+    location.replace(FundedOffer.linkFor(plan) + '&resume=1');
+    return;
+  }
   location.replace('funded-dashboard.html' + (plan ? '?plan=' + plan + '#checkout' : ''));
 }
 el('preview').onclick = () => {

@@ -103,8 +103,20 @@ function drawOrders(parent,limit) {
   const rows=sortDate(records.orders).filter(matches).slice(0,limit || records.orders.length);
   grid(parent,['Trader / order','Allocation','Deposit','Status','Submitted','Actions'],rows,(row,cell)=>{
     const t=cell(); traderCell(t,row.uid); node(t,'small',row.id,'muted');
-    node(cell(),'div',currency(row.amount)); const dep=cell(); node(dep,'div',currency(row.amount/10)); badge(dep,row.depositStatus||'unconfirmed');
-    badge(cell(),row.status); node(cell(),'div',date(row.createdAt)); orderActions(cell(),row);
+    node(cell(),'div',currency(row.amount));
+    const dep = cell();
+    const applied = FundedOffer.forOrder(row);
+    const invalid = row.id.startsWith(FundedOffer.prefix) && !applied;
+    node(dep,'div',invalid ? 'Offer expired' : currency(FundedOffer.price(row.amount, applied).total));
+    if (applied) node(dep,'small','30% off applied','muted');
+    badge(dep,row.depositStatus||'unconfirmed');
+    badge(cell(),row.status);
+    node(cell(),'div',date(row.createdAt));
+    const actions = cell();
+    if (!invalid) orderActions(actions,row);
+    else if (row.status === 'pending') {
+      button(actions,'Reject expired request',el=>update('orders',row,{status:'rejected'},d=>d.status==='pending',el),'reject');
+    }
   },'orders');
 }
 function openEditor(title,fields,action,submit='Save') {
