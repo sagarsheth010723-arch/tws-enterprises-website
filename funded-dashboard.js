@@ -141,6 +141,9 @@ function updateOverview() {
   if (!orders.length) add(byId('orders'),'p','Your purchase requests will appear here.');
   for (const order of purchases) {
     const row = add(byId('orders'), 'article', '');
+    const thumbnail = FundedPlans.front(order.amount);
+    thumbnail.setAttribute('aria-hidden','true');
+    row.append(thumbnail);
     const details = add(row, 'div', '');
     add(details, 'small', String(order.status || 'pending'));
     add(details, 'strong', money(order.amount) + ' account');
@@ -235,6 +238,8 @@ function drawPayment() {
   byId('switchOrder').hidden = !order || choices.length < 2;
   byId('gateway').hidden = !eligible(order);
   byId('summary').hidden = !order;
+  const track = document.querySelector('.payment-track');
+  track.hidden = !order;
   const state = byId('paymentState');
   state.replaceChildren();
 
@@ -262,6 +267,32 @@ function drawPayment() {
   reference.className = 'pay-reference';
   add(reference, 'span', 'Order ID');
   add(reference, 'b', order.id);
+  const copy = add(reference, 'button', 'Copy ID');
+  copy.type = 'button';
+  copy.setAttribute('aria-live','polite');
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(order.id);
+      copy.textContent = 'Copied ✓';
+    } catch {
+      copy.textContent = 'Select the ID to copy';
+    }
+  };
+
+  // Deposit confirmation and approval are independent admin actions.
+  const approved = order.status === 'approved';
+  const declined = order.status === 'rejected';
+  const received = order.depositStatus === 'received';
+  const steps = [...track.children];
+  steps[1].textContent = declined ? 'Declined' : approved ? 'Approved' : 'In review';
+  steps[2].textContent = received ? 'Received' : 'Deposit';
+  const complete = [true, approved, received];
+  steps.forEach((step, i) => {
+    step.classList.toggle('cleared', complete[i]);
+    step.classList.toggle('declined', i === 1 && declined);
+    if (!declined && i === complete.indexOf(false)) step.setAttribute('aria-current','step');
+    else step.removeAttribute('aria-current');
+  });
   if (status === 'rejected') add(state, 'a', 'Contact support →').href = '#help';
   if (status === 'approved' && !eligible(order)) add(state, 'a', 'Ask about your deposit →').href = '#help';
   if (status === 'received') add(state, 'a', 'Account & MT5 →').href = '#accounts';
@@ -1115,7 +1146,7 @@ function renderLiveScreen(){
   if(['withdraw','deposit','transactions','alerts','settlement','help'].includes(page)){
     const root=add(card,'div','');root.id='live-records';refreshLiveRecords();return;
   }
-  add(card,'p','No verified trading data available. Broker metrics are awaiting integration.');
+  add(card,'p','No verified trading data available. Check your broker platform for current figures.');
 }
 function renderScreen(){
   if(live){

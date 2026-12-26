@@ -1,20 +1,20 @@
 /* The same allocation artwork travels with the trader from plans to deposit. */
 .fo-wallet, .fo-face, .fo-back {
   --tint: 55 245 162;
-  --twist: 0deg;
+  --gem: 0 0;
   --lift: cubic-bezier(.2, .78, .2, 1);
 }
 :is(.fo-wallet, .fo-face, .fo-back)[data-amount="10000"] {
   --tint: 76 188 255;
-  --twist: 55deg;
+  --gem: 100% 0;
 }
 :is(.fo-wallet, .fo-face, .fo-back)[data-amount="25000"] {
   --tint: 186 142 255;
-  --twist: 135deg;
+  --gem: 0 100%;
 }
 :is(.fo-wallet, .fo-face, .fo-back)[data-amount="40000"] {
   --tint: 255 191 104;
-  --twist: -103deg;
+  --gem: 100% 100%;
 }
 .fo-wallet {
   --label: var(--mute, #b7c8c0);
@@ -160,7 +160,7 @@
 .fo-waves {
   position: absolute;
   right: -14%;
-  bottom: -134%;
+  bottom: -119%;
   width: 158%;
   height: 168%;
   transform: rotate(-18deg);
@@ -169,12 +169,12 @@
 }
 .fo-crystal {
   position: absolute;
-  width: 49%;
+  width: 44%;
   aspect-ratio: 1;
-  right: .2%;
-  top: 6%;
-  background: url(funded-sculpture.webp) center / contain no-repeat;
-  filter: hue-rotate(var(--twist)) saturate(.88);
+  right: 3%;
+  top: 11%;
+  background: url(funded-gems.webp) var(--gem) / 200% 200% no-repeat;
+  filter: saturate(.87);
   mix-blend-mode: screen;
 
 }
@@ -206,7 +206,7 @@
 .fo-platform { bottom: 10.5%; color: rgb(var(--tint)); white-space: pre }
 .fo-pass[data-slot="1"] :is(.fo-amount, .fo-caption, .fo-platform) { left: 39% }
 .fo-pass[data-slot="1"] .fo-mark { left: 36.3% }
-.fo-pass[data-slot="1"] .fo-crystal { right: -30%; opacity: .58 }
+.fo-pass[data-slot="1"] .fo-crystal { right: -31%; opacity: .38 }
 .fo-back {
   transform: rotateY(180deg);
   display: flex;
@@ -362,7 +362,8 @@ body:has(.fo-preview) #selection {
 }
 @keyframes fan-out {
   from { opacity: 0; transform: translate3d(0,18px,-200px) rotateX(28deg) scale(.75) }
-
+}
+@media (prefers-reduced-motion:no-preference) {
   .fo-preview .fo-face { animation: fo-arrive .6s var(--lift) both, fo-drift 6s .6s ease-in-out infinite }
   body:has(.fo-preview) #selection { animation: fo-appear .45s .2s ease-out backwards }
 }

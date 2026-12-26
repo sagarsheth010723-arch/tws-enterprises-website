@@ -7,13 +7,15 @@
 <title>Trader dashboard | FundedOne</title>
 <link rel="stylesheet" href="funded-dashboard.css?v=15">
 <script defer src="funded-session.js?v=15"></script>
-<script defer src="funded-experience.js?v=18"></script>
-<script defer src="funded-plans.js?v=18"></script>
-<script defer src="funded-dashboard.js?v=18"></script>
+<script defer src="funded-experience.js?v=19"></script>
+<script defer src="funded-plans.js?v=19"></script>
+<script defer src="funded-dashboard.js?v=19"></script>
 <link rel="stylesheet" href="funded-studio.css?v=15"><script defer src="funded-studio.js?v=15"></script>
-<link rel="stylesheet" href="funded-plans.css?v=18">
-<link rel="stylesheet" href="funded-checkout.css?v=18">
-<link rel="stylesheet" href="funded-experience.css?v=18">
+<link rel="stylesheet" href="funded-plans.css?v=19">
+<link rel="stylesheet" href="funded-checkout.css?v=19">
+<link rel="stylesheet" href="funded-experience.css?v=19">
+<link rel="stylesheet" href="funded-portal.css?v=19">
+<script defer src="funded-finder.js?v=19"></script>
 </head>
 <body class="portal">
 <p id="loading" role="status">Opening your dashboard…</p>
@@ -23,16 +25,16 @@
   <button id="menu" aria-expanded="false" aria-controls="navigation">Menu ☰</button>
   <nav id="navigation">
 <small>Workspace</small>
-<a href="#overview" data-icon="grid">Overview</a>
-<a href="#accounts" data-icon="wallet">Account &amp; MT5</a>
-<a href="#plans" data-icon="plus">Buy Account</a>
+<a href="#overview" data-icon="grid" data-keywords="home dashboard">Overview</a>
+<a href="#accounts" data-icon="wallet" data-keywords="orders credentials login password server">Account &amp; MT5</a>
+<a href="#plans" data-icon="plus" data-keywords="plans purchase pricing">Buy Account</a>
 <a href="#analytics" data-icon="chart">Analytics</a>
 <a href="#history" data-icon="clock">Trade history</a>
 <a href="#calendar" data-icon="calendar">P&amp;L calendar</a>
 <small>Finance</small>
-<a href="#payment" data-icon="card">Payments</a>
+<a href="#payment" data-icon="card" data-keywords="pay status checkout razorpay">Payments</a>
 <a href="#settlement" data-icon="calendar">Weekly settlement</a>
-<a href="#withdraw" data-icon="arrow">Withdrawals</a>
+<a href="#withdraw" data-icon="arrow" data-keywords="payouts">Withdrawals</a>
 <a href="#deposit" data-icon="bank">Deposit &amp; refund</a>
 <a href="#transactions" data-icon="file">Transactions</a>
 <small>Resources</small>
@@ -45,12 +47,13 @@
 <a href="#bank" data-icon="bank">Bank &amp; UPI</a>
 
 <a href="#settings" data-icon="settings">Settings</a>
-<a href="#help" data-icon="help">Help &amp; tickets</a>
+<a href="#help" data-icon="help" data-keywords="support contact whatsapp">Help &amp; tickets</a>
 <button id="logout" data-icon="exit">Sign out</button>
 </nav></aside>
 <main>
 <header><button id="collapse" data-icon="panel" aria-label="Toggle sidebar"></button>
 <h1 tabindex="-1" id="title">Overview</h1>
+<button class="finder-trigger" type="button" aria-haspopup="dialog" aria-label="Find a page"><span>Find a page</span><kbd>Ctrl K</kbd></button>
 <button id="theme" data-icon="sun" aria-label="Switch theme"></button>
 <a data-icon="bell" href="#alerts" aria-label="Notifications"></a>
 <a href="#profile" class="person"><span id="displayName">Trader</span><span class="avatar">T</span></a></header>
@@ -66,23 +69,34 @@
     <div><small>FundedOne &nbsp; / &nbsp; Trader dashboard</small>
     <h2 id="greeting">Welcome, trader.</h2>
     <p id="intro">Complete your profile, review the rules and choose an account size.</p>
-    <a class="action" href="#plans">Buy Account &nbsp; ↗</a></div>
+    <a class="action" href="#plans">Buy Account &nbsp; →</a></div>
   </div>
   <div class="metrics">
-    <article><span data-icon="wallet">Active accounts</span><strong id="activeCount">0</strong></article>
-    <article><span data-icon="file">Purchase requests</span><strong id="orderCount">0</strong></article>
-    <article><span data-icon="user">Profile completion</span><strong id="progress">0%</strong><progress max="100" value="0"></progress></article>
+    <article><a href="#accounts" aria-label="View trading accounts">→</a><span data-icon="wallet">Active accounts</span><strong id="activeCount">0</strong></article>
+    <article><a href="#accounts" aria-label="View purchases">→</a><span data-icon="file">Purchase requests</span><strong id="orderCount">0</strong></article>
+    <article><a href="#profile" aria-label="Edit profile">→</a><span data-icon="user">Profile completion</span><strong id="progress">0%</strong><progress max="100" value="0"></progress></article>
   </div>
+  <div class="overview-tools">
   <article class="latest-purchase"><h2>Latest purchase</h2><p id="latestOrder">Loading purchase requests…</p><a id="latestPayment" href="#payment" hidden>View payment →</a>
   <a href="#accounts">Account &amp; purchase history →</a></article>
+  <article class="shortcuts">
+    <h2>Quick access</h2>
+    <div>
+      <a href="#payment" data-icon="card">Payments</a>
+      <a href="#bank" data-icon="bank">Bank &amp; UPI</a>
+      <a href="#settlement" data-icon="calendar">Settlement</a>
+      <a href="#help" data-icon="help">Support</a>
+    </div>
+  </article>
+  </div>
 </section>
 <section id="plans">
   <h2>Choose your account size</h2>
   <div id="cards"></div>
   <div class="season-ticket" data-campaign hidden>
-  <span><b>30% off on all purchases</b><small>Through 1 Jan 2027 · IST</small></span>
-  <a data-offer-chat target="_blank" rel="noopener">Confirm offer ↗</a>
-</div>
+    <span><b>30% off on all purchases</b><small>Through 1 Jan 2027 · IST</small></span>
+    <a data-offer-chat target="_blank" rel="noopener">Confirm via WhatsApp ↗</a>
+  </div>
   <p class="fo-risk">Daily risk is 5% of your start-of-day balance. The example uses the selected account size.</p>
   <a id="comparePlans" href="funded.html#accounts" target="_blank" rel="noopener">Compare all plans →</a>
 </section>
@@ -96,10 +110,11 @@
     <div class="heading"><h2>Account summary</h2><a href="#plans" id="changePlan">Change plan</a></div>
     <div id="chosen"></div>
     <div id="limits"></div>
+    <a class="summary-terms" href="funded-policies.html#refunds" target="_blank" rel="noopener">Refund conditions →</a>
     <div class="season-ticket" data-campaign hidden>
-  <span><b>30% off on all purchases</b><small>Through 1 Jan 2027 · IST</small></span>
-  <a data-offer-chat target="_blank" rel="noopener">Confirm offer ↗</a>
-</div>
+      <span><b>30% off on all purchases</b><small>Through 1 Jan 2027 · IST<br>Confirm the final amount before paying.</small></span>
+      <a data-offer-chat target="_blank" rel="noopener">Confirm via WhatsApp ↗</a>
+    </div>
     <p class="summary-note">Daily risk is based on the start-of-day balance.</p>
     <a class="rules-link" href="funded-policies.html#rules" target="_blank" rel="noopener">Trading rules ↗</a>
   </article>
@@ -113,15 +128,18 @@
   </div>
   <div id="fieldProgress" aria-hidden="true"></div>
   <div class="fields">
+    <h3>Contact details</h3>
     <label>Full name<input required name="fullName" maxlength="80" pattern=".*\S.*"></label>
     <label>Contact email<input required type="email" name="email" maxlength="254"></label>
     <label>Contact number<input required type="tel" name="phone" placeholder="+91 98765 43210" maxlength="24"></label>
     <label>Date of birth (18+)<input required type="date" name="dob" min="1900-01-01"></label>
+    <h3>Residential address</h3>
     <label class="wide">Street address<input required name="address" maxlength="190" pattern=".*\S.*"></label>
     <label>City<input required name="city" maxlength="80" pattern=".*\S.*"></label>
     <label>State / Region<input required name="state" maxlength="80" pattern=".*\S.*"></label>
     <label>ZIP / Postal code<input required name="zip" pattern="[a-zA-Z0-9][a-zA-Z0-9 \x2d]{1,11}"></label>
     <label>Country<input required name="country" maxlength="80" pattern=".*\S.*"></label>
+    <h3>Background</h3>
     <label>Trading experience<select required name="experience"><option value="">Select experience</option><option>New trader</option><option>Under 1 year</option><option>1–3 years</option><option>3–5 years</option><option>Over 5 years</option></select></label>
     <label>Profession<input required name="profession" maxlength="80" pattern=".*\S.*"></label>
   </div>
@@ -158,6 +176,9 @@
     <div class="heading"><h2>Payment details</h2><a href="#accounts">All orders →</a></div>
     <label id="switchOrder" hidden>Purchase request<select id="orderSelect"></select></label>
     <div id="paymentState" data-glass role="status"></div>
+    <ol class="payment-track" hidden aria-label="Request status">
+      <li>Submitted</li><li>Approval</li><li>Deposit</li>
+    </ol>
     <div id="gateway" hidden>
       <div class="gateway-heading"><h3>Razorpay</h3><span>Test mode</span></div>
       <p>Simulated payment only. A test does not pay the deposit or activate MT5.</p>

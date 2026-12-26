@@ -4,6 +4,7 @@ const FundedOffer = (() => {
   // Valid through the entire final day in India, wherever the visitor is located.
   const end = Date.parse('2027-01-02T00:00:00+05:30');
   const dialog = document.getElementById('newYear');
+  const ribbon = document.getElementById('ribbonTime');
   const digits = dialog?.querySelectorAll('time b');
   const sections = document.querySelectorAll('[data-campaign]');
   let timer;
@@ -25,16 +26,20 @@ const FundedOffer = (() => {
       if (dialog?.open) dialog.close();
       return;
     }
-    if (dialog?.open) {
+    if (dialog?.open || ribbon) {
       const seconds = Math.ceil(remaining / 1000);
       const units = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24,
         Math.floor(seconds / 60) % 60, seconds % 60];
+      if (ribbon) {
+        const [days,hours,minutes,secondsLeft] = units.map(n => String(n).padStart(2,'0'));
+        ribbon.textContent = days + 'd  ' + hours + 'h  ' + minutes + 'm  ' + secondsLeft + 's';
+      }
       digits.forEach((digit, i) => {
         const next = String(units[i]).padStart(2, '0');
         if (digit.textContent !== next) digit.textContent = next;
       });
     }
-    timer = setTimeout(update, Math.min(remaining, dialog?.open ? 1000 : 60000));
+    timer = setTimeout(update, Math.min(remaining, dialog?.open || ribbon ? 1000 : 60000));
   }
 
   if (sections.length) {
@@ -59,7 +64,7 @@ const FundedOffer = (() => {
       dialog.querySelector('.explore').onclick = () => dialog.close();
       dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
       dialog.onclose = update;
-      if (!location.hash || location.hash === '#overview') open();
+
     }
     update();
   }
@@ -114,7 +119,7 @@ const FundedOffer = (() => {
     try { light = localStorage.getItem('fo-theme') === 'light'; } catch {}
     function sync() {
       root.classList.toggle('day', light);
-      modeButton.textContent = light ? '☾' : '☀';
+      modeButton.textContent = light ? '☾' : '☼';
       modeButton.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
     }
     modeButton.onclick = () => {

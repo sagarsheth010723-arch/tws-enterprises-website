@@ -171,112 +171,12 @@ html:has(#newYear[open]) { overflow: hidden }
   #newYear time { margin-block: 13px }
 }
 
-/* Programme landing page */
-:root:not(.day) .landing { background: #030a09; --mint: #83ffbe; --mute: #adbfbb }
-:root:not(.day) :is(.landing .bar,.auth-page header,.rulebook header) {
-  border-color: #a0ffd836;
-  background: linear-gradient(120deg,#10261efa,#061311ea);
-  color: #f4fff8;
-  box-shadow: 0 12px 52px #00130e50, inset 0 1px #dbfff221;
+:root:not(.day) :is(.auth-page header,.rulebook header) {
+  border-color:#a0ffd836;
+  background:linear-gradient(120deg,#10261efa,#061311ea);
+  color:#f4fff8;
 }
-:root:not(.day) .landing .bar .brand { mix-blend-mode: normal }
 :root:not(.day) .foBrand img, .portal.night .brand img { filter: brightness(0) invert(1) }
-:root:not(.day) .landing .bar nav { background: #01100ec9; border-color: #edfff511; color: #d5e7df }
-:root:not(.day) .bar nav a:hover { background: #97ffc523; color: #aeffd2 }
-:root:not(.day) .bar nav a[aria-current] { color: #86ffbf; background: #123e2f }
-:root:not(.day) .bar .access .btn { background: #93ffc7; color: #001d16 }
-:root:not(.day) .bar :is(#appearance,#menu) { background: #ccfff312; color: #daffe9 }
-:root:not(.day) .landing .bar :focus-visible { outline-color: #9bffcc }
-:root:not(.day) .landing .hero {
-  background: radial-gradient(ellipse at 72% 39%,#054835 1%,#03221c 29%,transparent 62%),#020907;
-}
-.landing .hero .scene .prism { border-radius: 22px }
-.landing .intro .actions { animation: rise-in .8s .25s var(--spring) backwards }
-.landing .intro h1 { animation: rise-in .85s var(--spring) backwards }
-.landing .intro h1 span { background-size: 210% 100%; animation: foil 10s ease-in-out infinite alternate }
-.landing .btn { background-image: linear-gradient(116deg,#c2ffce,#78ffb9 55%,#41e69a); color:#052016 }
-.landing .bar .btn { background-image: none; color: white }
-.landing .intro .mini-offer {
-  padding: 7px 13px;
-  background: #8fffbe0d;
-  border: 1px solid #89ffc849;
-  border-radius: 30px;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 13px;
-  font-weight: 590;
-  color: var(--mint);
-}
-.day .landing .intro .mini-offer { background: #d6ffe8; border-color: #61c59b }
-.landing .intro .mini-offer::before {
-  content: ""; width: 7px; height: 7px; background: currentColor;
-  border-radius: 50%; box-shadow: 0 0 9px currentColor;
-  animation: breathe 1.6s ease-in-out infinite;
-}
-.landing .intro .mini-offer span { font: 16px Arial }
-[data-new-year] .landing .hero .kicker { display: none }
-[data-new-year] .landing .hero .intro p::after { content: " Programme preview."; font-size: .88em }
-.landing .offer {
-  position: relative;
-  isolation: isolate;
-  margin: 26px auto 16px;
-  padding: 23px 4% 23px clamp(110px,12vw,158px);
-  min-height: 123px;
-  color: white;
-  background: radial-gradient(ellipse at 6% 40%,#15704666,transparent 54%), linear-gradient(115deg,#09271c,#041612);
-  border-color: #78e0a851;
-}
-.landing .offer::before {
-  content: ""; position: absolute; inset: -11% auto -10% 0; width: clamp(110px,12vw,158px);
-  background: url(funded-gift.webp) center/contain no-repeat;
-  mix-blend-mode: screen; animation: hover-in-air 5s infinite ease-in-out;
-}
-.landing .offer p { color: #c4dfd0; font-size: 13px }
-.landing .offer strong { font-size: clamp(19px,2vw,28px); letter-spacing: -.04em }
-:root:not(.day) .landing .stats div, :root:not(.day) .landing .steps div, :root:not(.day) .landing .docs a {
-  background: radial-gradient(ellipse at var(--x,90%) var(--y,18%),#10534366,transparent 82%),linear-gradient(128deg,#102520,#071513);
-  border-color: #afffe21f;
-}
-.landing .steps > div:nth-child(2), .landing .docs a:nth-child(3n+2) { transition-delay: 0s,0s,0s,.07s,.07s }
-.landing .steps > div:nth-child(3), .landing .docs a:nth-child(3n) { transition-delay: 0s,0s,0s,.14s,.14s }
-.landing #rules .rulelist div {
-  position: relative;
-  overflow: hidden;
-  padding: 17px 20px;
-  border-radius: 15px;
-  border: 1px solid var(--line);
-  font-size: 13px;
-}
-.landing #rules .rulelist b { color: var(--mint) }
-.landing .reward { perspective: 900px }
-.landing .receipt {
-  transform: rotateY(var(--turn,-4deg)) rotateX(var(--lean,2deg));
-  transition: transform .45s var(--spring);
-  background: radial-gradient(ellipse at var(--hot-x,100%) var(--hot-y,0%),#84ffcb18,transparent 65%),#091b15;
-  box-shadow: 0 26px 54px #010e0938;
-}
-.day .landing .receipt { background-color: white }
-.landing .receipt .row:last-of-type { border-top: 1px dashed var(--line) }
-.landing .filters button { padding-inline: 18px }
-.landing #faq details { padding-inline: 10px; transition: background-color .32s, opacity .46s, translate .46s }
-.landing #faq details[open] { padding-inline: 20px; background: #69ffb80d; border-radius: 14px }
-.landing #faq details[open] p { animation: rise-in .38s var(--spring) }
-.landing .docs b::after { transition: translate .2s }
-.landing .docs a:hover b::after { translate: 3px -3px }
-@media (max-width: 1210px) {
-  :root:not(.day) .landing .bar nav.open { background: #061711; border: 1px solid #cfffdf33 }
-}
-@media (max-width:720px) {
-  .landing .offer { padding: 20px; gap: 15px }
-  .landing .offer::before { inset: 10px auto auto 8px; width: 75px; height: 88px }
-  .landing .offer > div { padding-left: 67px }
-  .landing .offer p { line-height:1.4; font-size:12px }
-  .landing .offer .btn { padding: 12px }
-  .landing .hero .scene .prism { border-radius: 14px }
-  .landing #rules .rulelist div { padding: 12px }
-}
-
 /* Sign-in and policy reader */
 [data-mode] {
   border: 1px solid #aaffdc35; margin-left: auto; margin-right: 18px;
@@ -297,6 +197,7 @@ html:has(#newYear[open]) { overflow: hidden }
 }
 .auth-page header a, .rulebook header a { color: inherit; font-weight: 600 }
 .auth-page .visual { isolation: isolate }
+.auth-page main { overflow:clip; overflow-clip-margin:18px }
 .auth-page .visual::before {
   background: repeating-radial-gradient(ellipse,#afffdf36 0 1px,transparent 1.5px 18px);
   mask-image: radial-gradient(ellipse,#000 25%,transparent 71%);
