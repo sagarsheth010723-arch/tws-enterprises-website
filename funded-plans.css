@@ -1,0 +1,384 @@
+/* The same allocation artwork travels with the trader from plans to deposit. */
+.fo-wallet, .fo-face, .fo-back {
+  --tint: 55 245 162;
+  --twist: 15deg;
+  --lift: cubic-bezier(.2, .78, .2, 1);
+}
+:is(.fo-wallet, .fo-face, .fo-back)[data-amount="10000"] {
+  --tint: 76 188 255;
+  --twist: 79deg;
+}
+:is(.fo-wallet, .fo-face, .fo-back)[data-amount="25000"] {
+  --tint: 186 142 255;
+  --twist: 157deg;
+}
+:is(.fo-wallet, .fo-face, .fo-back)[data-amount="40000"] {
+  --tint: 255 191 104;
+  --twist: -74deg;
+}
+.fo-wallet {
+  --label: var(--mute, #b7c8c0);
+  --edge: #f3fff624;
+  --glass: #101915db;
+  --hover: #ffffff10;
+  --press: #94ffb6;
+  --on-press: #022912;
+  position: relative;
+  isolation: isolate;
+  container: wallet / inline-size;
+  width: 100%;
+  color: #f5fff8;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.day .fo-wallet, body:not(.night) #cards .fo-wallet {
+  --label: #4b6259;
+  --edge: #152e231f;
+  --glass: #ffffffed;
+  --hover: #d8f1e6;
+  --press: #066643;
+  --on-press: #fff;
+  color: #10271f;
+}
+.fo-stage {
+  isolation: isolate;
+  position: relative;
+  perspective: 1500px;
+  display: grid;
+  place-items: center;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  padding: 26px 0 32px;
+  overflow: clip;
+  border-radius: 28px;
+  cursor: grab;
+}
+.fo-stage::before, .fo-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.fo-stage::before {
+  background: radial-gradient(ellipse 50% 68% at 50% 54%, rgb(var(--tint) / .27), transparent);
+}
+.fo-stage::after {
+  background: radial-gradient(currentColor .7px, transparent 1px) 50% 50% / 11px 11px;
+  mask-image: radial-gradient(ellipse, black 40%, transparent 78%);
+  opacity: .13;
+}
+.fo-pass {
+  padding: 0;
+  grid-area: 1 / 1;
+  width: min(43%, 490px);
+  aspect-ratio: 1.78;
+  display: block;
+  position: relative;
+  border-radius: 5.2% / 9.25%;
+  cursor: inherit;
+  border: 0;
+  touch-action: pan-y pinch-zoom;
+  transform: translate3d(var(--drag, 0px), 0, 0);
+  transform-style: preserve-3d;
+  transition: transform .56s var(--lift), opacity .35s, filter .4s;
+  -webkit-tap-highlight-color: transparent;
+}
+.fo-pass[data-slot="0"] {
+  z-index: 2;
+  cursor: pointer;
+  transform: translate3d(var(--drag, 0px),0,0) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+}
+.fo-pass[data-slot="-1"], .fo-pass[data-slot="1"] {
+  --dir: 1;
+  transform: translate3d(calc(var(--dir) * 72% + var(--drag, 0px)), 0, -125px)
+             rotateY(calc(var(--dir) * -29deg)) scale(.89);
+  opacity: .83;
+  filter: saturate(.88) brightness(.84);
+  z-index: 1;
+}
+.fo-pass[data-slot="-1"] { --dir: -1 }
+.fo-pass[data-slot="-2"] {
+  opacity: 0;
+  transform: translateZ(-380px) scale(.7);
+  pointer-events: none;
+}
+.fo-stage.is-dragging .fo-pass { transition: none; cursor: grabbing }
+.fo-pass:focus-visible, .fo-wallet :focus-visible { outline-offset: 4px }
+.fo-turn {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  display: block;
+  transform-style: preserve-3d;
+  transition: transform .62s var(--lift);
+}
+.fo-pass.is-back .fo-turn { transform: rotateY(180deg) }
+.fo-face, .fo-back {
+  container-type: inline-size;
+  position: relative;
+  display: block;
+  isolation: isolate;
+  text-align: left;
+  aspect-ratio: 1.78;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 5.2% / 9.25%;
+  color: white;
+  border: 1px solid rgb(var(--tint) / .64);
+  background:
+    radial-gradient(ellipse 72% 86% at 86% 120%, rgb(var(--tint) / .52), transparent),
+    radial-gradient(ellipse 82% 110% at 2% -12%, rgb(var(--tint) / .35), transparent),
+    linear-gradient(124deg, #04100f 35%, #101e1f 66%, #060b0f 98%);
+  box-shadow: inset 0 1px 1px #fff7, inset 0 -1px 0 #0009, 0 2px 0 rgb(var(--tint) / .7),
+    0 4px 0 #10201b, 0 14px 25px -10px #030c0b69;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.fo-pass .fo-face, .fo-pass .fo-back { position: absolute; inset: 0; height: 100%; pointer-events: none }
+.fo-face::before, .fo-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.fo-face::before {
+  background: linear-gradient(112deg, transparent 42%, #fff1 55%, transparent 72%),
+              repeating-linear-gradient(155deg, #ffffff04 0 1px, transparent 1px 3px);
+}
+.fo-pass[data-slot="0"] .fo-face::before {
+  background: radial-gradient(ellipse 42% 70% at var(--glint-x, 68%) var(--glint-y, -5%), #ffffff24, transparent),
+              repeating-linear-gradient(155deg, #ffffff04 0 1px, transparent 1px 3px);
+}
+.fo-face::after {
+  background: linear-gradient(115deg, transparent 32%, #ffffff21 48%, #ffffff08 53%, transparent 64%);
+  transform: translateX(-125%);
+}
+.fo-waves {
+  position: absolute;
+  right: -24%;
+  bottom: -115%;
+  width: 158%;
+  height: 168%;
+  transform: rotate(-18deg);
+  background: repeating-radial-gradient(ellipse, transparent 0 1.3cqw, rgb(var(--tint) / .51) 1.4cqw, transparent 1.58cqw);
+  mask-image: linear-gradient(78deg, transparent 30%, black 61%, transparent);
+}
+.fo-crystal {
+  position: absolute;
+  width: 60%;
+  aspect-ratio: 1;
+  right: -8%;
+  top: 3%;
+  background: var(--emblem, url(funded-emblem.webp)) center / contain no-repeat;
+  filter: hue-rotate(var(--twist)) saturate(.8);
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(black 72%, transparent 76%);
+}
+.fo-mark, .fo-amount, .fo-caption, .fo-platform {
+  position: absolute;
+  left: 7%;
+  display: block;
+  line-height: 1.12;
+}
+.fo-mark {
+  width: 36%;
+  height: auto;
+  top: 10%;
+  left: 4.3%;
+  filter: brightness(0) invert(1);
+}
+.fo-amount { top: 48%; font-size: 10.9cqw; font-weight: 620; letter-spacing: -.064em }
+.fo-platform, .fo-caption { font-size: 2.85cqw; font-weight: 550; letter-spacing: .12em; text-transform: uppercase }
+.fo-caption { top: 39%; color: #d1dedb }
+.fo-platform { bottom: 10.5%; color: rgb(var(--tint)); white-space: pre }
+.fo-pass[data-slot="1"] :is(.fo-amount, .fo-caption, .fo-platform) { left: 39% }
+.fo-pass[data-slot="1"] .fo-mark { left: 36.3% }
+.fo-pass[data-slot="1"] .fo-crystal { right: -28%; opacity: .6 }
+.fo-back {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-inline: 7%;
+}
+.fo-back-title { font-size: 6cqw; letter-spacing: -.04em; color: rgb(var(--tint)); margin-bottom: 2.8cqw }
+.fo-back .fo-limit, .fo-summary .fo-limit {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 2cqw;
+  border-top: 1px solid #ffffff26;
+  gap: 8px;
+}
+.fo-back .fo-label { font-size: 3.8cqw; font-weight: 450; color: #f4fff9 }
+.fo-back .fo-value { font-size: 4.4cqw }
+.fo-hint { display: block; margin: -7px 0 14px; font-size: 12px; color: var(--label) }
+.fo-switch, .fo-tabs { display: flex; align-items: center; justify-content: center; gap: 14px }
+.fo-tabs, .fo-nav {
+  background: var(--glass);
+  border-radius: 50px;
+  border: 1px solid var(--edge);
+  color: inherit;
+  box-shadow: 0 4px 14px #071c1010;
+}
+.fo-nav {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  font: 24px/1 Arial, sans-serif;
+  padding: 0;
+  flex-shrink: 0;
+}
+.fo-tabs { position: relative; padding: 4px; gap: 0; isolation: isolate; width: min(445px, 71%) }
+.fo-tabs::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc(25% - 2px);
+  border-radius: inherit;
+  background: var(--press);
+  z-index: -1;
+  transform: translateX(calc(var(--selected) * 100%));
+  transition: transform .39s var(--lift);
+}
+.fo-wallet .fo-tab {
+  flex: 1;
+  letter-spacing: -.02em;
+  font-weight: 600;
+  font-size: 14px;
+  color: inherit;
+  border-radius: 30px;
+  background: transparent;
+  border: 0;
+  min-height: 38px;
+  padding: 0;
+  transition: color .28s;
+  white-space: nowrap;
+}
+.fo-wallet .fo-tab[aria-pressed="true"] { color: var(--on-press) }
+.fo-quote {
+  display: flex;
+  gap: 20px;
+  padding: 22px 24px;
+  align-items: center;
+  max-width: 960px;
+  margin: 24px auto 0;
+  text-align: left;
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  box-shadow: 0 16px 36px -24px #0c311a38;
+}
+.fo-prices { flex: 1 }
+.fo-prices .fo-metrics { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)) }
+.fo-prices .fo-limit { padding: 0 8%; border-left: 1px solid var(--edge) }
+.fo-prices .fo-limit:first-child { border-left: none; padding-left: 0 }
+.fo-label, .fo-value { display: block }
+.fo-label { font-size: 13px; font-weight: 480; color: var(--label) }
+.fo-percent { font-size: .92em; color: inherit }
+.fo-value { font-size: 24px; line-height: 1.18; font-weight: 620; letter-spacing: -.04em; margin-top: 4px }
+.fo-buy {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 25px;
+  color: var(--on-press);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -.025em;
+  background: var(--press);
+  border-radius: 30px;
+  border: 0;
+  position: relative;
+  overflow: hidden;
+  transition: transform .25s var(--lift), box-shadow .25s;
+}
+.fo-buy:hover { text-decoration: none; transform: translateY(-2px); color: var(--on-press); box-shadow: 0 6px 20px #00bd643b }
+.fo-buy::after { content: "→"; font: 22px/1 Arial; margin-left: 24px; transition: transform .24s }
+.fo-buy:hover::after { transform: translateX(4px) }
+.fo-nav:hover { color: inherit; background: var(--hover); transform: scale(1.05) }
+.fo-nav:active, .fo-buy:active { transform: scale(.96) }
+.fo-risk { color: var(--muted, var(--mute)); font-size: 13px; line-height: 1.5; text-align: center; margin: 15px auto }
+.visual.fo-preview {
+  --angle: -6deg;
+  min-width: 0;
+  max-width: 545px;
+  margin-inline: auto;
+}
+.signup .visual.fo-preview { --angle: 6deg }
+.visual.fo-preview::before { inset: -27% -5% }
+.fo-preview .fo-face { transform: rotateY(var(--angle)) rotateZ(-2deg); box-shadow: 0 20px 70px #0007 }
+body:has(.fo-preview) #selection {
+  background: #94ffb60c;
+  border: 1px solid #94ffb628;
+  border-radius: 12px;
+  font-size: 14px;
+  padding: 10px 14px;
+}
+@media (max-width: 760px) {
+  .visual.fo-preview { width: min(52vw, 220px); margin: 10px auto 20px }
+  body:has(.fo-preview) #selection { font-size: 13px }
+}
+@media (hover: hover) {
+  .fo-pass[data-slot="-1"]:hover, .fo-pass[data-slot="1"]:hover { opacity: 1; filter: brightness(1.06) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fo-pass :is(.fo-mark, .fo-amount, .fo-caption, .fo-platform) {
+    transition: left .5s var(--lift), opacity .24s, visibility .24s;
+  }
+  .fo-pass .fo-crystal { transition: right .5s var(--lift), opacity .34s }
+  .fo-pass[data-slot="0"] .fo-face::after, .fo-summary .fo-face::after, .fo-preview .fo-face::after { animation: fo-sweep 4.8s .25s ease-in-out infinite }
+  .fo-pass[data-slot="0"] .fo-crystal { animation: fo-hover 5.5s infinite ease-in-out }
+  .fo-pass[data-slot="0"] .fo-waves { animation: fo-tide 8s ease-in-out infinite alternate }
+  .fo-wallet { animation: fo-appear .6s var(--lift) both }
+  .fo-preview .fo-face { animation: fo-arrive .6s var(--lift) both, fo-drift 6s .6s ease-in-out infinite }
+  body:has(.fo-preview) #selection { animation: fo-appear .45s .2s ease-out backwards }
+}
+@keyframes fo-arrive { from { opacity: 0; scale: .86; rotate: -7deg } }
+@keyframes fo-drift { 50% { transform: translateY(-9px) rotateY(calc(-1 * var(--angle))) rotateZ(1deg) } }
+@keyframes fo-sweep { 0% { transform: translateX(-125%) } 38%, 100% { transform: translateX(125%) } }
+@keyframes fo-hover { 50% { transform: translateY(-2.4%) rotateY(11deg) } }
+@keyframes fo-tide { to { transform: translate(5%,-3%) rotate(-27deg) } }
+@keyframes fo-appear { from { opacity: 0; transform: translateY(14px) } }
+@container wallet (max-width: 860px) {
+  .fo-pass:not([data-slot="0"]) :is(.fo-mark, .fo-caption, .fo-amount, .fo-platform) { opacity: 0; visibility: hidden }
+  .fo-pass[data-slot="1"] .fo-crystal { right: 42% }
+  .fo-quote { padding: 18px; gap: 15px }
+  .fo-buy { padding-inline: 18px; font-size: 14px }
+  .fo-buy::after { margin-left: 13px }
+  .fo-prices .fo-limit { padding: 0 9px }
+  .fo-prices .fo-label { font-size: 12px }
+  .fo-prices .fo-value { font-size: 21px }
+  .fo-pass { width: 51% }
+}
+@container wallet (max-width: 705px) {
+  .fo-pass { width: 66% }
+  .fo-quote { flex-direction: column; align-items: stretch; gap: 18px }
+  .fo-prices .fo-metrics { text-align: center }
+  .fo-prices .fo-limit { padding: 0 4px }
+  .fo-prices .fo-percent { display: block }
+  .fo-buy { min-height: 48px }
+  .fo-switch { gap: 7px }
+  .fo-tabs { flex: 1; max-width: 410px }
+}
+@container wallet (max-width: 490px) {
+  .fo-stage { padding-block: 18px 27px }
+  .fo-pass { width: 82% }
+  .fo-nav { width: 36px; height: 40px; font-size: 20px }
+  .fo-tabs { padding: 3px }
+  .fo-tabs::before { inset: 3px auto 3px 3px; width: calc(25% - 1.5px) }
+  .fo-wallet .fo-tab { font-size: clamp(10px, 3.25cqw, 14px); min-height: 36px }
+  .fo-quote { margin-top: 18px; padding: 17px 9px 11px; border-radius: 18px }
+  .fo-quote .fo-buy { margin-inline: 3px }
+  .fo-prices .fo-label { font-size: clamp(10px, 3.2cqw, 13px) }
+  .fo-prices .fo-value { font-size: 18px }
+  .fo-switch { gap: 4px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fo-wallet *, .fo-wallet ::before, .fo-wallet ::after { transition: none !important; animation: none !important }
+}

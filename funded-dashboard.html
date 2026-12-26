@@ -7,8 +7,12 @@
 <title>Trader dashboard | FundedOne</title>
 <link rel="stylesheet" href="funded-dashboard.css?v=15">
 <script defer src="funded-session.js?v=15"></script>
-<script defer src="funded-dashboard.js?v=16-payment-test"></script>
-<link rel="stylesheet" href="funded-studio.css?v=15"><script defer src="funded-studio.js?v=15"></script></head>
+<script defer src="funded-plans.js?v=17"></script>
+<script defer src="funded-dashboard.js?v=17"></script>
+<link rel="stylesheet" href="funded-studio.css?v=15"><script defer src="funded-studio.js?v=15"></script>
+<link rel="stylesheet" href="funded-plans.css?v=17">
+<link rel="stylesheet" href="funded-checkout.css?v=17">
+</head>
 <body>
 <p id="loading" role="status">Opening your dashboard…</p>
 <div id="workspace" hidden>
@@ -24,6 +28,7 @@
 <a href="#history" data-icon="clock">Trade history</a>
 <a href="#calendar" data-icon="calendar">P&amp;L calendar</a>
 <small>Finance</small>
+<a href="#payment" data-icon="card">Payments</a>
 <a href="#settlement" data-icon="calendar">Weekly settlement</a>
 <a href="#withdraw" data-icon="arrow">Withdrawals</a>
 <a href="#deposit" data-icon="bank">Deposit &amp; refund</a>
@@ -49,6 +54,9 @@
 <a href="#profile" class="person"><span id="displayName">Trader</span><span class="avatar">T</span></a></header>
 <div class="notice"><select aria-label="Preview account state" id="mode"><option value="active">Demo · Active</option><option value="new">Demo · New trader</option><option value="locked">Demo · Locked</option></select><span>Secure portal · Payments require manual confirmation.</span></div>
 <p id="message" role="status"></p>
+<ol id="flow" aria-label="Account purchase" hidden>
+  <li>Plan</li><li>Details</li><li>Review</li><li>Payment</li>
+</ol>
 <section id="screen"></section>
 <section id="overview">
   <div class="hero">
@@ -63,24 +71,36 @@
     <article><span data-icon="file">Purchase requests</span><strong id="orderCount">0</strong></article>
     <article><span data-icon="user">Profile completion</span><strong id="progress">0%</strong><progress max="100" value="0"></progress></article>
   </div>
-  <article class="latest-purchase"><h2>Latest purchase</h2><p id="latestOrder">Loading purchase requests…</p><a href="#accounts">View account &amp; purchase history →</a></article>
+  <article class="latest-purchase"><h2>Latest purchase</h2><p id="latestOrder">Loading purchase requests…</p><a id="latestPayment" href="#payment" hidden>View payment →</a>
+  <a href="#accounts">Account &amp; purchase history →</a></article>
 </section>
 <section id="plans">
-  <div class="heading"><h2>Account plans</h2><a href="funded.html#accounts" target="_blank" rel="noopener">Compare plans ↗</a></div>
+  <h2>Choose your account size</h2>
   <div id="cards"></div>
-  <p>All amounts in USD. Daily risk is 5% of the start-of-day balance. The overall loss limit is 20% of the allocation.</p>
+  <p class="fo-risk">Daily risk is 5% of your start-of-day balance. The example uses the selected account size.</p>
+  <a id="comparePlans" href="funded.html#accounts" target="_blank" rel="noopener">Compare all plans →</a>
 </section>
 <section id="accounts" hidden>
   <div id="accountBody"></div>
   <h2>Purchase history</h2><div id="orders"></div>
 </section>
+<div id="purchase">
 <section id="summary" hidden>
-  <article><div class="heading"><h2 id="chosen"></h2><a href="#plans">Change plan</a></div><div id="limits"></div></article>
+  <article class="fo-summary">
+    <div class="heading"><h2>Account summary</h2><a href="#plans" id="changePlan">Change plan</a></div>
+    <div id="chosen"></div>
+    <div id="limits"></div>
+    <p class="summary-note">Daily risk is based on the start-of-day balance.</p>
+    <a class="rules-link" href="funded-policies.html#rules" target="_blank" rel="noopener">Trading rules ↗</a>
+  </article>
 </section>
 <section id="details" hidden>
 <form id="personal" autocomplete="off">
   
-  <h2>Personal details</h2>
+  <div class="heading">
+    <h2>Personal details</h2>
+    <span id="fieldCount"></span>
+  </div>
   <div class="fields">
     <label>Full name<input required name="fullName" maxlength="80" pattern=".*\S.*"></label>
     <label>Contact email<input required type="email" name="email" maxlength="254"></label>
@@ -115,13 +135,33 @@
 <section id="review" hidden>
   <article><div class="heading"><h2>Review your details</h2><a href="#checkout">Edit details</a></div>
   <dl id="info"></dl>
-  <p>The deposit does not cap losses. Review the <a href="funded-policies.html#terms" target="_blank" rel="noopener">programme terms</a>, <a href="funded-policies.html#refunds" target="_blank" rel="noopener">refunds</a> and <a href="funded-policies.html#risk" target="_blank" rel="noopener">risk disclosure</a>.</p>
-  <p>Submit a purchase request. No payment is collected online. Our team will confirm the next steps.</p>
+  <p class="risk-note">The deposit does not cap losses. Review the <a href="funded-policies.html#terms" target="_blank" rel="noopener">programme terms</a>, <a href="funded-policies.html#refunds" target="_blank" rel="noopener">refunds</a> and <a href="funded-policies.html#risk" target="_blank" rel="noopener">risk disclosure</a>.</p>
+  <p>Your request goes to the team for approval. Submitting it does not charge you.</p>
   <form id="accept">
 <label><input required type="checkbox"> I have reviewed the <a target="_blank" href="funded-policies.html#rules">trading rules</a>, risk disclosure and programme terms.</label>
 <label><input required type="checkbox"> I confirm that my details are accurate and I am at least 18 years old.</label>
 <button class="action" id="confirm">Submit purchase request</button></form></article>
 </section>
+<section id="payment" hidden aria-label="Payment details">
+  <article>
+    <div class="heading"><h2>Payment details</h2><a href="#accounts">All orders →</a></div>
+    <label id="switchOrder" hidden>Purchase request<select id="orderSelect"></select></label>
+    <div id="paymentState" role="status"></div>
+    <div id="gateway" hidden>
+      <div class="gateway-heading"><h3>Razorpay</h3><span>Test mode</span></div>
+      <p>Simulated payment only. A test does not pay the deposit or activate MT5.</p>
+      <div id="quote" hidden>
+        <span>Test amount in INR</span><strong id="inr"></strong><span id="rate"></span>
+      </div>
+      <p id="testMessage" role="status"></p>
+      <div class="buttons">
+        <button type="button" class="action" id="payTest">Prepare test checkout</button>
+        <button type="button" id="checkTest">Check test payment</button>
+      </div>
+    </div>
+  </article>
+</section>
+</div>
 <footer><a href="funded.html">← FundedOne</a><a href="FundedOne-Trading-Rules-and-Terms.pdf" download>Download rules (PDF) ↓</a></footer>
 </main>
 <div class="dock" role="navigation" aria-label="Quick access">

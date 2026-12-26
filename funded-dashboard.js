@@ -7,7 +7,7 @@ const titles = {
   analytics:'Analytics', history:'Trade history', calendar:'P&L calendar', settlement:'Weekly settlement',
   withdraw:'Withdrawals', deposit:'Deposit & refund', transactions:'Transactions', docs:'Documents',
   rules:'Rule monitor',cert:'Certificates',kyc:'Verification',settings:'Settings',help:'Help & tickets',alerts:'Notifications',
-  overview:'Overview', plans:'Buy Account', accounts:'Trading account',
+  overview:'Overview', plans:'Buy Account', payment:'Payments', accounts:'Trading account',
   profile:'My Profile', bank:'Bank & UPI', checkout:'Account details', review:'Review order'
 };
 let selected = visitor.plan;
@@ -45,6 +45,7 @@ function icons() {
     bell:'M3 18h18l-2-4V9a7 7 0 0 0-14 0v5zM10 21h4',
     grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
     plus:'M12 6v12M6 12h12M12 2a10 10 0 1 0 .01 0',
+    card:'M2 5h20v14H2zM2 10h20M6 15h4',
     wallet:'M21 10V6H5a2 2 0 0 1 0-4h13v4M3 4v15q0 2 2 2h16v-5M22 10h-6a3 3 0 0 0 0 6h6z',
     user:'M12 3a4 4 0 1 0 .01 0M4 21a8 7 0 0 1 16 0',
     bank:'M2 8l10-6 10 6H2zM5 11v7M12 11v7M19 11v7M2 21h20',
@@ -87,33 +88,24 @@ function drawWaves() {
   }
 }
 
+let focusPlan;
 function plans() {
-  for (const amount of amounts) {
-    const card = add(byId('cards'),'article','');
-    const face = add(card,'div','');
-    face.className = 'plan-face';
-    add(face,'small','FundedOne');
-    add(face,'strong',money(amount));
-    add(face,'span','USD allocation');
-    const conditions = [
-      ['Security deposit · 10%', amount / 10],
-      ['Opening daily risk', amount / 20],
-      ['Overall loss limit', amount / 5]
-    ];
-    for (const [label, value] of conditions) {
-      const line = add(card,'div','');
-      line.className = 'plan-line';
-      add(line,'span',label);
-      add(line,'b',money(value));
-    }
-    const buy = add(card,'button','Buy Account ↗');
-    buy.className = 'action';
-    buy.onclick = () => {
+  focusPlan = FundedPlans.create(byId('cards'), {
+    amounts,
+    initial: selected,
+    onSelect(amount) {
+      byId('comparePlans').href = 'funded.html?plan=' + amount + '#accounts';
+    },
+    onBuy(amount) {
       selected = amount;
       reviewReady = false;
       location.hash = 'checkout';
-    };
-  }
+    }
+  });
+}
+
+function sortedOrders() {
+  return [...orders].sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 }
 
 function showAvatar(target,url) {
@@ -137,24 +129,32 @@ function updateOverview() {
   document.querySelector('progress').value = progress;
   byId('orderCount').textContent = orders.length;
   byId('activeCount').textContent = liveAccounts.filter(a=>a.status==='active').length;
-  const latest = [...orders].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))[0];
-  byId('latestOrder').textContent = latest ? money(latest.amount)+' account · '+(latest.status||'pending') : 'No purchase requests yet.';
+  const purchases = sortedOrders();
+  const latest = purchases[0];
+  byId('latestOrder').textContent = latest
+    ? money(latest.amount) + ' account · ' + purchaseState(latest)[1]
+    : 'No purchase requests yet.';
+  byId('latestPayment').hidden = !latest;
+  if (latest) byId('latestPayment').href = paymentLink(latest.id);
   byId('orders').replaceChildren();
   if (!orders.length) add(byId('orders'),'p','Your purchase requests will appear here.');
-  orders.forEach(order => {
-    const row = add(byId('orders'),'article','');
-    add(row,'small',String(order.status||'pending'));
-    add(row,'strong',money(order.amount) + ' account');
-    add(row,'span',money(order.amount/10) + ' deposit · '+(order.depositStatus==='received'?'Received':'Unconfirmed')+' · ' + (order.createdAt?.toDate().toLocaleString()||'Pending'));
-    if(order.status==='approved')add(row,'p','Purchase approved. MT5 credentials will appear here when assigned.');
-    paymentControls(row,order);
-  });
+  for (const order of purchases) {
+    const row = add(byId('orders'), 'article', '');
+    const details = add(row, 'div', '');
+    add(details, 'small', String(order.status || 'pending'));
+    add(details, 'strong', money(order.amount) + ' account');
+    const deposit = order.depositStatus === 'received' ? 'Received' : 'Unconfirmed';
+    const date = order.createdAt?.toDate().toLocaleString() || 'Pending';
+    add(details, 'span', money(order.amount / 10) + ' deposit · ' + deposit + ' · ' + date);
+    if (order.status === 'approved') add(details, 'p', 'MT5 credentials will appear here when assigned.');
+    const link = add(row, 'a', eligible(order) ? 'Pay deposit (test) →' : 'View payment →');
+    link.className = 'action';
+    link.href = paymentLink(order.id);
+  }
 }
 
 // Test checkout only. Backend independently enforces TEST_UID and payment verification.
 const paymentTester = 'DUR1rIrNP1aOk40CKWxpABst22g2';
-const paymentBusy = new Set();
-const paymentMessages = new Map();
 let razorpayLoader;
 async function paymentAPI(path, orderId, extra = {}) {
   const user = live?.auth.currentUser;
@@ -171,48 +171,246 @@ function loadRazorpay() {
   if (window.Razorpay) return Promise.resolve();
   if (!razorpayLoader) razorpayLoader = new Promise((resolve,reject)=>{
     const script=document.createElement('script'); script.src='https://checkout.razorpay.com/v1/checkout.js';
-    script.onload=()=>window.Razorpay?resolve():reject(new Error('Checkout unavailable'));
-    script.onerror=()=>reject(new Error('Could not load Razorpay')); document.head.append(script);
+    const timeout = setTimeout(() => {
+      script.remove();
+      reject(new Error('Razorpay took too long to load. Try again.'));
+    }, 20000);
+    script.onload = () => {
+      clearTimeout(timeout);
+      if (window.Razorpay) resolve();
+      else reject(new Error('Checkout unavailable'));
+    };
+    script.onerror = () => {
+      clearTimeout(timeout);
+      script.remove();
+      reject(new Error('Could not load Razorpay'));
+    };
+    document.head.append(script);
   }).catch(error=>{razorpayLoader=null;throw error;});
   return razorpayLoader;
 }
-function paymentControls(parent, order) {
-  if (!live || uid !== paymentTester || order.uid !== uid || order.status !== 'approved' || order.accepted !== true || order.depositStatus === 'received') return;
-  const controls=add(parent,'div',''); controls.className='buttons';
-  const pay=add(controls,'button','Pay Deposit (TEST)'); pay.type='button'; pay.className='action';
-  const status=add(controls,'button','Check test payment'); status.type='button';
-  const message=add(parent,'p',paymentMessages.get(order.id)||'Test mode only. No real deposit or MT5 activation.'); message.setAttribute('role','status');
-  const refresh=()=>{pay.disabled=status.disabled=paymentBusy.has(order.id);message.textContent=paymentMessages.get(order.id)||'Test mode only. No real deposit or MT5 activation.';};
-  const say=text=>{paymentMessages.set(order.id,text);refresh();};
-  const finish=()=>{paymentBusy.delete(order.id);refresh();updateOverview();};
-  const run=async checkout=>{
-    if(paymentBusy.has(order.id))return; paymentBusy.add(order.id);say('Connecting to test backend…');
-    let opened=false;
-    try {
-      const result=await paymentAPI(checkout?'checkout':'status',order.id);
-      if(result.status==='captured'){say('Test payment captured. Real deposit remains unchanged.');return;}
-      if(!checkout){say('Test payment status: '+result.status);return;}
-      if(!/^rzp_test_[a-zA-Z0-9]+$/.test(result.key)||!/^order_[a-zA-Z0-9]+$/.test(result.order_id)||!Number.isSafeInteger(result.amount)||result.amount<=0||result.currency!=='INR')throw new Error('Invalid test checkout');
-      await loadRazorpay();
-      if(live.auth.currentUser?.uid!==paymentTester)throw new Error('Session changed');
-      const gateway=new window.Razorpay({key:result.key,order_id:result.order_id,amount:result.amount,currency:'INR',name:'FundedOne TEST',description:'Simulated deposit only',
-        handler:async response=>{try{say('Verifying test payment…');const verified=await paymentAPI('verify',order.id,response);say(verified.status==='captured'?'Test payment captured. Real deposit remains unchanged.':'Capture pending. Check test payment.');}catch(error){say(error.message+' Check test payment before retrying.');}finally{finish();}},
-        modal:{ondismiss:()=>{say('Checkout closed. Check test payment before retrying.');finish();}}});
-      gateway.on('payment.failed',()=>say('Test payment failed. Retry in checkout or close it.'));
-      gateway.open();opened=true;
-    }catch(error){say(error.message);}finally{if(!opened)finish();}
-  };
-  pay.onclick=()=>run(true);status.onclick=()=>run(false);refresh();
+const inr = new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR'});
+const testState = new Map();
+let paymentOrderId = '';
+let gatewayOpen = false;
+
+function paymentLink(id) {
+  return '#payment/' + encodeURIComponent(id);
 }
 
-function summary() {
-  byId('chosen').textContent = money(selected) + ' account';
-  byId('limits').replaceChildren();
-  for (const [label,value] of [['Deposit · 10%',money(selected/10)],['Opening daily risk · 5%',money(selected/20)],['Overall limit · 20%',money(selected/5)],['Platform','MT5']]) {
-    const item = add(byId('limits'),'div','');
-    add(item,'span',label);
-    add(item,'strong',value);
+function eligible(order) {
+  return live?.auth.currentUser?.uid === paymentTester && uid === paymentTester &&
+    order?.uid === uid && order.status === 'approved' && order.accepted === true &&
+    order.depositStatus !== 'received' && amounts.includes(order.amount);
+}
+
+function purchaseState(order) {
+  if (order.status === 'rejected') {
+    return ['rejected', 'Request declined', 'Contact support if you have a question about this decision.'];
   }
+  if (order.depositStatus === 'received') {
+    const note = order.status === 'approved'
+      ? 'Your deposit is confirmed. Check Account & MT5 for your account details.'
+      : 'Your deposit is confirmed. Your account request is still under review.';
+    return ['received', 'Deposit received', note];
+  }
+  if (order.status === 'approved') {
+    return ['approved', 'Request approved', 'The team will confirm your deposit separately.'];
+  }
+  return ['pending', 'Awaiting approval', 'Your request is with the team. This page updates when the review is complete.'];
+}
+
+function drawPayment() {
+  const choices = sortedOrders();
+  if (!paymentOrderId && choices.length) paymentOrderId = choices[0].id;
+  const order = choices.find(row => row.id === paymentOrderId);
+  byId('flow').hidden = !order;
+  const picker = byId('orderSelect');
+  picker.replaceChildren();
+  for (const row of choices) {
+    picker.add(new Option(money(row.amount) + ' · ' + (row.status || 'pending') + ' · ' + row.id, row.id));
+  }
+  picker.value = order?.id || '';
+  byId('switchOrder').hidden = !order || choices.length < 2;
+  byId('gateway').hidden = !eligible(order);
+  byId('summary').hidden = !order;
+  const state = byId('paymentState');
+  state.replaceChildren();
+
+  if (!order) {
+    state.dataset.state = 'empty';
+    if (!liveLoaded.has('orders')) {
+      add(state, 'p', 'Loading purchase requests…');
+    } else if (paymentOrderId) {
+      add(state, 'h3', 'Order unavailable');
+      add(state, 'a', 'Return to your purchase history →').href = '#accounts';
+    } else {
+      add(state, 'h3', 'No purchase requests yet');
+      add(state, 'a', 'Choose a plan →').href = '#plans';
+    }
+    return;
+  }
+
+  summary(order.amount);
+  const [status, heading, note] = purchaseState(order);
+  state.dataset.state = status;
+  add(state, 'span', '').className = 'status-symbol';
+  add(state, 'h3', heading);
+  add(state, 'p', note);
+  const reference = add(state, 'div', '');
+  reference.className = 'pay-reference';
+  add(reference, 'span', 'Order ID');
+  add(reference, 'b', order.id);
+  if (status === 'rejected') add(state, 'a', 'Contact support →').href = '#help';
+  if (status === 'approved' && !eligible(order)) add(state, 'a', 'Ask about your deposit →').href = '#help';
+  if (status === 'received') add(state, 'a', 'Account & MT5 →').href = '#accounts';
+  if (eligible(order)) drawTest(order);
+}
+
+byId('orderSelect').onchange = event => {
+  location.hash = paymentLink(event.target.value);
+};
+
+function drawTest(order) {
+  if (testState.has(order.id) && testState.get(order.id).plan !== order.amount) testState.delete(order.id);
+  const state = testState.get(order.id) || {};
+  const quote = state.quote;
+  const captured = state.captured === true;
+  const busy = !!state.busy || gatewayOpen;
+  byId('quote').hidden = !quote;
+  byId('inr').textContent = quote ? inr.format(quote.amount / 100) : '';
+  byId('rate').textContent = quote ? '1 USD = ' + inr.format(quote.usdInr) : '';
+  const message = byId('testMessage');
+  message.textContent = state.message || '';
+  message.dataset.status = state.phase || 'idle';
+  const pay = byId('payTest');
+  pay.hidden = captured || !!state.pendingResponse;
+  pay.disabled = busy;
+  pay.textContent = state.busy || (quote ? 'Pay ' + inr.format(quote.amount / 100) + ' · Test' : 'Prepare test checkout');
+  pay.setAttribute('aria-busy', String(busy));
+  byId('checkTest').disabled = busy;
+}
+
+function currentOrder() {
+  return orders.find(row => row.id === paymentOrderId);
+}
+
+// Keep the backend quote tied to this specific approved order. A capture only
+// changes the test panel. Firestore's deposit status drives the real receipt.
+async function requestTest(path, order, response) {
+  const state = testState.get(order.id);
+  if (!state || !eligible(order) || state.busy) return;
+  state.busy = {checkout: 'Preparing checkout…', verify: 'Verifying payment…', status: 'Checking status…'}[path];
+  state.phase = 'loading';
+  state.message = path === 'verify' ? 'Waiting for server confirmation.' : 'Connecting to the test payment service…';
+  if (page === 'payment' && order.id === paymentOrderId) drawTest(order);
+  try {
+    let result = await paymentAPI(path, order.id, response);
+    // A lost verification response can be retried without opening a second checkout.
+    if (path === 'status' && result.status === 'created' && state.pendingResponse &&
+        state.quote?.order_id === result.order_id && eligible(currentOrder()) && currentOrder().id === order.id) {
+      result = await paymentAPI('verify', order.id, state.pendingResponse);
+    }
+    if (!/^rzp_test_[a-zA-Z0-9]+$/.test(result.key) ||
+        !/^order_[a-zA-Z0-9]+$/.test(result.order_id) ||
+        !Number.isSafeInteger(result.amount) || result.amount <= 0 ||
+        result.currency !== 'INR' || !Number.isFinite(result.usdInr) ||
+        result.amount !== order.amount / 10 * Math.round(result.usdInr * 100) ||
+        (state.quote && (state.quote.order_id !== result.order_id || state.quote.amount !== result.amount))) {
+      throw new Error('Unable to confirm the test amount.');
+    }
+    if (result.status === 'captured') {
+      delete state.pendingResponse;
+      state.quote = result;
+      state.captured = true;
+      state.phase = 'success';
+      state.message = 'Test payment verified. Your actual deposit still needs confirmation.';
+    } else if (result.status === 'created' && path !== 'verify' && !state.pendingResponse && !state.captured) {
+      await loadRazorpay();
+      state.quote = result;
+      state.phase = 'ready';
+      state.message = 'Review the test amount before opening Razorpay.';
+    } else {
+      state.phase = 'waiting';
+      state.message = 'Capture pending. Check the test payment again shortly.';
+    }
+  } catch (error) {
+    if (!state.pendingResponse && !state.captured) delete state.quote;
+    state.phase = 'error';
+    state.message = error.message + (path === 'verify' ? ' Check the test payment again.' : '');
+  } finally {
+    state.busy = '';
+    if (page === 'payment' && paymentOrderId === order.id && eligible(currentOrder())) {
+      drawTest(currentOrder());
+      const panel = byId('gateway');
+      const bounds = panel.getBoundingClientRect();
+      if (bounds.top > 0 && bounds.top < innerHeight && bounds.bottom > innerHeight) {
+        panel.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      }
+    }
+  }
+}
+
+function testAction(checkStatus) {
+  const order = currentOrder();
+  if (!eligible(order) || gatewayOpen) return;
+  if (!testState.has(order.id)) testState.set(order.id, {plan: order.amount});
+  const state = testState.get(order.id);
+  if (state.busy || state.plan !== order.amount) return;
+  if (checkStatus || state.pendingResponse || state.captured) return requestTest('status', order);
+  if (!state.quote) return requestTest('checkout', order);
+
+  // Open directly on the click, with the SDK loaded during the quote step.
+  const quote = state.quote;
+  let settled = false;
+  function closeGateway(message) {
+    if (settled) return;
+    settled = true;
+    gatewayOpen = false;
+    state.phase = 'waiting';
+    state.message = message;
+    if (page === 'payment') drawPayment();
+  }
+  try {
+    const gateway = new window.Razorpay({
+      key: quote.key, order_id: quote.order_id, amount: quote.amount, currency: 'INR',
+      name: 'FundedOne TEST', description: 'Simulated deposit only',
+      theme: {color: '#066643'},
+      handler(response) {
+        if (settled) return;
+        closeGateway('Checking test payment…');
+        state.pendingResponse = response;
+        requestTest('verify', order, response);
+      },
+      modal: {ondismiss: () => closeGateway('Checkout closed. Check the test payment before retrying.')}
+    });
+    gateway.on('payment.failed', () => {
+      if (settled) return;
+      state.phase = 'error';
+      state.message = 'Test payment failed. Retry in Razorpay or close checkout.';
+      if (page === 'payment' && paymentOrderId === order.id) drawTest(order);
+    });
+    gatewayOpen = true;
+    state.message = 'Razorpay test checkout is open.';
+    state.phase = 'loading';
+    drawTest(order);
+    gateway.open();
+  } catch {
+    closeGateway('Unable to open Razorpay. Check the test payment and try again.');
+  }
+}
+
+byId('payTest').onclick = () => testAction(false);
+byId('checkTest').onclick = () => testAction(true);
+
+function summary(amount) {
+  const chosen = byId('chosen');
+  if (chosen.dataset.amount !== String(amount)) {
+    chosen.dataset.amount = amount;
+    chosen.replaceChildren(FundedPlans.front(amount));
+    byId('limits').replaceChildren(FundedPlans.metrics(amount));
+  }
+  byId('changePlan').hidden = page === 'payment';
 }
 
 function fill(form, values) {
@@ -229,9 +427,47 @@ function setMenu(open) {
   byId('menu').textContent = open ? 'Close ×' : 'Menu ☰';
 }
 
+function updateStep() {
+  const flow = byId('flow');
+  const step = ['plans', 'checkout', 'review', 'payment'].indexOf(page);
+  flow.hidden = step < 0;
+  document.body.dataset.view = page;
+  if (flow.hidden) return;
+  flow.style.setProperty('--step', step);
+  Array.from(flow.children).forEach((item, index) => {
+    item.classList.toggle('done', index < step);
+    if (index === step) item.setAttribute('aria-current', 'step');
+    else item.removeAttribute('aria-current');
+  });
+}
+
+function countFields() {
+  const fields = [...personal.querySelectorAll('[required]')];
+  const count = fields.filter(field => field.value.trim() && field.validity.valid).length;
+  byId('fieldCount').textContent = count + ' / ' + fields.length + ' complete';
+}
+
+personal.addEventListener('input', countFields);
+
 function route() {
   setMenu(false);
-  page = location.hash.slice(1);
+  const hash = location.hash.slice(1);
+  const moveCard = hash === 'checkout' && ['plans', 'overview'].includes(page) &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const origin = moveCard && byId('cards').querySelector('.fo-pass[data-slot="0"]').getBoundingClientRect();
+  page = hash.startsWith('payment/') ? 'payment' : hash;
+  paymentOrderId = '';
+  if (page === 'payment' && hash.includes('/')) {
+    try { paymentOrderId = decodeURIComponent(hash.slice('payment/'.length)); }
+    catch { paymentOrderId = hash; }
+  }
+  if (page === 'checkout' || page === 'review') {
+    const requested = Number(new URLSearchParams(location.search).get('plan'));
+    if (amounts.includes(requested) && selected !== requested) {
+      selected = requested;
+      reviewReady = false;
+    }
+  }
   if (!Object.hasOwn(titles,page)) page = 'overview';
   if (mode !== 'new' && ['plans','checkout','review'].includes(page)) page = 'accounts';
   if (page === 'review' && !reviewReady) page = 'checkout';
@@ -239,7 +475,7 @@ function route() {
   const checkout = page === 'checkout' || page === 'review';
   const url = new URL(location.href);
   url.search = checkout ? '?plan=' + selected : '';
-  url.hash = page;
+  url.hash = page === 'payment' ? hash : page;
   if(location.protocol==='file:') url.search=location.search;
   history.replaceState(null,'',url);
   byId('message').textContent = '';
@@ -250,10 +486,13 @@ function route() {
     else link.removeAttribute('aria-current');
   }
 
+  updateStep();
+  if (page === 'plans' || page === 'overview') focusPlan(selected);
   fill(personal,profile);
+  countFields();
   fill(payout,{});
   if (checkout) {
-    summary();
+    summary(selected);
     byId('summary').hidden = false;
   }
   if (page === 'profile' || page === 'checkout') {
@@ -267,6 +506,7 @@ function route() {
     byId('plans').hidden = false;
     drawWaves();
   }
+  if (page === 'payment') drawPayment();
   if (page === 'bank') {
     fill(payout,{...bank,repeat:bank.number});
     byId('masked').textContent = [bank.number && 'Saved bank •••• ' + bank.number.slice(-4),bank.upi && 'UPI ID saved'].filter(Boolean).join(' · ') || 'No payout details saved.';
@@ -284,6 +524,16 @@ function route() {
   renderScreen();
   window.scrollTo(0,0);
   byId('title').focus({preventScroll:true});
+  if (origin && origin.bottom > 0 && origin.top < innerHeight && page === 'checkout') {
+    const target = byId('chosen');
+    const end = target.getBoundingClientRect();
+    const dx = origin.left - end.left;
+    const dy = origin.top - end.top;
+    target.animate([
+      {transformOrigin: 'top left', transform: `translate(${dx}px, ${dy}px) scale(${origin.width / end.width}, ${origin.height / end.height})`},
+      {transformOrigin: 'top left', transform: 'none'}
+    ], {duration: 590, easing: 'cubic-bezier(.2,.8,.22,1)'});
+  }
 }
 
 function notify(text) {
@@ -310,9 +560,23 @@ personal.onsubmit = async event => {
     personal.elements.phone.setCustomValidity('Enter a phone number with 7 to 15 digits.');
     return personal.elements.phone.reportValidity();
   }
-  try{await save('users',values);}catch(e){return notify('Profile save failed: '+e.code);}
+  const button = byId('save');
+  if (button.disabled) return;
+  const currentPage = page;
+  const plan = selected;
+  button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
+  try {
+    await save('users', values);
+  } catch (error) {
+    return notify('Profile save failed: ' + error.code);
+  } finally {
+    button.disabled = false;
+    button.removeAttribute('aria-busy');
+  }
   profile = values;
   updateOverview();
+  if (page !== currentPage || selected !== plan) return;
   if (page === 'checkout') {
     reviewReady = true;
     location.hash = 'review';
@@ -346,9 +610,29 @@ byId('clearBank').onclick = async () => {
   route();
 };
 byId('accept').onsubmit = async event => {
- event.preventDefault(); if(!reviewReady||!selected)return;
- const button=byId('confirm');button.disabled=true;
- try{await live.fs.addDoc(live.fs.collection(live.db,'orders'),{uid,amount:selected,status:'pending',accepted:true,createdAt:live.fs.serverTimestamp()});reviewReady=false;selected=null;location.hash='accounts';}catch(e){notify('Request failed: '+e.code);}finally{button.disabled=false;}
+  event.preventDefault();
+  const button = byId('confirm');
+  if (button.disabled || !reviewReady || !selected) return;
+  const amount = selected;
+  button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
+  button.textContent = 'Submitting…';
+  try {
+    const order = await live.fs.addDoc(live.fs.collection(live.db, 'orders'), {
+      uid, amount, status: 'pending', accepted: true, createdAt: live.fs.serverTimestamp()
+    });
+    if (page === 'review' && amount === selected) {
+      reviewReady = false;
+      selected = null;
+      location.replace(paymentLink(order.id));
+    }
+  } catch (error) {
+    notify('Request failed: ' + error.code);
+  } finally {
+    button.disabled = false;
+    button.removeAttribute('aria-busy');
+    button.textContent = 'Submit purchase request';
+  }
 };
 byId('menu').onclick = () => setMenu(!byId('navigation').classList.contains('open'));
 byId('navigation').onclick = () => setMenu(false);
@@ -370,7 +654,8 @@ async function start() {
       callback(snap.docs.map(d=>({id:d.id,...d.data()})));liveLoaded.add(name);
       if(!byId('workspace').hidden){
         updateOverview();
-        if(page==='accounts' && name==='tradingAccounts')renderScreen();
+        if (page === 'payment' && name === 'orders') drawPayment();
+        else if(page==='accounts' && name==='tradingAccounts')renderScreen();
         else if(['alerts','withdraw','deposit','transactions','settlement','help'].includes(page))refreshLiveRecords();
       }
     },e=>notify('Unable to load '+name+': '+e.code));
@@ -788,6 +1073,7 @@ function refreshLiveRecords(){
       const item=add(root,'div','');item.className='live-record';
       add(item,'strong',money(row.amount)+' account');add(item,'span',(row.status||'pending')+' · Deposit '+(row.depositStatus==='received'?'received':'unconfirmed'));
       if(row.status==='approved')add(item,'p','Your purchase request has been approved.');
+      add(item, 'a', 'View payment →').href = paymentLink(row.id);
     }
     if(page==='alerts'&&liveAccounts.some(a=>a.status==='active'&&a.login)){const link=add(root,'a','Your MT5 credentials are available →');link.href='#accounts';}
     add(root,'h3',page==='deposit'?'Refund requests':'Financial requests');requestRows(root,page==='deposit'?['refund']:['withdrawal','refund']);
@@ -817,6 +1103,7 @@ function renderLiveScreen(){
 function renderScreen(){
   if(live){
     screenContent.replaceChildren();byId('accountBody').replaceChildren();
+    if (page === 'payment') return;
     if(page==='accounts'){
       for(const account of liveAccounts){
         const card=add(byId('accountBody'),'article','');add(card,'h2','MT5 account · '+account.id);add(card,'p','Status: '+(account.status||'pending'));
