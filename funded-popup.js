@@ -1,46 +1,73 @@
 (() => {
   if (!FundedOffer.active()) return;
+
   const offer = document.createElement('dialog');
   offer.id = 'newYear';
-  offer.setAttribute('aria-labelledby','offerTitle');
+  offer.setAttribute('aria-labelledby', 'offerTitle');
+  offer.setAttribute('aria-describedby', 'offerDetails');
   offer.innerHTML = `
-    <style>
-      #newYear{width:min(420px,92vw);padding:0;margin:auto;max-height:92dvh;overflow:auto;color:#f2fff9;background:radial-gradient(ellipse at 50% 13%,#13865e 0%,transparent 52%),#051c18;border:1px solid #80ffd95c;border-radius:28px;box-shadow:0 24px 100px #001e19aa;text-align:center;font:500 15px/1.5 Inter,Arial,sans-serif}
-      #newYear::backdrop{background:#001610bb;backdrop-filter:blur(9px)}
-      #newYear section{padding:26px 24px 28px;position:relative;overflow:hidden}
-      #newYear button{position:absolute;right:12px;top:12px;z-index:2;border:1px solid #ffffff40;color:white;background:#00201966;cursor:pointer;border-radius:50%;width:36px;height:36px;font-size:23px;line-height:1}
-      #newYear small{letter-spacing:.22em;color:#b4ffe1;font-size:11px;font-weight:700}
-      #newYear img{width:100%;height:clamp(95px,23vh,198px);object-fit:contain;display:block;margin:10px auto;filter:drop-shadow(0 10px 24px #44ffa55e)}
-      #newYear h2{font:800 clamp(46px,12vw,76px)/1 Inter,Arial;letter-spacing:-.07em;margin:0;color:#8affbc;background:linear-gradient(150deg,white,#57ffa2 70%);background-clip:text;-webkit-text-fill-color:transparent}
-      #newYear p{margin:9px 0 22px;color:#e3fff1}
-      #newYear a{display:block;padding:15px;background:#87ffb2;color:#041f14;font-weight:750;border-radius:15px;text-decoration:none;transition:transform .2s}
-      #newYear a:hover{transform:translateY(-2px);background:#b4ffcd}
-      #newYear footer{font:500 12px Inter,Arial;color:#b2cebf;margin:16px 0 0;padding:0;background:none}
-      @media(prefers-reduced-motion:no-preference){
-        #newYear[open]{animation:offerEntry .48s cubic-bezier(.2,.8,.2,1)}
-        #newYear img{animation:giftFloat 3.6s ease-in-out infinite alternate}
-      }
-      @keyframes offerEntry{from{opacity:0;transform:translateY(24px) scale(.95)}}
-      @keyframes giftFloat{to{transform:translateY(-7px) rotate(3deg)}}
-    </style>
-    <section>
-      <button type="button" aria-label="Close offer">×</button>
-      <small>NEW YEAR · 2027</small>
-      <img src="funded-gift.webp" alt="">
-      <h2 id="offerTitle">30% OFF</h2>
-      <p>On the one-time fee for every plan.</p>
-      <a href="funded-payment.html">Choose a plan &amp; save →</a>
-      <footer>Applied automatically through 1 Jan 2027, IST</footer>
-    </section>`;
+    <div class="promo-panel">
+      <button type="button" aria-label="Close offer" autofocus>×</button>
+      <div class="promo-art">
+        <img class="promo-bull" src="funded-bull.webp" alt="" fetchpriority="high">
+        <img class="promo-logo" src="fundedone-logo.png" alt="FundedOne">
+        <div class="promo-event">New Year Offer · 2027</div>
+        <h2 id="offerTitle">30% <span>OFF</span></h2>
+        <p id="offerDetails">On all one-time plan fees</p>
+        <p class="promo-plans">MT5 accounts from <strong>$5,000 to $40,000</strong></p>
+      </div>
+      <ul class="promo-perks">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg>
+          <div>No evaluation<small>Direct funding model</small></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+          <div>No challenges<small>No profit targets</small></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg>
+          <div>Weekly settlements<small>Profit &amp; loss every Saturday</small></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v17h18M6 15l5-5 4 3 6-8m-6 0h6v6"/></svg>
+          <div>100% profit share<small>Eligible net profits after review</small></div>
+        </li>
+      </ul>
+      <div class="promo-action">
+        <div class="promo-deadline">
+          <div>Ends 1 Jan 2027 · 11:59 PM IST</div>
+          <div class="promo-clock" aria-hidden="true"></div>
+        </div>
+        <a data-offer href="funded-payment.html">Choose plan &amp; save 30% <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="promo-note">Discount applied automatically at checkout.</div>
+    </div>`;
+
   document.body.append(offer);
-  offer.querySelector('button').onclick = () => offer.close();
-  offer.onclick = event => { if (event.target === offer) offer.close(); };
+  const clock = offer.querySelector('.promo-clock');
+  let timer;
+  function tick() {
+    const seconds = Math.ceil((FundedOffer.end - Date.now()) / 1000);
+    if (seconds <= 0) return offer.close();
+    const values = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24,
+      Math.floor(seconds / 60) % 60, seconds % 60];
+    clock.textContent = values.map((value, i) =>
+      String(value).padStart(2, '0') + 'dhms'[i]).join('  ');
+  }
   function show() {
     if (!FundedOffer.active() || offer.open) return;
     offer.querySelector('a').href = document.querySelector('.mini-offer')?.href || 'funded-payment.html';
     offer.showModal();
+    tick();
+    clearInterval(timer);
+    timer = setInterval(tick, 1000);
   }
+
+  offer.querySelector('button').onclick = () => offer.close();
+  offer.onclick = event => { if (event.target === offer) offer.close(); };
+  offer.onclose = () => clearInterval(timer);
   FundedOffer.bindExpiry(active => { if (!active) offer.close(); });
-  addEventListener('pageshow',event => { if (event.persisted) show(); });
+  addEventListener('pageshow', event => { if (event.persisted) show(); });
   show();
 })();
