@@ -7,11 +7,11 @@
 <title>Trader dashboard | FundedOne</title>
 <link rel="stylesheet" href="funded-dashboard.css?v=15">
 <script defer src="funded-session.js?v=22"></script>
-<script defer src="funded-pricing.js?v=22"></script>
+<script defer src="funded-pricing.js?v=24"></script>
 <script defer src="funded-experience.js?v=22"></script>
-<script defer src="funded-plans.js?v=22"></script>
-<script defer src="funded-gateway.js?v=22"></script>
-<script defer src="funded-dashboard.js?v=22"></script>
+<script defer src="funded-plans.js?v=24"></script>
+<script defer src="funded-gateway.js?v=24"></script>
+<script defer src="funded-dashboard.js?v=24"></script>
 <link rel="stylesheet" href="funded-studio.css?v=15"><script defer src="funded-studio.js?v=22"></script>
 <link rel="stylesheet" href="funded-plans.css?v=19">
 <link rel="stylesheet" href="funded-checkout.css?v=20">
@@ -30,7 +30,7 @@
 <small>Workspace</small>
 <a href="#overview" data-icon="grid" data-keywords="home dashboard">Overview</a>
 <a href="#accounts" data-icon="wallet" data-keywords="orders credentials login password server">Account &amp; MT5</a>
-<a href="#plans" data-icon="plus" data-keywords="plans purchase pricing">Buy Account</a>
+<a href="funded-payment.html" data-icon="plus" data-keywords="plans purchase pricing">Buy Account</a>
 <a href="#analytics" data-icon="chart">Analytics</a>
 <a href="#history" data-icon="clock">Trade history</a>
 <a href="#calendar" data-icon="calendar">P&amp;L calendar</a>
@@ -60,7 +60,7 @@
 <button id="theme" data-icon="sun" aria-label="Switch theme"></button>
 <a data-icon="bell" href="#alerts" aria-label="Notifications"></a>
 <a href="#profile" class="person"><span id="displayName">Trader</span><span class="avatar">T</span></a></header>
-<div class="notice"><select aria-label="Preview account state" id="mode"><option value="active">Demo · Active</option><option value="new">Demo · New trader</option><option value="locked">Demo · Locked</option></select><span>Secure portal · Payments require manual confirmation.</span></div>
+<div class="notice"><select aria-label="Preview account state" id="mode"><option value="active">Demo · Active</option><option value="new">Demo · New trader</option><option value="locked">Demo · Locked</option></select><span>Secure portal · Razorpay verifies your payment automatically.</span></div>
 <p id="message" role="status"></p>
 <ol id="flow" aria-label="Account purchase" hidden>
   <li>Plan</li><li>Details</li><li>Review</li><li>Payment</li>
@@ -72,7 +72,7 @@
     <div><small>FundedOne &nbsp; / &nbsp; Trader dashboard</small>
     <h2 id="greeting">Welcome, trader.</h2>
     <p id="intro">Complete your profile, review the rules and choose an account size.</p>
-    <a class="action" href="#plans">Buy Account &nbsp; →</a></div>
+    <a class="action" href="funded-payment.html">Buy Account &nbsp; →</a></div>
   </div>
   <div class="metrics">
     <article><a href="#accounts" aria-label="View trading accounts">→</a><span data-icon="wallet">Active accounts</span><strong id="activeCount">0</strong></article>
@@ -169,11 +169,11 @@
   <article><div class="heading"><h2>Review your details</h2><a href="#checkout">Edit details</a></div>
   <dl id="info"></dl>
   <p class="risk-note">The fee does not cap losses. Review the <a href="funded-policies.html#terms" target="_blank" rel="noopener">programme terms</a>, <a href="funded-policies.html#refunds" target="_blank" rel="noopener">refunds</a> and <a href="funded-policies.html#risk" target="_blank" rel="noopener">risk disclosure</a>.</p>
-  <p>Your request goes to the team for approval. Submitting it does not charge you.</p>
+  <p>Make Payment opens Razorpay. Confirm the INR amount there.</p>
   <form id="accept">
 <label><input required type="checkbox"> I have reviewed the <a target="_blank" href="funded-policies.html#rules">trading rules</a>, risk disclosure and programme terms.</label>
 <label><input required type="checkbox"> I confirm that my details are accurate and I am at least 18 years old.</label>
-<button class="action" id="confirm">Submit purchase request</button></form></article>
+<button class="action" id="confirm">Make Payment</button></form></article>
 </section>
 <section id="payment" hidden aria-label="Payment details">
   <article>
@@ -181,7 +181,7 @@
     <label id="switchOrder" hidden>Purchase request<select id="orderSelect"></select></label>
     <div id="paymentState" data-glass role="status"></div>
     <ol class="payment-track" hidden aria-label="Request status">
-      <li>Submitted</li><li>Approval</li><li>Payment</li>
+      <li>Submitted</li><li>Checkout</li><li>Payment</li>
     </ol>
     <div id="gateway" hidden>
       <div class="gateway-heading"><h3>Razorpay</h3><span>INR</span></div>
@@ -191,7 +191,7 @@
       </div>
       <p id="testMessage" role="status"></p>
       <div class="buttons">
-        <button type="button" class="action" id="payTest">Get INR total</button>
+        <button type="button" class="action" id="payTest">Make Payment</button>
         <button type="button" id="checkTest">Check payment status</button>
       </div>
     </div>

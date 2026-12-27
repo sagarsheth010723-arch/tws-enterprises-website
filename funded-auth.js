@@ -30,7 +30,7 @@ function enterDashboard() {
     location.replace(FundedOffer.linkFor(plan) + '&resume=1');
     return;
   }
-  location.replace('funded-dashboard.html' + (plan ? '?plan=' + plan + '#checkout' : ''));
+  location.replace(plan ? FundedOffer.linkFor(plan) : 'funded-dashboard.html');
 }
 el('preview').onclick = () => {
   sessionStorage.setItem('fundedDemo', 'preview');

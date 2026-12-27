@@ -10,11 +10,11 @@
   <link rel="stylesheet" href="funded-experience.css?v=20">
   <link rel="stylesheet" href="funded-payment.css?v=20">
   <script defer src="funded-session.js?v=22"></script>
-  <script defer src="funded-pricing.js?v=22"></script>
+  <script defer src="funded-pricing.js?v=24"></script>
   <script defer src="funded-experience.js?v=22"></script>
-  <script defer src="funded-plans.js?v=22"></script>
-  <script defer src="funded-gateway.js?v=22"></script>
-  <script defer src="funded-payment.js?v=22"></script>
+  <script defer src="funded-plans.js?v=24"></script>
+  <script defer src="funded-gateway.js?v=24"></script>
+  <script defer src="funded-payment.js?v=24"></script>
 <script defer src="funded-currency.js?v=22"></script>
 </head>
 <body>
@@ -47,6 +47,17 @@
         <div class="total"><span>Amount due</span><strong id="total"></strong></div>
       </div>
       <p id="paymentNote" role="status"></p>
+      <form id="directPay" hidden style="margin:16px 0">
+        <label style="display:block;font-size:14px;line-height:1.6;margin-bottom:16px">
+          <input type="checkbox" required style="width:18px;height:18px;vertical-align:middle;accent-color:#0c995e">
+          I’m 18 or older, confirm my <a href="funded-dashboard.html#profile" target="_blank" rel="noopener">profile</a> is accurate and accept the
+          <a href="funded-policies.html#terms" target="_blank" rel="noopener">terms</a>,
+          <a href="funded-policies.html#rules" target="_blank" rel="noopener">trading rules</a>,
+          <a href="funded-policies.html#refunds" target="_blank" rel="noopener">refund policy</a> and
+          <a href="funded-policies.html#risk" target="_blank" rel="noopener">risk disclosure</a>.
+        </label>
+        <button class="action" style="width:100%" id="makePayment">Make Payment →</button>
+      </form>
       <div id="next">
         <a id="continue" class="action" href="funded-login.html">Continue to checkout →</a>
         <p id="newTrader" hidden>New to FundedOne? <a id="signup" href="funded-signup.html">Sign up</a></p>
@@ -58,7 +69,7 @@
           <span>Amount payable in INR</span><strong id="inr"></strong><span id="rate"></span>
         </div>
         <p id="testMessage" role="status"></p>
-        <button class="action" id="payTest" type="button">Get INR total</button>
+        <button class="action" id="payTest" type="button">Make Payment</button>
         <button id="checkTest" type="button">Check payment status</button>
       </div>
       <a id="requestLink" hidden>View purchase request →</a>

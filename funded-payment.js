@@ -11,6 +11,9 @@
   let loading = true;
   let orders = [];
   let current, paid;
+  let profileReady = false;
+  let placing = false;
+  const form = el('directPay');
   const gateway = createFundedGateway({session:() => session, currentOrder:() => current});
 
   const options = amounts.map(amount => {
@@ -26,6 +29,7 @@
     button.append(FundedPlans.front(amount), label, tick);
     button.onclick = () => {
       resume = false;
+      if (selected !== amount) form.reset();
       selected = amount;
       render();
     };
@@ -69,9 +73,13 @@
     const note = el('paymentNote');
     const link = el('continue');
     const payable = gateway.eligible(current);
+    const direct = !loading && signedIn && profileReady && !current;
+    form.hidden = !direct;
+    el('continue').hidden = loading;
+    el('makePayment').disabled = placing;
     el('gateway').hidden = !payable;
     el('requestLink').hidden = !current;
-    el('next').hidden = !!current;
+    el('next').hidden = !!current || direct || loading;
     el('newTrader').hidden = signedIn || loading;
     if (current) {
       resume = false;
@@ -80,12 +88,10 @@
         note.textContent = 'Payment received. View your purchase request for details.';
         if (paid.usdInr) window.dispatchEvent(new CustomEvent('locked-rate',{detail:paid}));
       } else if (payable) {
-        note.textContent = 'Approved request · Review the INR amount before paying.';
+        note.textContent = 'Your order is ready. Confirm the final INR amount in Razorpay.';
         gateway.draw(current);
       } else {
-        note.textContent = current.status === 'pending'
-          ? 'Your request is under review. This page updates automatically after approval.'
-          : 'Request approved. Open your request for payment details.';
+        note.textContent = 'Open your order for details.';
       }
       return;
     }
@@ -94,13 +100,48 @@
     const checkout = 'funded-dashboard.html' + query + '#checkout';
     link.href = signedIn ? checkout : 'funded-login.html' + query + '&from=offer';
     el('signup').href = 'funded-signup.html' + query + '&from=offer';
-    link.textContent = signedIn || loading ? 'Continue to checkout →' : 'Log in to continue →';
-    note.textContent = 'Submit your details for approval. Razorpay payments are in INR.';
-    if (resume && signedIn && !loading && active) {
+    link.textContent = signedIn ? 'Complete your details →' : 'Log in to continue →';
+    note.textContent = loading ? 'Loading checkout…' : direct ? 'Confirm the final INR amount in Razorpay.' :
+      signedIn ? 'Complete your profile once to pay.' : 'Sign in to pay in INR.';
+    if (resume && signedIn && !loading && !profileReady) {
       resume = false;
       location.replace(checkout);
     }
   }
+
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (placing || loading || !profileReady || !signedIn || current) return;
+    const {fs, db, auth} = session;
+    const user = auth.currentUser;
+    if (!user?.emailVerified) return guest();
+    const amount = selected;
+    const promo = FundedOffer.active();
+    const collection = fs.collection(db,'orders');
+    const id = (promo ? FundedOffer.prefix : 'F3_') + fs.doc(collection).id;
+    const ref = fs.doc(db,'orders',id);
+    placing = true;
+    for (const {button} of options) button.disabled = true;
+    el('makePayment').disabled = true;
+    el('makePayment').textContent = 'Preparing checkout…';
+    try {
+      await fs.setDoc(ref,{uid:user.uid,amount,status:'pending',accepted:true,createdAt:fs.serverTimestamp()});
+      const snapshot = await fs.getDoc(ref);
+      if (auth.currentUser?.uid !== user.uid || selected !== amount) return;
+      const order = {...snapshot.data(),id};
+      if (!gateway.eligible(order)) throw Error();
+      orders = [order,...orders.filter(row => row.id !== id)];
+      render();
+      if (current?.id === id) await gateway.pay();
+    } catch {
+      el('paymentNote').textContent = 'Unable to prepare checkout. Check your orders before trying again.';
+    } finally {
+      placing = false;
+      for (const {button} of options) button.disabled = false;
+      el('makePayment').disabled = false;
+      el('makePayment').textContent = 'Make Payment →';
+    }
+  };
 
   function guest() {
     signedIn = false;
@@ -116,7 +157,7 @@
       session = await visitor.connect();
       const {auth, sdk, fs, db} = session;
       let stop;
-      sdk.onAuthStateChanged(auth, user => {
+      sdk.onAuthStateChanged(auth, async user => {
         stop?.();
         if (!user?.emailVerified) return guest();
         const uid = user.uid;
@@ -124,6 +165,16 @@
         signedIn = true;
         loading = true;
         render();
+        try {
+          const profile = (await fs.getDoc(fs.doc(db,'users',uid))).data() || {};
+          if (auth.currentUser?.uid !== uid) return;
+          form.reset();
+          profileReady = ['fullName','email','phone','dob','address','city','state','zip','country','experience','profession']
+            .every(field => String(profile[field] ?? '').trim());
+        } catch {
+          profileReady = false;
+        }
+        if (auth.currentUser?.uid !== uid) return;
         const requests = fs.query(fs.collection(db,'orders'), fs.where('uid','==',uid));
         stop = fs.onSnapshot(requests, snapshot => {
           if (auth.currentUser?.uid !== uid) return;

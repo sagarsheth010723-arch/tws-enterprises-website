@@ -136,7 +136,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <details data-group="Accounts"><summary>Is there a challenge or profit target?</summary><p>There is no evaluation phase or profit target. Eligibility checks and acceptance of the written agreement come before activation.</p></details>
 <details data-group="Accounts"><summary>Does signing up give me MT5 access?</summary><p>Signup creates a website profile when enabled. TWS confirms trading access separately. Ask for the server, available instruments and session times at activation.</p></details>
 <details data-group="Accounts"><summary>Can I upgrade or reset my account?</summary><p>Ask support for an itemised quote. Earlier losses carry forward on upgrade. A reset or downgrade is available after overall lock. Both require a new fee and reset prior losses.</p></details>
-<details data-group="Accounts"><summary>How do I use an offer?</summary><p>Open the <a data-offer href="funded-payment.html">payment page</a> and choose your account size. During a promotion, the discount is applied to the one-time fee automatically. Submit your request before the deadline to keep the price through approval.</p></details>
+<details data-group="Accounts"><summary>How do I use an offer?</summary><p>Open the <a data-offer href="funded-payment.html">payment page</a> and choose your account size. During a promotion, the discount is applied to the one-time fee automatically. Start checkout before the deadline to lock in the discount.</p></details>
 <details data-group="Trading"><summary>How is daily risk calculated?</summary><p>Use 5% of the start-of-day balance including the effect of realised and floating losses on equity. A $9,800 opening balance gives $490 of daily risk.</p></details>
 <details data-group="Trading"><summary>Can I trade during news releases?</summary><p>Yes, within the holding, session and risk limits. Spreads and slippage can increase during news.</p></details>
 <details data-group="Trading"><summary>Can I scalp or re-enter a trade?</summary><p>Scalping is prohibited. Hold the first trade for at least five minutes and hold any re-entry in the same instrument for at least 15 minutes. Early exits void profits, including automatic exits.</p></details>
@@ -159,8 +159,8 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <div class="wrap"><a href="#policies">Programme policies ↑</a><a href="FundedOne-Trading-Rules-and-Terms.pdf" download>Previous deposit terms (PDF) ↓</a><a href="https://twsenterprises.in/">← TradeWithSaagar</a><a href="funded-policies.html#risk">Risk disclosure →</a><a href="https://twsenterprises.in/contact.html">Contact us →</a>
 <small>TWS Enterprises · Programme preview. Trading involves substantial risk. Leverage can magnify losses and execution prices can move beyond loss thresholds. Returns are never guaranteed. Availability depends on eligibility, applicable permissions and the final written agreement.</small></div>
 </footer>
-<script src="funded-pricing.js?v=22"></script>
-<script src="funded-plans.js?v=22"></script>
+<script src="funded-pricing.js?v=24"></script>
+<script src="funded-plans.js?v=24"></script>
 <script>
 const byId = id => document.getElementById(id);
 const usd = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
@@ -176,7 +176,7 @@ for (const amount of plans) {
   row.insertCell().textContent = money(amount);
   for (const [, , value] of FundedPlans.figures(amount)) row.insertCell().textContent = money(value);
   const buy = document.createElement('a');
-  buy.href = 'funded-login.html?plan=' + amount;
+  buy.href = FundedOffer.linkFor(amount);
   buy.textContent = 'Buy Account';
   buy.target = '_blank';
   buy.rel = 'noopener';

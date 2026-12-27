@@ -139,7 +139,7 @@ const FundedPlans = (() => {
       if (returnFocus) cards[active].pass.focus({preventScroll: true});
       prices.replaceChildren(metrics(amount));
       buy.setAttribute('aria-label', 'Buy Account for ' + money(amount));
-      if (!onBuy) buy.href = 'funded-login.html?plan=' + amount;
+      if (!onBuy) buy.href = FundedOffer.linkFor(amount);
       if (previousIndex >= 0 && !motionOff()) {
         for (const [i, value] of prices.querySelectorAll('.fo-value').entries()) {
           value.animate([{opacity: 0, transform: 'translateY(7px)'}, {opacity: 1, transform: 'none'}],

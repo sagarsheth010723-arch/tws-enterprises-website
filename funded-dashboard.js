@@ -99,9 +99,7 @@ function plans() {
       byId('plans').querySelector('[data-offer]').href = FundedOffer.linkFor(amount);
     },
     onBuy(amount) {
-      selected = amount;
-      reviewReady = false;
-      location.hash = 'checkout';
+      location.assign(FundedOffer.linkFor(amount));
     }
   });
 }
@@ -146,7 +144,7 @@ function updateOverview() {
     thumbnail.setAttribute('aria-hidden','true');
     row.append(thumbnail);
     const details = add(row, 'div', '');
-    add(details, 'small', String(order.status || 'pending'));
+    add(details, 'small', eligible(order) ? 'Payment due' : order.depositStatus === 'received' ? 'Paid' : String(order.status || 'pending'));
     add(details, 'strong', money(order.amount) + ' account');
     const deposit = order.depositStatus === 'received' ? 'Received' : 'Unconfirmed';
     const date = order.createdAt?.toDate().toLocaleString() || 'Pending';
@@ -154,7 +152,7 @@ function updateOverview() {
     const invalid = FundedOffer.promotional(order.id) && !applied;
     const price = money(FundedOffer.price(order.amount, applied, order).total) + ' fee' + (applied ? ' · 30% off' : '');
     add(details, 'span', invalid ? 'Offer expired' : price + ' · ' + deposit + ' · ' + date);
-    if (order.status === 'approved') add(details, 'p', 'MT5 credentials will appear here when assigned.');
+    if (order.depositStatus === 'received') add(details, 'p', 'MT5 credentials will appear here when assigned.');
     const link = add(row, 'a', eligible(order) ? 'Pay fee →' : 'View payment →');
     link.className = 'action';
     link.href = paymentLink(order.id);
@@ -162,7 +160,8 @@ function updateOverview() {
 }
 
 let paymentOrderId = '';
-const {eligible, draw:drawTest} = createFundedGateway({
+let autoPayId = '';
+const {eligible, draw:drawTest, pay:openCheckout} = createFundedGateway({
   session:() => live,
   currentOrder:() => page === 'payment' ? orders.find(row => row.id === paymentOrderId) : null
 });
@@ -184,10 +183,8 @@ function purchaseState(order) {
       : 'Your payment is confirmed. Your account request is still under review.';
     return ['received', 'Payment received', note];
   }
-  if (order.status === 'approved') {
-    return ['approved', 'Request approved', 'The team will confirm your payment separately.'];
-  }
-  return ['pending', 'Awaiting approval', 'Your request is with the team. This page updates when the review is complete.'];
+  if (eligible(order)) return ['ready','Ready to pay','Confirm your payment in Razorpay.'];
+  return ['pending', 'Previous order', 'Choose a current plan to pay online or contact support about this order.'];
 }
 
 function drawPayment() {
@@ -246,12 +243,11 @@ function drawPayment() {
     }
   };
 
-  // Deposit confirmation and approval are independent admin actions.
-  const approved = order.status === 'approved';
+  const approved = eligible(order) || order.status === 'approved';
   const declined = order.status === 'rejected';
   const received = order.depositStatus === 'received';
   const steps = [...track.children];
-  steps[1].textContent = declined ? 'Declined' : approved ? 'Approved' : 'In review';
+  steps[1].textContent = declined ? 'Declined' : approved ? 'Checkout' : 'In review';
   steps[2].textContent = received ? 'Received' : 'Fee';
   const complete = [true, approved, received];
   steps.forEach((step, i) => {
@@ -264,7 +260,13 @@ function drawPayment() {
   if (status === 'rejected') add(state, 'a', 'Contact support →').href = '#help';
   if (status === 'approved' && !eligible(order)) add(state, 'a', 'Ask about your payment →').href = '#help';
   if (status === 'received') add(state, 'a', 'Account & MT5 →').href = '#accounts';
-  if (eligible(order)) drawTest(order);
+  if (eligible(order)) {
+    drawTest(order);
+    if (autoPayId === order.id) {
+      autoPayId = '';
+      openCheckout();
+    }
+  }
 }
 
 byId('orderSelect').onchange = event => {
@@ -279,7 +281,7 @@ function summary(amount, order) {
   byId('savedUsd').textContent = '−' + money(discount);
   byId('netUsd').textContent = money(total);
   byId('priceNote').textContent = order ? 'New Year offer · Applied at submission' :
-    'Submit by 1 Jan 2027, 11:59 PM IST to keep this price through approval.';
+    'Submit by 1 Jan 2027, 11:59 PM IST to keep the discount.';
   byId('changePlan').href = applied ? FundedOffer.linkFor(amount) : '#plans';
   if (chosen.dataset.amount !== String(amount)) {
     chosen.dataset.amount = amount;
@@ -329,6 +331,7 @@ personal.addEventListener('input', countFields);
 function route() {
   setMenu(false);
   const hash = location.hash.slice(1);
+  if (hash !== 'payment/' + autoPayId) autoPayId = '';
   const moveCard = hash === 'checkout' && ['plans', 'overview'].includes(page) &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const origin = moveCard && byId('cards').querySelector('.fo-pass[data-slot="0"]').getBoundingClientRect();
@@ -497,12 +500,13 @@ byId('accept').onsubmit = async event => {
   const amount = selected;
   const open = FundedOffer.openRequest(sortedOrders(), amount);
   if (open) {
+    autoPayId = open.id;
     location.replace(paymentLink(open.id));
     return;
   }
   button.disabled = true;
   button.setAttribute('aria-busy', 'true');
-  button.textContent = 'Submitting…';
+  button.textContent = 'Preparing checkout…';
   try {
     const collection = live.fs.collection(live.db, 'orders');
     const prefix = reviewedOffer ? FundedOffer.prefix : 'F3_';
@@ -513,6 +517,7 @@ byId('accept').onsubmit = async event => {
     if (page === 'review' && amount === selected) {
       reviewReady = false;
       selected = null;
+      autoPayId = order.id;
       location.replace(paymentLink(order.id));
     }
   } catch (error) {
@@ -520,7 +525,7 @@ byId('accept').onsubmit = async event => {
   } finally {
     button.disabled = false;
     button.removeAttribute('aria-busy');
-    button.textContent = 'Submit purchase request';
+    button.textContent = 'Make Payment';
   }
 };
 byId('menu').onclick = () => setMenu(!byId('navigation').classList.contains('open'));
@@ -989,7 +994,7 @@ function refreshLiveRecords(){
     for(const row of orders){
       const item=add(root,'div','');item.className='live-record';
       add(item,'strong',money(row.amount)+' account');add(item,'span',(row.status||'pending')+' · Payment '+(row.depositStatus==='received'?'received':'unconfirmed'));
-      if(row.status==='approved')add(item,'p','Your purchase request has been approved.');
+      if(eligible(row))add(item,'p','Ready for payment.');
       add(item, 'a', 'View payment →').href = paymentLink(row.id);
     }
     if(page==='alerts'&&liveAccounts.some(a=>a.status==='active'&&a.login)){const link=add(root,'a','Your MT5 credentials are available →');link.href='#accounts';}
@@ -1091,7 +1096,7 @@ function renderScreen(){
     alerts:()=>'<article><h2>Account updates</h2>'+notices.map(msg=>'<p class="line">'+msg+'</p>').join('')+'<button id="read">'+(read?'All caught up':'Mark all read')+'</button></article>'
   };
   document.querySelector('[href="#alerts"]').classList.toggle('unread',!read);
-  document.querySelector('nav [href="#plans"]').hidden=!isNew;
+  document.querySelector('nav [data-icon="plus"]').hidden=!isNew;
   maskPassword();
   byId('accountBody').replaceChildren();
   screenContent.replaceChildren();

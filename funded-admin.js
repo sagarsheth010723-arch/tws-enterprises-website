@@ -82,6 +82,10 @@ async function update(name,row,changes,guard,el) {
 function actionTick(parent,tip,action) { return button(parent,'✓',action,'tick',tip); }
 function orderActions(parent,row) {
   const action=node(parent,'div','','actions');
+  if (/^F3(NY)?_/.test(row.id) && row.depositStatus !== 'received') {
+    node(action,'span',row.status === 'rejected' ? 'Declined' : 'Awaiting Razorpay payment','muted');
+    return;
+  }
   if(row.status==='pending') {
     actionTick(action,'Approve purchase request',el=>update('orders',row,{status:'approved'},d=>d.status==='pending',el));
     button(action,'Reject',el=>update('orders',row,{status:'rejected'},d=>d.status==='pending',el),'reject');
@@ -110,7 +114,8 @@ function drawOrders(parent,limit) {
     node(dep,'div',invalid ? 'Offer expired' : currency(FundedOffer.price(row.amount, applied, row).total));
     if (applied) node(dep,'small','30% off applied','muted');
     badge(dep,row.depositStatus||'unconfirmed');
-    badge(cell(),row.status);
+    badge(cell(),/^F3(NY)?_/.test(row.id) && row.status !== 'rejected' ?
+      (row.depositStatus === 'received' ? 'paid' : 'unpaid') : row.status);
     node(cell(),'div',date(row.createdAt));
     const actions = cell();
     if (!invalid) orderActions(actions,row);
@@ -245,15 +250,15 @@ function render() {
   ['withdrawal','refund','support'].forEach(type=>{$(type+'-badge').textContent=loaded.has('portalRequests')?count(type)||'':'';});
   $('view').replaceChildren();
   if(page==='overview'){
-    const hero=node($('view'),'div','','hero');node(hero,'h2','Manage FundedOne');node(hero,'p','Review purchase requests, verify deposits, assign MT5 accounts and manage trader finance from one workspace.');
+    const hero=node($('view'),'div','','hero');node(hero,'h2','Manage FundedOne');node(hero,'p','Track payments, assign MT5 accounts and manage trader finance from one workspace.');
     const metrics=node($('view'),'div','','metric-grid');
     for(const [label,value,target,source] of [['Pending purchases',pending,'orders','orders'],['Active MT5 accounts',records.tradingAccounts.filter(a=>a.status==='active').length,'accounts','tradingAccounts'],['Pending withdrawals',count('withdrawal'),'withdrawal','portalRequests'],['Open support tickets',count('support'),'support','portalRequests']]){
       const card=button(metrics,'',()=>go(target),'metric');node(card,'span',label,'muted');node(card,'strong',loaded.has(source)?String(value):'…');
     }
-    const p=panel('Recent purchase requests','Use the green tick to approve a pending order.');button(p.heading,'View all',()=>go('orders'));drawOrders(p.root,6);
+    const p=panel('Recent purchase requests','New orders update automatically after payment.');button(p.heading,'View all',()=>go('orders'));drawOrders(p.root,6);
     const shortcuts=node(panel('Quick actions').root,'div','','shortcuts');button(shortcuts,'Review traders →',()=>go('clients'));button(shortcuts,'Review refunds →',()=>go('refund'));button(shortcuts,'Weekly settlements →',()=>go('settlements'));return;
   }
-  if(page==='orders')listPanel(titles[page],'Approval updates the trader’s status immediately. Verify actual payments separately before assigning credentials.',parent=>drawOrders(parent));
+  if(page==='orders')listPanel(titles[page],'Assign MT5 credentials after Razorpay confirms payment.',parent=>drawOrders(parent));
   else if(page==='accounts')listPanel(titles[page],'Suspending portal access hides credentials in the trader screen. Broker-side trading permissions require manual action in MT5.',drawAccounts);
   else if(page==='clients')listPanel(titles[page],'Open an individual trader’s profile or payout details.',drawClients);
   else if(page==='settlements'){

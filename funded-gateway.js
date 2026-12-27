@@ -44,7 +44,7 @@ function createFundedGateway({session, currentOrder}) {
   function eligible(order) {
     const user = session()?.auth.currentUser;
     return user?.emailVerified && /^F3(NY)?_/.test(order?.id) && order?.uid === user.uid &&
-      order.status === 'approved' && order.accepted === true && order.depositStatus !== 'received' &&
+      ['pending','approved'].includes(order.status) && order.accepted === true && order.depositStatus !== 'received' &&
       visitor.amounts.includes(order.amount) &&
       (!FundedOffer.promotional(order.id) || FundedOffer.forOrder(order));
   }
@@ -67,7 +67,7 @@ function createFundedGateway({session, currentOrder}) {
     const pay = byId('payTest');
     pay.hidden = captured || !!state.pendingResponse;
     pay.disabled = busy;
-    pay.textContent = state.busy || (quote ? 'Pay ' + inr.format(quote.amount / 100) : 'Get INR total');
+    pay.textContent = state.busy || (quote ? 'Pay ' + inr.format(quote.amount / 100) : 'Make Payment');
     pay.setAttribute('aria-busy', String(busy));
     byId('checkTest').disabled = busy;
   }
@@ -130,14 +130,18 @@ function createFundedGateway({session, currentOrder}) {
     }
   }
 
-  function testAction(checkStatus) {
+  async function testAction(checkStatus) {
     const order = currentOrder();
     if (!eligible(order) || gatewayOpen) return;
     if (!testState.has(order.id)) testState.set(order.id, {plan: order.amount});
     const state = testState.get(order.id);
     if (state.busy || state.plan !== order.amount) return;
     if (checkStatus || state.pendingResponse || state.captured) return requestTest('status', order);
-    if (!state.quote) return requestTest('checkout', order);
+    if (!state.quote) {
+      await requestTest('checkout', order);
+      if (!state.quote || state.captured || state.pendingResponse || gatewayOpen ||
+          currentOrder()?.id !== order.id || !eligible(currentOrder())) return;
+    }
 
     // Open directly on the click, with the SDK loaded during the quote step.
     const quote = state.quote;
@@ -183,5 +187,5 @@ function createFundedGateway({session, currentOrder}) {
   byId('payTest').onclick = () => testAction(false);
   byId('checkTest').onclick = () => testAction(true);
 
-  return {eligible, draw:drawTest};
+  return {eligible, draw:drawTest, pay:() => testAction(false)};
 }
