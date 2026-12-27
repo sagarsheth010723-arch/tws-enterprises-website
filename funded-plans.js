@@ -12,7 +12,7 @@ const FundedPlans = (() => {
   function figures(amount, order) {
     return [
       FundedOffer.legacy(order) ? ['Original deposit', '10%', amount / 10] :
-        ['One-time fee', FundedOffer.percent(amount) + '%', FundedOffer.price(amount, false).deposit],
+        ['One-time fee', (FundedOffer.price(amount,false,order).deposit * 100 / amount) + '%', FundedOffer.price(amount, false, order).deposit],
       ['Daily risk limit', '5%', amount / 20],
       ['Overall loss limit', '20%', amount / 5]
     ];

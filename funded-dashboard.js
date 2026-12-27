@@ -155,7 +155,7 @@ function updateOverview() {
     const price = money(FundedOffer.price(order.amount, applied, order).total) + ' fee' + (applied ? ' · 30% off' : '');
     add(details, 'span', invalid ? 'Offer expired' : price + ' · ' + deposit + ' · ' + date);
     if (order.status === 'approved') add(details, 'p', 'MT5 credentials will appear here when assigned.');
-    const link = add(row, 'a', eligible(order) ? 'Pay fee (test) →' : 'View payment →');
+    const link = add(row, 'a', eligible(order) ? 'Pay fee →' : 'View payment →');
     link.className = 'action';
     link.href = paymentLink(order.id);
   }
@@ -226,6 +226,7 @@ function drawPayment() {
   const [status, heading, note] = purchaseState(order);
   state.dataset.state = status;
   summary(order.amount, order);
+  if (order.usdInr) window.dispatchEvent(new CustomEvent('locked-rate',{detail:order}));
   add(state, 'span', '').className = 'status-symbol';
   add(state, 'h3', heading);
   add(state, 'p', note);
@@ -494,7 +495,7 @@ byId('accept').onsubmit = async event => {
   if (button.disabled || !reviewReady || !selected) return;
   if (reviewedOffer !== FundedOffer.active()) return refreshOffer();
   const amount = selected;
-  const open = reviewedOffer && FundedOffer.openRequest(sortedOrders(), amount);
+  const open = FundedOffer.openRequest(sortedOrders(), amount);
   if (open) {
     location.replace(paymentLink(open.id));
     return;
@@ -504,7 +505,7 @@ byId('accept').onsubmit = async event => {
   button.textContent = 'Submitting…';
   try {
     const collection = live.fs.collection(live.db, 'orders');
-    const prefix = reviewedOffer ? FundedOffer.prefix : 'F2_';
+    const prefix = reviewedOffer ? FundedOffer.prefix : 'F3_';
     const order = ref('orders', prefix + live.fs.doc(collection).id);
     await live.fs.setDoc(order, {
       uid, amount, status: 'pending', accepted: true, createdAt: live.fs.serverTimestamp()
@@ -948,8 +949,9 @@ function liveRequestForm(type) {
     else if(!fields.message){feedback.textContent='Enter a message.';return;}
     submit.disabled=true;feedback.textContent='Submitting…';
     try{
-      await live.fs.addDoc(live.fs.collection(live.db,'portalRequests'),{uid,type,...fields,status:'pending',createdAt:live.fs.serverTimestamp()});
-      form.reset();feedback.textContent='Submitted. You can track the status below.';
+      const request = await live.fs.addDoc(live.fs.collection(live.db,'portalRequests'),{uid,type,...fields,status:'pending',createdAt:live.fs.serverTimestamp()});
+      form.reset();
+      feedback.textContent = type === 'withdrawal' ? 'Withdrawal submitted · Reference FO-W-' + request.id : 'Submitted. You can track the status below.';
     }catch(error){feedback.textContent='Unable to submit: '+error.code;}finally{submit.disabled=false;}
   };
 }
@@ -961,6 +963,11 @@ function requestRows(root,types){
     const item=add(root,'div','');item.className='live-record';
     add(item,'strong',row.type==='withdrawal'?'Withdrawal · '+money(row.amount):row.type==='refund'?'Refund request':'Support ticket');
     add(item,'span',String(row.status||'pending')+' · '+liveDate(row.createdAt));
+    if (row.type === 'withdrawal') {
+      const reference = add(item,'code','FO-W-' + row.id);
+      reference.style.userSelect = 'all';
+      reference.style.overflowWrap = 'anywhere';
+    }
     if(row.message)add(item,'p',row.message);
     if(row.reply)add(item,'p','Support reply: '+row.reply);
     if(row.status==='approved'&&row.type!=='support')add(item,'p','Approved. Awaiting payment confirmation.');

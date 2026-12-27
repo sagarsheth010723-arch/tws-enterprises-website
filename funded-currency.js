@@ -4,13 +4,16 @@
 (() => {
   const hosts = document.querySelectorAll('#wallet,#cards,#options,#selection,#purchase,#quickSizes');
   if (!hosts.length) return;
-  let rate;
+  let rate, rateDate, locked, revision = 0;
+  const forced = () => !!document.querySelector('#options') || /^#(checkout|review|payment)(\/|$)/.test(location.hash);
   let rupees = false;
   try { rupees = localStorage.getItem('fo-currency') === 'INR'; } catch {}
   const originals = new WeakMap();
   const controls = [];
   const style = document.createElement('style');
   style.textContent = `
+     .fo-currency button[hidden], .fo-currency a[hidden]{display:none}
+    .inr-loading :is(#options .plan-price,#options .fo-amount,#bill strong,#bill b,#chosen,#limits,#appliedPrice,#orderSelect){visibility:hidden}
     .fo-currency { display:flex; align-items:center; justify-content:center; gap:8px; margin:12px 0; flex-wrap:wrap }
     .fo-currency button { border:1px solid #6f9d9080; border-radius:24px; display:flex; padding:3px; background:#122824; color:white; font:600 12px Inter,Arial; cursor:pointer }
     .fo-currency span { padding:7px 12px; border-radius:20px }
@@ -27,18 +30,20 @@
   `;
   document.head.append(style);
   const format = new Intl.NumberFormat('en-IN',{maximumFractionDigits:2});
-  const targets = '#quickSizes,#quickDeposit,#wallet,#comparison,#planRange,#ruleSize,#riskDaily,#riskOverall,#cards,#selection,.fo-preview,#options,#bill,#chosen,#limits,#appliedPrice,#orders';
+  const targets = '#quickSizes,#quickDeposit,#wallet,#comparison,#planRange,#ruleSize,#riskDaily,#riskOverall,#cards,#selection,.fo-preview,#options,#bill,#chosen,#limits,#appliedPrice,#orders,#orderSelect';
   const observer = new MutationObserver(records => {
-    if (!rupees || !rate) return;
+    if (!(rupees || forced()) || !rate) return;
     if (records.some(record => record.target.closest(targets))) update();
   });
   function update() {
     observer.disconnect();
-    const enabled = Boolean(rupees && rate);
+    const enabled = Boolean((rupees || forced()) && rate);
+    document.documentElement.classList.toggle('inr-loading',forced() && !rate);
     document.documentElement.classList.toggle('fo-inr',enabled);
     for (const {button, note} of controls) {
+      button.hidden = forced();
       button.setAttribute('aria-checked',String(enabled));
-      note.textContent = enabled ? '$1 = ₹' + rate + ' · estimate' : '';
+      note.textContent = enabled ? '$1 = ₹' + rate + ' · Frankfurter ' + rateDate + (locked ? ' · locked' : ' · estimate') : forced() ? 'Loading INR…' : '';
     }
     for (const root of document.querySelectorAll(targets)) {
       const walker = document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
@@ -57,15 +62,25 @@
     observer.observe(document.body,{childList:true,subtree:true});
   }
   async function load() {
+    const version = ++revision;
     try {
       const res = await fetch('https://fundedone-payment-backend.onrender.com/rate',{signal:AbortSignal.timeout(45000)});
       const data = await res.json();
-      if (!res.ok || !Number.isFinite(data.usdInr) || data.usdInr <= 0) throw Error();
+      if (version !== revision) return;
+      if (!res.ok || data.mode !== "live" || !Number.isFinite(data.usdInr) || data.usdInr <= 0) throw Error();
       rate = data.usdInr;
+      rateDate = data.rateDate;
       update();
     } catch {
+      if (version !== revision) return;
       rupees = false;
-      for (const control of controls) control.note.textContent = 'INR unavailable · tap to retry';
+      for (const control of controls) {
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = 'INR unavailable · Retry';
+        retry.onclick = () => { rupees = true; load(); };
+        control.note.replaceChildren(retry);
+      }
     }
   }
   for (const host of hosts) {
@@ -86,6 +101,21 @@
     if (host.id === 'purchase') host.querySelector('#chosen').before(bar);
     else host.before(bar);
   }
-  update();
-  if (rupees) load();
+  function refresh() {
+    revision++;
+    locked = false;
+    rate = null;
+    update();
+    if (rupees || forced()) load();
+  }
+  addEventListener('hashchange',refresh,true);
+  addEventListener('clear-quote',() => { if (locked) refresh(); });
+  addEventListener('locked-rate',({detail}) => {
+    revision++;
+    locked = true;
+    rate = detail.usdInr;
+    rateDate = detail.rateDate;
+    update();
+  });
+  refresh();
 })();

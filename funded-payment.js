@@ -10,7 +10,7 @@
   let signedIn = false;
   let loading = true;
   let orders = [];
-  let current;
+  let current, paid;
   const gateway = createFundedGateway({session:() => session, currentOrder:() => current});
 
   const options = amounts.map(amount => {
@@ -35,12 +35,17 @@
 
   function render() {
     const active = FundedOffer.active();
-    current = FundedOffer.openRequest(orders, selected);
-    const applied = active || !!current;
+    const received = orders.find(row => row.id === current?.id && row.depositStatus === 'received');
+    if (received) paid = received;
+    if (paid && !orders.some(row => row.id === paid.id)) paid = null;
+    const complete = paid?.amount === selected;
+    current = complete ? paid : FundedOffer.openRequest(orders, selected);
+    if (!current) window.dispatchEvent(new Event('clear-quote'));
+    const applied = current ? FundedOffer.forOrder(current) : active;
     const price = FundedOffer.price(selected, applied);
     const previous = el('allocation').textContent;
     for (const {button, label, amount} of options) {
-      const discounted = active || !!FundedOffer.openRequest(orders, amount);
+      const discounted = amount === selected ? applied : active || !!FundedOffer.openRequest(orders, amount);
       const due = money(FundedOffer.price(amount, discounted).total);
       button.setAttribute('aria-pressed', String(amount === selected));
       button.setAttribute('aria-label', money(amount) + ' account, ' + due + ' fee');
@@ -71,13 +76,16 @@
     if (current) {
       resume = false;
       el('requestLink').href = 'funded-dashboard.html#payment/' + encodeURIComponent(current.id);
-      if (payable) {
+      if (complete) {
+        note.textContent = 'Payment received. View your purchase request for details.';
+        if (paid.usdInr) window.dispatchEvent(new CustomEvent('locked-rate',{detail:paid}));
+      } else if (payable) {
         note.textContent = 'Approved request · Review the INR amount before paying.';
         gateway.draw(current);
       } else {
         note.textContent = current.status === 'pending'
           ? 'Your request is under review. This page updates automatically after approval.'
-          : 'Request approved. Online payment is currently limited to the Razorpay test account.';
+          : 'Request approved. Open your request for payment details.';
       }
       return;
     }
@@ -87,7 +95,7 @@
     link.href = signedIn ? checkout : 'funded-login.html' + query + '&from=offer';
     el('signup').href = 'funded-signup.html' + query + '&from=offer';
     link.textContent = signedIn || loading ? 'Continue to checkout →' : 'Log in to continue →';
-    note.textContent = 'Submit your details for approval. Razorpay is currently in test mode.';
+    note.textContent = 'Submit your details for approval. Razorpay payments are in INR.';
     if (resume && signedIn && !loading && active) {
       resume = false;
       location.replace(checkout);

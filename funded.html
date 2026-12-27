@@ -13,7 +13,8 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <link rel="stylesheet" href="funded-plans.css?v=19">
 <link rel="stylesheet" href="funded-experience.css?v=20">
 <link rel="stylesheet" href="funded-home.css?v=20">
-<script defer src="funded-currency.js?v=21"></script>
+<script defer src="funded-currency.js?v=22"></script>
+<script defer src="funded-popup.js?v=23"></script>
 </head>
 <body class="landing">
 <a class="skip" href="#accounts">Skip to account plans</a>
@@ -131,7 +132,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <input type="search" id="findFaq" placeholder="Search by keyword, e.g. re-entry" aria-label="Search frequently asked questions">
 <div class="filters" role="group" aria-label="FAQ topics"><button aria-pressed="true">All</button><button aria-pressed="false">Accounts</button><button aria-pressed="false">Trading</button><button aria-pressed="false">Payouts</button><button aria-pressed="false">Refunds</button></div>
 </div><div class="faq-list"><p id="noMatches" hidden>No matches in this topic. Try All or <a href="https://twsenterprises.in/contact.html">contact TWS →</a>.</p>
-<details data-group="Accounts"><summary>Which account sizes can I choose?</summary><p>Choose $5,000, $10,000, $25,000 or $40,000. The respective one-time fees are $175, $300, $500 and $400 before discounts. <a href="#accounts">Compare plans →</a></p></details>
+<details data-group="Accounts"><summary>Which account sizes can I choose?</summary><p>Choose $5,000, $10,000, $25,000 or $40,000. The respective one-time fees are $250, $375, $750 and $800 before discounts. <a href="#accounts">Compare plans →</a></p></details>
 <details data-group="Accounts"><summary>Is there a challenge or profit target?</summary><p>There is no evaluation phase or profit target. Eligibility checks and acceptance of the written agreement come before activation.</p></details>
 <details data-group="Accounts"><summary>Does signing up give me MT5 access?</summary><p>Signup creates a website profile when enabled. TWS confirms trading access separately. Ask for the server, available instruments and session times at activation.</p></details>
 <details data-group="Accounts"><summary>Can I upgrade or reset my account?</summary><p>Ask support for an itemised quote. Earlier losses carry forward on upgrade. A reset or downgrade is available after overall lock. Both require a new fee and reset prior losses.</p></details>
@@ -158,8 +159,8 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <div class="wrap"><a href="#policies">Programme policies ↑</a><a href="FundedOne-Trading-Rules-and-Terms.pdf" download>Previous deposit terms (PDF) ↓</a><a href="https://twsenterprises.in/">← TradeWithSaagar</a><a href="funded-policies.html#risk">Risk disclosure →</a><a href="https://twsenterprises.in/contact.html">Contact us →</a>
 <small>TWS Enterprises · Programme preview. Trading involves substantial risk. Leverage can magnify losses and execution prices can move beyond loss thresholds. Returns are never guaranteed. Availability depends on eligibility, applicable permissions and the final written agreement.</small></div>
 </footer>
-<script src="funded-pricing.js?v=21"></script>
-<script src="funded-plans.js?v=21"></script>
+<script src="funded-pricing.js?v=22"></script>
+<script src="funded-plans.js?v=22"></script>
 <script>
 const byId = id => document.getElementById(id);
 const usd = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
@@ -542,6 +543,6 @@ if(brandImage.complete && !brandImage.naturalWidth) usePngLogo();
   };
   sync();
 })();
-</script><script src="funded-experience.js?v=21"></script>
+</script><script src="funded-experience.js?v=22"></script>
 </body>
 </html>

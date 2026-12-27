@@ -197,6 +197,7 @@ function drawRequests(parent,type) {
   const rows=sortDate(records.portalRequests.filter(r=>r.type===type)).filter(matches);
   grid(parent,['Trader','Request','Status','Submitted','Actions'],rows,(row,cell)=>{
     traderCell(cell(),row.uid); const info=cell();
+    if (type === 'withdrawal') node(info,'code','FO-W-' + row.id);
     node(info,'div',type==='withdrawal'?currency(row.amount):row.message||'—');
     if(row.accountId||row.orderId)node(info,'small','Ref: '+(row.accountId||row.orderId),'muted');
     if(row.reply)node(info,'p','Reply: '+row.reply,'muted');

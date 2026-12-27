@@ -3,10 +3,10 @@
 const FundedOffer = (() => {
   const end = Date.parse('2027-01-02T00:00:00+05:30');
   const active = () => Date.now() < end;
-  const prefix = 'F2NY_';
-  const promotional = id => /^(NY27_|F2NY_)/.test(id);
-  const legacy = order => order && !/^(F2_|F2NY_)/.test(order.id);
-  const percent = amount => ({5000:3.5,10000:3,25000:2,40000:1})[amount];
+  const prefix = 'F3NY_';
+  const promotional = id => /^(NY27_|F2NY_|F3NY_)/.test(id);
+  const legacy = order => order && !/^(F2_|F2NY_|F3_|F3NY_)/.test(order.id);
+  const percent = amount => ({5000:5,10000:3.75,25000:3,40000:2})[amount];
 
   // Keep the existing Firestore schema. A request's server timestamp determines
   // its eligibility, independent of when an administrator reviews the request.
@@ -17,7 +17,10 @@ const FundedOffer = (() => {
   }
 
   function price(amount, applied = active(), order) {
-    const deposit = legacy(order) ? amount / 10 : amount * percent(amount) / 100;
+    const oldFees = {5000:175,10000:300,25000:500,40000:400};
+    let deposit = amount * percent(amount) / 100;
+    if (legacy(order)) deposit = amount / 10;
+    else if (order?.id.startsWith('F2')) deposit = oldFees[amount];
     const discount = applied ? deposit * 30 / 100 : 0;
     return {deposit, discount, total:deposit - discount};
   }
@@ -27,7 +30,7 @@ const FundedOffer = (() => {
   }
 
   function openRequest(orders, amount) {
-    return orders.find(row => row.amount === amount && !legacy(row) && forOrder(row) &&
+    return orders.find(row => row.amount === amount && (row.id.startsWith(prefix) ? forOrder(row) : row.id.startsWith("F3_")) &&
       row.depositStatus !== 'received' && row.accepted === true &&
       (row.status === 'approved' || row.status === 'pending'));
   }

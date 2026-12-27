@@ -3,18 +3,16 @@
 // Both payment views use the same quote validation, verification and retry state.
 function createFundedGateway({session, currentOrder}) {
   const byId = id => document.getElementById(id);
-  // Test checkout only. Backend independently enforces TEST_UID and payment verification.
-  const paymentTester = 'DUR1rIrNP1aOk40CKWxpABst22g2';
   let razorpayLoader;
   async function paymentAPI(path, orderId, extra = {}) {
     const user = session()?.auth.currentUser;
-    if (!user || user.uid !== paymentTester || !user.emailVerified) throw new Error('Test access required');
+    if (!user || !user.emailVerified) throw new Error('Sign-in required');
     const response = await fetch('https://fundedone-payment-backend.onrender.com/'+path, {
       method:'POST', headers:{Authorization:'Bearer '+await user.getIdToken(), 'Content-Type':'application/json'},
       body:JSON.stringify({...extra,orderId}), signal:AbortSignal.timeout(90000)
     });
     const result = await response.json();
-    if (!response.ok || result.mode !== 'test') throw new Error(result.error || 'Test service unavailable');
+    if (!response.ok || result.mode !== 'live') throw new Error(result.error || 'Payment service unavailable');
     return result;
   }
   function loadRazorpay() {
@@ -45,7 +43,7 @@ function createFundedGateway({session, currentOrder}) {
 
   function eligible(order) {
     const user = session()?.auth.currentUser;
-    return user?.uid === paymentTester && user.emailVerified && order?.uid === user.uid &&
+    return user?.emailVerified && /^F3(NY)?_/.test(order?.id) && order?.uid === user.uid &&
       order.status === 'approved' && order.accepted === true && order.depositStatus !== 'received' &&
       visitor.amounts.includes(order.amount) &&
       (!FundedOffer.promotional(order.id) || FundedOffer.forOrder(order));
@@ -59,25 +57,28 @@ function createFundedGateway({session, currentOrder}) {
     const busy = !!state.busy || gatewayOpen;
     byId('quote').hidden = !quote;
     byId('inr').textContent = quote ? inr.format(quote.amount / 100) : '';
-    byId('rate').textContent = quote ? '1 USD = ' + inr.format(quote.usdInr) : '';
+    byId('rate').textContent = quote ? 'Account ' + inr.format(order.amount * quote.usdInr) +
+      ' · $1 = ' + inr.format(quote.usdInr) + ' · Frankfurter ' + quote.rateDate : '';
+    if (quote) window.dispatchEvent(new CustomEvent('locked-rate',{detail:quote}));
+    else window.dispatchEvent(new Event('clear-quote'));
     const message = byId('testMessage');
     message.textContent = state.message || '';
     message.dataset.status = state.phase || 'idle';
     const pay = byId('payTest');
     pay.hidden = captured || !!state.pendingResponse;
     pay.disabled = busy;
-    pay.textContent = state.busy || (quote ? 'Pay ' + inr.format(quote.amount / 100) + ' · Test' : 'Prepare test checkout');
+    pay.textContent = state.busy || (quote ? 'Pay ' + inr.format(quote.amount / 100) : 'Get INR total');
     pay.setAttribute('aria-busy', String(busy));
     byId('checkTest').disabled = busy;
   }
 
-  // Test captures are separate from the actual Firestore deposit confirmation.
+
   async function requestTest(path, order, response) {
     const state = testState.get(order.id);
     if (!state || !eligible(order) || state.busy) return;
     state.busy = {checkout: 'Preparing checkout…', verify: 'Verifying payment…', status: 'Checking status…'}[path];
     state.phase = 'loading';
-    state.message = path === 'verify' ? 'Waiting for server confirmation.' : 'Connecting to the test payment service…';
+    state.message = path === 'verify' ? 'Waiting for server confirmation.' : 'Connecting to the payment service…';
     if (eligible(currentOrder()) && currentOrder().id === order.id) drawTest(order);
     try {
       let result = await paymentAPI(path, order.id, response);
@@ -88,34 +89,34 @@ function createFundedGateway({session, currentOrder}) {
       }
       const applied = FundedOffer.forOrder(order);
       const expected = FundedOffer.price(order.amount, applied, order).total;
-      if (!/^rzp_test_[a-zA-Z0-9]+$/.test(result.key) ||
+      if (!/^rzp_live_[a-zA-Z0-9]+$/.test(result.key) ||
           !/^order_[a-zA-Z0-9]+$/.test(result.order_id) ||
           !Number.isSafeInteger(result.amount) || result.amount <= 0 ||
           result.currency !== 'INR' || !Number.isFinite(result.usdInr) ||
           (result.discountPercent ?? 0) !== (applied ? 30 : 0) ||
           result.amount !== Math.round(Math.round(expected * 100) * Math.round(result.usdInr * 100) / 100) ||
           (state.quote && (state.quote.order_id !== result.order_id || state.quote.amount !== result.amount))) {
-        throw new Error('Unable to confirm the test amount.');
+        throw new Error('Unable to confirm the INR amount.');
       }
       if (result.status === 'captured') {
         delete state.pendingResponse;
         state.quote = result;
         state.captured = true;
         state.phase = 'success';
-        state.message = 'Test payment verified. Your actual payment still needs confirmation.';
+        state.message = 'Payment verified.';
       } else if (result.status === 'created' && path !== 'verify' && !state.pendingResponse && !state.captured) {
         await loadRazorpay();
         state.quote = result;
         state.phase = 'ready';
-        state.message = 'Review the test amount before opening Razorpay.';
+        state.message = 'Review the INR amount before opening Razorpay.';
       } else {
         state.phase = 'waiting';
-        state.message = 'Capture pending. Check the test payment again shortly.';
+        state.message = 'Capture pending. Check the payment again shortly.';
       }
     } catch (error) {
       if (!state.pendingResponse && !state.captured) delete state.quote;
       state.phase = 'error';
-      state.message = error.message + (path === 'verify' ? ' Check the test payment again.' : '');
+      state.message = error.message + (path === 'verify' ? ' Check the payment again.' : '');
     } finally {
       state.busy = '';
       if (currentOrder()?.id === order.id && eligible(currentOrder())) {
@@ -152,30 +153,30 @@ function createFundedGateway({session, currentOrder}) {
     try {
       const gateway = new window.Razorpay({
         key: quote.key, order_id: quote.order_id, amount: quote.amount, currency: 'INR',
-        name: 'FundedOne TEST',
-        description: quote.discountPercent === 30 ? 'Test payment · 30% off applied' : 'Simulated payment only',
+        name: 'FundedOne',
+        description: quote.discountPercent === 30 ? 'Payment · 30% off applied' : 'One-time account fee',
         theme: {color: '#066643'},
         handler(response) {
           if (settled) return;
-          closeGateway('Checking test payment…');
+          closeGateway('Checking payment…');
           state.pendingResponse = response;
           requestTest('verify', order, response);
         },
-        modal: {ondismiss: () => closeGateway('Checkout closed. Check the test payment before retrying.')}
+        modal: {ondismiss: () => closeGateway('Checkout closed. Check the payment before retrying.')}
       });
       gateway.on('payment.failed', () => {
         if (settled) return;
         state.phase = 'error';
-        state.message = 'Test payment failed. Retry in Razorpay or close checkout.';
+        state.message = 'Payment failed. Retry in Razorpay or close checkout.';
         if (eligible(currentOrder()) && currentOrder().id === order.id) drawTest(order);
       });
       gatewayOpen = true;
-      state.message = 'Razorpay test checkout is open.';
+      state.message = 'Razorpay checkout is open.';
       state.phase = 'loading';
       drawTest(order);
       gateway.open();
     } catch {
-      closeGateway('Unable to open Razorpay. Check the test payment and try again.');
+      closeGateway('Unable to open Razorpay. Check the payment and try again.');
     }
   }
 
