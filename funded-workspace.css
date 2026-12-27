@@ -1,0 +1,760 @@
+/* FundedOne trader workspace */
+body.portal {
+  --gap: 18px;
+  --pad: clamp(20px, 2vw, 28px);
+  --shell: min(1320px, 92vw);
+  --shadow: 0 2px 3px #06281d04, 0 10px 30px #082a2010;
+  --negative: #c13150;
+  --lift: cubic-bezier(.22,.8,.22,1);
+  --desk-bar: 74px;
+}
+body.portal:not(:is([data-view=checkout],[data-view=review],[data-view=payment])) {
+  --base: #f3f6f6;
+  --panel: #ffffff;
+  --ink: #11252b;
+  --muted: #596973;
+  --line: #dae4e6;
+  --green: #007354;
+  --soft: #dcf7ef;
+  background: radial-gradient(80% 520px at 50% 0%, #4dc19e13, transparent), var(--base);
+}
+body.portal.night:not(:is([data-view=checkout],[data-view=review],[data-view=payment])) {
+  --base: #090e13;
+  --panel: #11191f;
+  --ink: #f2f7fa;
+  --muted: #9eadbb;
+  --line: #26323b;
+  --green: #70f3c5;
+  --soft: #173831;
+  --negative: #ff8f9a;
+  --shadow: 0 12px 36px #01060a32, inset 0 1px #e6faff05;
+}
+#workspace main {
+  max-width: none;
+  width: var(--shell);
+  margin: 0 auto;
+  padding: 0 0 32px;
+}
+#workspace :is(.desk-top, .desk-heading, #overview, .tile) :is(a, button):hover { text-decoration: none }
+.desk-top {
+  position: sticky;
+  top: 0;
+  z-index: 18;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb,var(--base) 90%,transparent);
+  backdrop-filter: blur(24px);
+}
+.desk-bar {
+  position: relative;
+  width: var(--shell);
+  margin: auto;
+  height: var(--desk-bar);
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 48px);
+}
+.desk-brand img { display: block; width: 154px; height: auto }
+.night .desk-brand img { filter: brightness(0) invert(1) }
+#workspace #navigation { display: flex; height: 100%; gap: clamp(12px,1.7vw,28px); align-items: stretch }
+#workspace #navigation > a,
+.nav-group > button {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 8px;
+  position: relative;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--muted);
+  transition: color .2s;
+}
+#workspace #navigation > a > svg { display: none }
+.nav-group { position: relative }
+.nav-group > button::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-top: -2px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  transition: rotate .25s;
+}
+.nav-group > button[aria-expanded=true]::after { rotate: 225deg; margin-top: 3px }
+#workspace #navigation > a:is([aria-current],:hover),
+.nav-group:has([aria-current]) > button,
+.nav-group > button:is([aria-expanded=true],:hover) { color: var(--green) }
+#workspace #navigation > a::before,
+.nav-group > button::before {
+  position: absolute;
+  content: "";
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  border-radius: 4px;
+  height: 2px;
+  background: var(--green);
+  box-shadow: 0 -3px 16px #47e4a055;
+  transform: scaleX(0);
+  transition: transform .35s var(--lift);
+}
+#workspace #navigation > a[aria-current]::before,
+.nav-group:has([aria-current]) > button::before,
+.nav-group > button[aria-expanded=true]::before { transform: scaleX(1) }
+.nav-pop {
+  position: absolute;
+  top: calc(100% - 6px);
+  left: -18px;
+  width: 240px;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 24px 56px #0003;
+  border: 1px solid var(--line);
+  max-height: calc(100dvh - var(--desk-bar) - 12px);
+  overflow: auto;
+}
+@media (min-width: 961px) {
+  .nav-title, button[aria-expanded=false] ~ .nav-pop { display: none }
+}
+#workspace #navigation .nav-pop :is(a,button) {
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 530;
+  color: var(--ink);
+  border-radius: 10px;
+  gap: 12px;
+}
+#navigation .nav-pop svg { color: var(--muted); width: 18px }
+#workspace #navigation .nav-pop :is(a,button):is([aria-current],:hover) { background: var(--soft); color: var(--green); box-shadow: none }
+#workspace #navigation #logout { color: var(--negative) }
+#workspace .desk-bar header {
+  display: flex;
+  position: static;
+  min-height: 0;
+  background: none;
+  gap: 9px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+}
+#workspace header > :is([data-icon],.finder-trigger),#workspace #menu {
+  min-width: 0;
+  width: 38px;
+  height: 38px;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+#workspace .desk-bar .finder-trigger { display: flex }
+#workspace .desk-bar .finder-trigger :is(span,kbd),#displayName { display: none }
+#workspace header > :is([data-icon],.finder-trigger):hover { color: var(--green); border-color: var(--green) }
+#workspace #accountToggle { padding: 2px 7px 2px 2px; gap: 5px; color: var(--ink) }
+#accountToggle .avatar { width: 34px; height: 34px; margin: 0 }
+#workspace #accountPanel { background: var(--panel) }
+#workspace #menu { display: none }
+#workspace .desk-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-block: 32px 26px;
+}
+.desk-heading > div:first-child { min-width: 0 }
+#workspace #title {
+  font-size: clamp(26px, 2.4vw, 34px);
+  letter-spacing: -.048em;
+  font-weight: 610;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+.desk-date,#backHome { font-size: 13px; color: var(--muted); gap: 8px; font-weight: 480 }
+.desk-date { margin-top: 8px }
+.desk-date svg { width: 16px; height: 16px }
+.desk-date time::before { content: "·"; margin-right: 8px }
+#backHome { display: inline-block; margin-bottom: 6px }
+#backHome:hover { color: var(--green) }
+[data-view=overview] #backHome, body:not([data-view=overview]) .desk-date,
+:is([data-view=plans],[data-view=checkout],[data-view=payment],[data-view=review]) .desk-actions,
+[data-view=withdraw] .desk-actions a:first-child { display: none }
+.desk-actions, .summit-actions { display: flex; align-items: center; gap: 10px; flex: none }
+.desk-actions a, .summit-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 12px;
+  padding: 0 18px;
+  height: 44px;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-weight: 570;
+  box-shadow: var(--shadow);
+  transition: transform .28s var(--lift), box-shadow .3s;
+}
+.desk-actions svg { width: 17px; height: 17px }
+.desk-actions .desk-primary {
+  color: #02261f;
+  background: linear-gradient(115deg,#93ffcf,#49eabe);
+  border-color: #4dd5ad;
+  box-shadow: inset 0 1px #c3ffdc, 0 5px 22px #02e19b1f;
+  font-weight: 650;
+}
+.desk-actions a:hover, .summit-actions a:hover { transform: translateY(-2px); box-shadow: 0 10px 20px #19976b25 }
+
+/* Account and summary */
+#workspace #overview {
+  display: grid;
+  grid-template-columns: minmax(0,1.48fr) minmax(0,1fr);
+  gap: var(--gap);
+  font-variant-numeric: tabular-nums;
+}
+.desk-column { display: flex; flex-direction: column; gap: var(--gap); min-width: 0 }
+.tile, .summit,
+#workspace :is(#screen,#accounts) > article,
+#workspace #accountBody article,
+#workspace #live-request {
+  margin: 0;
+  position: relative;
+  min-width: 0;
+  border-radius: 21px;
+  padding: var(--pad);
+  background: linear-gradient(140deg,#b7d2db06,transparent 72%), var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+#workspace .tile strong,#workspace .desk-feed strong {
+  font-size: 14px;
+  font-weight: 590;
+  letter-spacing: -.018em;
+  line-height: 1.4;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#workspace .summit {
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  gap: 13px;
+  padding: clamp(26px, 2.55vw, 39px);
+  color: #fff;
+  background: #041b17;
+  border-color: #57d9a24a;
+  box-shadow: 0 10px 34px #042a1c21;
+}
+.summit-scene, .summit::after, .summit::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  z-index: -1;
+  pointer-events: none;
+}
+.summit .summit-scene {
+  z-index: -3;
+  background: url(funded-summit.webp) center 37% / cover no-repeat;
+  transform-origin: 75% 50%;
+}
+.summit::before {
+  z-index: -2;
+  background: linear-gradient(95deg,#041712f7,#0417129c 39%,transparent 74%),linear-gradient(0deg,#031a1699,transparent 40%);
+}
+.summit::after {
+  background: radial-gradient(ellipse at 85% 30%,#86ffbe28,transparent 51%);
+}
+.summit-label { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; color: #d7eae4; font-size: 14px; font-weight: 520 }
+#summitStatus, .desk-mt .tile-head span, :is(#activity,.desk-feed) a > span {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 30px;
+  font-weight: 580;
+  text-transform: capitalize;
+  background: var(--soft);
+  color: var(--green);
+}
+#summitStatus { background: #132524cb; color: #f8e2a9; border: 1px solid #dcd19745 }
+#summitStatus.is-active { background: #35ca8e21; color: #8bffcb; border-color: #74fcb945 }
+#summitStatus::before {
+  content: "";
+  display: inline-block;
+  margin-right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: currentColor;
+}
+#workspace .summit-number {
+  font-size: clamp(46px, 4.3vw, 64px);
+  font-weight: 570;
+  letter-spacing: -.058em;
+  line-height: 1.06;
+  text-shadow: 0 4px 24px #0003;
+}
+#workspace .summit-number.is-copy { font-size: clamp(32px, 3.1vw, 49px); max-width: 10em }
+.summit-meta { color: #d5e7e1; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 65% }
+.summit-actions { gap: 12px; margin-top: auto; padding-top: 12px; flex-wrap: wrap }
+.summit-actions a { padding: 0 16px; font-size: 13px; height: 40px; color: #f2fff9; border: 1px solid #dafff03d; background: #d4ffef18; backdrop-filter: blur(12px) }
+.summit-actions a:hover { background: #c5ffe63b }
+.desk-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap) }
+#workspace .desk-stats a {
+  padding: clamp(16px,1.35vw,22px);
+  --tone: var(--green);
+  background: radial-gradient(circle at 95% 0,color-mix(in srgb,var(--tone) 6%,transparent),transparent 70%),var(--panel);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: border-color .25s, transform .35s var(--lift), box-shadow .25s;
+}
+#workspace .desk-stats a:nth-child(2) { --tone: #568ee6 }
+#workspace .desk-stats a:nth-child(3) { --tone: #a079fb }
+#workspace .desk-stats a:nth-child(4) { --tone: #db9e41 }
+.night #workspace .desk-stats a:nth-child(2) { --tone: #82bdff }
+.night #workspace .desk-stats a:nth-child(3) { --tone: #bea2ff }
+.night #workspace .desk-stats a:nth-child(4) { --tone: #ffc87e }
+#workspace .desk-stats a:hover { transform: translateY(-3px); box-shadow: var(--shadow),0 7px 25px #73af950d; border-color: color-mix(in srgb,var(--tone) 60%,var(--line)) }
+.desk-stats a > span { font-size: 12px; color: var(--muted); font-weight: 450 }
+.desk-stats a [data-icon] { font-size: 13px; font-weight: 530; color: var(--ink); gap: 9px }
+.desk-stats svg { color: var(--tone); padding: 6px; width: 29px; height: 29px; border-radius: 9px; background: color-mix(in srgb,var(--tone) 11%,transparent) }
+#workspace .desk-stats strong { font-size: clamp(24px,2.2vw,31px); line-height: 1.1; letter-spacing: -.045em; margin: 12px 0 5px; font-weight: 590 }
+.desk-ring {
+  position: absolute;
+  inset: auto 10% 23% auto;
+  height: 42px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--tone) var(--completion),var(--line) 0);
+  mask: radial-gradient(closest-side,transparent 73%,black 77%);
+}
+#workspace .tile .gain { color: var(--green) }
+#workspace .tile .loss { color: var(--negative) }
+.tile-head,.desk-plot-foot,.schedule-detail,.desk-total,.weekly-stats > div,.options-card a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+#workspace .tile-head h2 { font-size: 19px; letter-spacing: -.038em; margin: 0; font-weight: 600 }
+#workspace .tile a { font-size: 13px; font-weight: 540 }
+.tile-head a, .schedule-detail a, .desk-plot-foot a { flex: none }
+.tile-head a:hover,.schedule-detail a:hover,.desk-plot-foot a:hover { opacity: .8 }
+.tile-head a svg { width: 18px; height: 18px }
+
+
+/* Published results and setup */
+.desk-feature { min-height: 318px }
+.desk-feed { margin-top: 6px }
+#workspace .desk-feed a { font-size: 14px }
+#workspace .desk-feed a:hover { text-decoration: none }
+#workspace main :is(a,button,input,select,textarea) { scroll-margin-block: calc(var(--desk-bar) + 16px) 104px }
+#workspace .desk-stats #netResult { font-size: clamp(20px,2.05vw,31px) }
+#workspace .desk-stats a { container-type: inline-size }
+@supports (font-size: 1cqw) {
+  #workspace .desk-stats #netResult { font-size: clamp(18px, 15cqw, 31px) }
+}
+#workspace #orders article { background: var(--panel); box-shadow: var(--shadow) }
+
+.desk-filters, .month-controls { display: flex; gap: 3px; padding: 3px; background: var(--base); border: 1px solid var(--line); border-radius: 11px }
+.desk-filters button, .month-controls button { color: var(--muted); padding: 6px 11px; font-size: 12px; font-weight: 550; border-radius: 8px }
+.desk-filters button:is([aria-pressed=true],:hover), .month-controls button:hover { color: var(--green); background: var(--soft) }
+.desk-filters button:disabled { opacity: .55; cursor: default; background: none; color: var(--muted) }
+.desk-total { margin-top: 14px; justify-content: start; flex-wrap: wrap; color: var(--muted); font-size: 12px }
+#workspace .desk-total strong { font-size: 27px; font-weight: 600; letter-spacing: -.04em }
+.desk-plot {
+  position: relative;
+  color: var(--curve);
+  height: 130px;
+  margin: 17px 22px 12px;
+  background: repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 25%);
+}
+.desk-plot svg, .desk-plot input {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  stroke: currentColor;
+}
+.desk-plot line { stroke: var(--muted); stroke-width: 1px; stroke-dasharray: 3 5; opacity: .6 }
+.desk-plot polyline { stroke-width: 2.5px; filter: drop-shadow(0 3px 4px #3ee7a62b) }
+.desk-plot input { cursor: crosshair; opacity: 0; background: none }
+.desk-plot:has(:focus-visible) { outline: 2px solid var(--green); outline-offset: 9px; border-radius: 6px }
+.desk-marker {
+  position: absolute;
+  height: 11px;
+  width: 11px;
+  translate: -50% -50%;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 5px color-mix(in srgb,currentColor 17%,transparent);
+  pointer-events: none;
+}
+.desk-axis { position: relative; margin: 0 22px; height: 20px; font-size: 11px; color: var(--muted) }
+.desk-axis span { position: absolute; translate: -50% 0; white-space: nowrap }
+.desk-plot-foot { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px }
+.journey,.options-card,.activity-card { overflow-wrap: anywhere }
+.journey,:is(#activity,.desk-feed) { margin-top: 12px }
+#workspace .journey a,#workspace :is(#activity,.desk-feed) a,.options-card a,.weekly-stats > div:not(:first-child) {
+  display: flex;
+  align-items: center;
+  padding-block: 13px;
+  gap: 14px;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  transition: color .24s;
+}
+#workspace :is(.journey,#activity,.desk-feed) a:last-child,#workspace .options-card a:last-child,.weekly-stats > div:last-child { border: none; padding-bottom: 0 }
+#workspace :is(.journey,#activity,.desk-feed) a:hover, #workspace .options-card a:hover { color: var(--green) }
+#workspace :is(.journey,#activity,.desk-feed) a > div { flex: 1; min-width: 0 }
+.journey b,:is(#activity,.desk-feed) b,.schedule-detail > [data-icon] {
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  color: var(--green);
+  background: var(--soft);
+  font-size: 17px;
+  font-weight: 560;
+}
+.journey b { width: 30px; height: 30px; font-size: 14px; background: var(--base); border: 1px solid var(--line); color: var(--muted); border-radius: 50% }
+.journey .completed b { color: var(--green); background: var(--soft); border-color: transparent }
+.journey a > span,.options-card a > span { color: var(--muted); font-size: 17px; margin-right: 4px; transition: translate .3s }
+.journey a:hover > span,.options-card a:hover > span { translate: 2px -2px; color: var(--green) }
+#workspace :is(.journey,#activity,.desk-feed,.schedule-detail) div > span,.options-card a div > span {
+  font-size: 12px;
+  font-weight: 440;
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+}
+:is(#activity,.desk-feed) a > span { background: var(--base); color: var(--ink); max-width: 40%; text-align: center }
+#weekStrip { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 6px; margin: 23px 0 }
+#weekStrip div { display: grid; justify-items: center; gap: 8px; padding: 12px 0; background: var(--base); border-radius: 12px; border: 1px solid transparent }
+#weekStrip span { color: var(--muted); font-size: 12px }
+#weekStrip b { font-size: 17px; font-weight: 590; letter-spacing: -.03em }
+#weekStrip [aria-current] { border-color: var(--green) }
+#weekStrip [aria-current] b { color: var(--green) }
+#weekStrip div:last-child { background: var(--soft) }
+#weekStrip div:last-child :is(b,span) { color: var(--green) }
+.schedule-detail { border-top: 1px solid var(--line); padding-top: 18px }
+.schedule-detail div { margin-right: auto }
+.desk-jumps > div:last-child { margin-top: 18px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px }
+#workspace .desk-jumps a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 17px 4px;
+  background: var(--base);
+  color: var(--ink);
+  font-size: 12px;
+  border-radius: 14px;
+  transition: background .25s, transform .28s var(--lift);
+}
+.desk-jumps svg { color: var(--green) }
+#workspace .desk-jumps a:hover { background: var(--soft); transform: translateY(-2px) }
+
+/* Secondary pages */
+#workspace :is(#screen,#accounts) { display: grid; gap: var(--gap); grid-template-columns: minmax(0,1fr); align-items: start }
+#workspace #accounts { grid-template-columns: minmax(0,.9fr) minmax(0,1.25fr) }
+#workspace #screen:has(#live-request), #workspace #screen:has(.options-card + .options-card) { grid-template-columns: minmax(0,1fr) minmax(0,1fr) }
+#workspace #screen:has(.weekly-stats) { grid-template-columns: minmax(0,1.48fr) minmax(0,1fr) }
+#workspace #accountBody { min-width: 0; display: grid; gap: var(--gap) }
+#workspace #accountBody .desk-mt {
+  background: linear-gradient(140deg, #43c49210,transparent 54%),var(--panel);
+  overflow-wrap: anywhere;
+}
+.desk-mt p { font-size: 13px; margin: 6px 0 16px }
+.desk-mt .mtRow span { text-transform: capitalize; font-size: 14px }
+.desk-mt .mtRow:last-child { border: 0; padding-bottom: 0 }
+#workspace .purchase-list { min-width: 0 }
+#workspace #orders article { padding: 18px; flex-wrap: wrap; margin: 0 0 var(--gap); border-radius: 19px; gap: 16px }
+#workspace #orders article > div:not(.fo-face) { min-width: min(200px,100%); flex: 1; font-size: 13px; color: var(--muted) }
+#workspace #orders article strong { font-size: 18px; color: var(--ink); letter-spacing: -.03em }
+#workspace #orders .fo-face { width: 130px; flex: none; margin: 0 }
+#workspace #orders .action { font-size: 13px; padding: 12px 16px }
+#workspace #screen #live-request { display: flex; flex-direction: column; align-items: stretch; gap: 18px; min-width: 0 }
+#workspace #live-request :is(p,label,.action) { margin: 0; font-size: 14px; line-height: 1.65 }
+#workspace #live-request h2 { margin: 0; font-size: 19px; line-height: 1.25 }
+#workspace #live-request p:empty { display: none }
+#workspace #live-request :is(input,select,textarea) { background: var(--base); max-width: 100%; min-width: 0 }
+#workspace #live-request .action { align-self: start }
+#workspace #live-records { display: grid; gap: 10px; margin-top: 18px }
+#workspace #live-records h3 { font-weight: 590; font-size: 15px; margin: 8px 0 3px }
+#workspace .live-record { border: none; border-radius: 14px; padding: 16px; background: var(--base); display: grid; gap: 5px; font-size: 14px; min-width: 0 }
+#workspace .live-record strong { font-size: 16px; margin: 0; letter-spacing: -.025em }
+#workspace .live-record span, #workspace .live-record p { font-size: 13px; color: var(--muted); margin: 0 }
+#workspace .live-record a { justify-self: start; margin-top: 6px; font-size: 13px }
+#workspace .live-record code { font-size: 13px; color: var(--green) }
+#workspace #screen:has(.weekly-stats) { align-items: stretch }
+.weekly-stats { display: flex; flex-direction: column; justify-content: space-between }
+.weekly-stats > div:not(:first-child) span { font-size: 14px; color: var(--muted) }
+#workspace .weekly-stats strong { font-size: 17px }
+.month-card { font-variant-numeric: tabular-nums }
+.month-controls button { font-size: 18px; line-height: 1.2 }
+.month-controls button:nth-child(2) { font-size: 13px }
+.month-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 6px; margin-bottom: 20px }
+.month-grid > span { text-align: center; color: var(--muted); font-size: 13px; padding: 6px 0 }
+#workspace .month-grid :is(div,a) { background: var(--base); padding: 13px; min-height: 78px; border-radius: 12px; font-size: 14px; font-weight: 500; border: 1px solid transparent; color: var(--ink) }
+#workspace .month-grid [aria-current] { border-color: var(--green) }
+#workspace .month-grid a { background: var(--soft) }
+#workspace .month-grid a:has(.loss) { background: color-mix(in srgb,var(--negative) 8%,var(--panel)) }
+#workspace .month-grid a strong { margin-top: 5px }
+#workspace .month-grid a:hover { border-color: currentColor }
+#workspace .month-grid div:empty { background: transparent }
+#workspace footer { font-size: 12px; flex-wrap: wrap; margin-top: 26px; padding-block: 16px }
+#workspace footer a { color: var(--muted) }
+
+
+.identity-nav { display: none }
+body:is([data-view=bank],[data-view=profile]) #workspace main {
+  display: grid;
+  grid-template-columns: minmax(275px,.45fr) minmax(0,1fr);
+  align-items: start;
+  gap: 0 var(--gap);
+}
+body:is([data-view=bank],[data-view=profile]) #workspace main > :not(.identity-nav,#purchase) { grid-column: 1/-1 }
+body:is([data-view=bank],[data-view=profile]) .identity-nav { display: block; padding: 13px }
+.desk-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 23px 14px;
+  border-radius: 15px;
+  background: linear-gradient(120deg,var(--soft),transparent);
+  overflow-wrap: anywhere;
+}
+#workspace #profileName { font-size: 18px; letter-spacing: -.04em }
+#profileMail { font-size: 12px; color: var(--muted) }
+#profileInitials { width: 44px; height: 44px; background: #8ffbd0; color: #053627; font-weight: 700 }
+.identity-links { padding-top: 12px }
+#workspace .identity-links a { color: var(--ink); padding: 14px; border-radius: 12px; font-size: 14px }
+#workspace .identity-links a:is([aria-current],:hover) { background: var(--soft); color: var(--green) }
+.identity-links svg { width: 18px; height: 18px }
+#workspace #payout, body[data-view=profile] #workspace #personal {
+  margin: 0;
+  border-radius: 21px;
+  padding: var(--pad);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+#workspace #payout :is(input,select), body[data-view=profile] #personal :is(input,select) { background: var(--base) }
+#workspace #payout .buttons { flex-wrap: wrap }
+#workspace #clearBank { color: var(--negative) }
+#workspace .live-record + .live-record { margin-top: 10px }
+#workspace #live-records > div > h3 { margin-bottom: 14px }
+[data-view=transactions] #workspace #live-records { grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap) }
+[data-view=settlement] #workspace #screen:has(.weekly-stats) { align-items: start; grid-template-columns: minmax(0,1fr) minmax(0,1.48fr) }
+[data-view=settlement] .weekly-stats { gap: 12px }
+@media (max-width:960px) {
+  [data-view=settlement] #workspace #screen:has(.weekly-stats),body:is([data-view=bank],[data-view=profile]) #workspace main { grid-template-columns: minmax(0,1fr) }
+  body:is([data-view=bank],[data-view=profile]) .identity-nav { margin-bottom: var(--gap); padding: 8px }
+  .desk-identity { padding: 14px }
+  .identity-links { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-top: 8px }
+  #workspace .identity-links a { justify-content: center; font-size: 13px; padding: 11px 7px; gap: 8px }
+  #workspace .identity-links a:nth-child(n+3) { display: none }
+}
+@media (max-width: 760px) {
+  [data-view=transactions] #workspace #live-records { grid-template-columns: minmax(0,1fr) }
+}
+@media (max-width: 1150px) {
+  body.portal { --shell: 94vw; --pad: 21px; --gap: 15px }
+  #workspace #overview { grid-template-columns: minmax(0,1.26fr) minmax(0,1fr) }
+  #workspace #navigation { gap: 16px }
+  #workspace #navigation > a, .nav-group > button { font-size: 13px }
+  .desk-bar { gap: 20px }
+  .desk-brand img { width: 134px }
+  .desk-ring { height: 34px }
+  #workspace .desk-stats a { padding: 15px }
+  #weekStrip { gap: 4px }
+  .desk-stats a [data-icon] { gap: 6px; font-size: 12px }
+}
+@media (max-width: 960px) {
+  body.portal { --desk-bar: 65px }
+  #workspace main { padding-bottom: calc(92px + env(safe-area-inset-bottom)) }
+  #workspace #menu { display: flex; background: none; border: none }
+  #workspace .desk-bar { gap: 8px }
+  #workspace #navigation {
+    display: none;
+    position: absolute;
+    inset: var(--desk-bar) 0 auto;
+    border: 1px solid var(--line);
+    border-radius: 0 0 20px 20px;
+    height: auto;
+    background: var(--panel);
+    padding: 12px 16px 22px;
+    max-height: calc(100dvh - var(--desk-bar) - 12px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 22px 54px #0004;
+    z-index: 5;
+  }
+  #workspace #navigation.open { display: block }
+  #workspace #navigation > a { height: 44px; padding: 0 12px; width: fit-content; font-size: 15px }
+  #workspace #navigation > a svg { display: block }
+  .nav-group { margin-top: 13px }
+  .nav-group > button { display: none }
+  .nav-title { padding: 0 0 5px 12px; font-weight: 580; font-size: 12px; color: var(--muted); height: auto }
+  .nav-group > button::after, .nav-group > button::before { display: none }
+  .nav-pop { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); position: static; width: auto; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; overflow: visible }
+  #workspace #navigation .nav-pop :is(a,button) { font-size: 13px; gap: 9px; padding: 12px; min-height: 44px }
+  body:has(#navigation.open) { overflow: hidden }
+  body:has(#navigation.open) .dock { display: none }
+  #workspace .desk-heading { margin-block: 24px 20px }
+  #workspace #overview { grid-template-columns: minmax(0,1.12fr) minmax(0,1fr) }
+  #workspace .summit { padding: 22px }
+  #workspace .summit-number { font-size: 41px }
+  .summit-meta { max-width: 82%; font-size: 13px }
+  #workspace .desk-stats a { padding: 14px 12px }
+  #workspace .desk-stats a [data-icon] { min-height: 26px; line-height: 1.25 }
+  .desk-stats svg { width: 25px; height: 25px; padding: 5px }
+  .desk-stats a > span { font-size: 11px }
+  .desk-ring { height: 28px; bottom: 26% }
+  .desk-filters button { padding: 6px 8px }
+  #workspace .tile-head h2 { font-size: 17px }
+  .desk-feature .tile-head { gap: 6px; flex-wrap: wrap }
+  .desk-total { gap: 3px 12px }
+  #workspace .desk-jumps a { font-size: 11px }
+  #workspace #accounts, #workspace #screen:has(.weekly-stats) { grid-template-columns: minmax(0,1fr) }
+  #workspace #accountBody { grid-template-columns: repeat(auto-fit,minmax(min(330px,100%),1fr)) }
+  #workspace .month-grid :is(div,a) { padding: 8px; min-height: 65px }
+  #workspace .month-grid a strong { font-size: 12px }
+}
+@media (max-width: 760px) {
+  body.portal { --shell: calc(100% - 32px); --pad: 18px; --gap: 14px }
+  #workspace #overview, #workspace #screen:has(#live-request), #workspace #screen:has(.options-card + .options-card) { grid-template-columns: minmax(0,1fr) }
+  #workspace .summit { min-height: 230px }
+  #workspace .desk-stats a { padding: 16px }
+  #workspace .desk-stats strong { font-size: 26px }
+  .desk-stats a [data-icon] { font-size: 13px; gap: 9px }
+  .desk-ring { height: 38px }
+  .desk-column { display: contents }
+  .activity-card { order: 1 }
+  #workspace .desk-heading { flex-wrap: wrap; gap: 15px }
+  .desk-actions a { font-size: 13px; padding-inline: 14px }
+  .desk-date { margin-top: 6px; font-size: 12px }
+  .desk-feature { min-height: 0 }
+  .desk-total { flex-direction: column; align-items: start }
+  .desk-plot { height: 115px }
+  .desk-plot-foot { font-size: 11px }
+  #workspace .tile a { font-size: 12px }
+  .month-grid { gap: 3px }
+  #workspace .month-grid :is(div,a) { padding: 6px 2px; font-size: 12px; text-align: center; border-radius: 8px }
+  #workspace .month-grid a strong { font-size: 11px }
+  .month-card .tile-head { flex-wrap: wrap }
+  #workspace .desk-bar header { gap: 7px }
+  #workspace #orders article { padding: 16px; gap: 12px }
+  #workspace #orders .fo-face { width: 112px }
+  #workspace #orders article > div:not(.fo-face) { min-width: min(145px,100%) }
+  #workspace .live-record { padding: 14px }
+  #workspace .tile,.summit { border-radius: 17px }
+}
+@media (max-width: 540px) {
+  #workspace .desk-heading { margin-block: 20px 16px }
+  .desk-actions { flex: 1 0 100% }
+  .desk-actions a { flex: 1; height: 41px }
+  [data-view=withdraw] .desk-actions { display: none }
+  #workspace #navigation .nav-pop :is(a,button) { font-size: 12px; padding-inline: 7px }
+  #workspace #navigation { padding-inline: 9px }
+  #workspace .desk-bar { gap: 4px }
+  .desk-brand img { width: clamp(98px,31vw,138px) }
+  #workspace .desk-bar header { gap: 5px }
+  #workspace header > :is([data-icon],.finder-trigger),#workspace #menu { width: 32px; height: 34px; border: 0; background: none }
+  #workspace #accountToggle { padding: 1px }
+  #accountToggle svg { display: none }
+  #accountToggle .avatar { width: 31px; height: 31px; font-size: 12px }
+  #workspace .summit { gap: 11px; padding: 20px; min-height: 218px }
+  #workspace .summit-number.is-copy { max-width: 7em }
+  .summit-label { font-size: 13px; gap: 8px }
+  .summit-meta { white-space: normal; max-width: 75% }
+  .summit .summit-scene { background-position: 72% 40% }
+  .summit::before { background: linear-gradient(90deg, #021710fa,#0217108c 60%,transparent) }
+  .summit-actions { padding-top: 6px; gap: 8px }
+  .summit-actions a { font-size: 12px; padding: 0 12px; height: 37px }
+  .desk-filters button { font-size: 11px; padding-inline: 7px }
+  #workspace .desk-stats a { padding: 14px }
+  .desk-ring { height: 30px }
+  .desk-stats a [data-icon] { font-size: 12px; gap: 6px }
+  #workspace .desk-stats strong { font-size: 24px }
+  #workspace .desk-jumps a { font-size: 11px }
+  #workspace .journey a,#workspace :is(#activity,.desk-feed) a { gap: 9px }
+  #workspace :is(.journey,#activity,.desk-feed) strong { font-size: 13px }
+  #workspace :is(#activity,.desk-feed) a > span { padding: 5px 8px; font-size: 10px }
+  :is(#activity,.desk-feed) b { width: 30px; height: 30px; border-radius: 9px; font-size: 15px }
+  .schedule-detail { gap: 9px }
+  #workspace .month-card { padding: 13px }
+  #workspace .month-grid a strong { font-size: 10px }
+  #workspace .month-grid :is(div,a) { min-height: 55px }
+  #workspace #accountPanel { max-height: calc(100dvh - 168px) }
+}
+@media (max-width: 375px) {
+  body.portal { --shell: calc(100% - 22px); --pad: 14px; --gap: 10px }
+  #workspace .desk-stats a { padding: 12px }
+  #workspace .desk-actions a { font-size: 12px; gap: 6px; padding: 0 9px }
+  #workspace .tile-head h2 { font-size: 16px }
+  #workspace .desk-stats strong { font-size: 22px }
+  .desk-ring { height: 25px }
+  #workspace .desk-jumps a { font-size: 10px }
+  .desk-filters button { padding-inline: 5px }
+  #weekStrip span { font-size: 11px }
+  .desk-brand img { width: 96px }
+  #workspace header > :is([data-icon],.finder-trigger),#workspace #menu { width: 29px }
+  .nav-pop { grid-template-columns: 100% }
+  .summit-actions { flex-wrap: wrap }
+}
+
+@keyframes desk-enter {
+  from { opacity: 0; transform: translateY(12px) scale(.99) }
+}
+@keyframes desk-float { to { transform: scale(1.065) translateX(-1%) } }
+@keyframes desk-pulse { 60% { box-shadow: 0 0 0 6px #80fac600 } 0%,100% { box-shadow: 0 0 0 0 #80fac665 } }
+@keyframes desk-draw { from { clip-path: inset(-10px 100% -10px -10px) } to { clip-path: inset(-10px) } }
+@keyframes desk-rotate { from { transform: rotate(-115deg); opacity: 0 } }
+@media (prefers-reduced-motion: no-preference) {
+  #workspace .summit, #workspace .desk-stats > a, #workspace .desk-column > div, #workspace #accountBody article,
+  .nav-pop, #workspace #navigation.open, #workspace .month-grid a, #workspace #live-records .live-record {
+    animation: desk-enter .55s var(--lift) backwards;
+  }
+  #workspace .desk-stats a:nth-child(1) { animation-delay: .05s }
+  #workspace .desk-stats a:nth-child(2) { animation-delay: .10s }
+  #workspace .desk-stats a:nth-child(3) { animation-delay: .15s }
+  #workspace .desk-stats a:nth-child(4) { animation-delay: .20s }
+  #workspace .desk-column > div { animation-delay: .18s }
+  #workspace .desk-column > div:nth-child(2) { animation-delay: .25s }
+  .summit-scene { animation: desk-float 15s ease-in-out infinite alternate }
+  #summitStatus.is-active::before { animation: desk-pulse 2.4s ease-out infinite }
+  .desk-ring { animation: desk-rotate 1.1s var(--lift) backwards }
+  .desk-plot svg { animation: desk-draw .85s var(--lift) backwards }
+  .desk-marker { animation: desk-enter .4s .55s var(--lift) backwards }
+  .desk-jumps svg, .desk-stats svg, .desk-actions svg { transition: transform .32s var(--lift) }
+  :is(.desk-jumps, .desk-stats, .desk-actions) a:hover svg { transform: scale(1.08) rotate(-7deg) }
+  .desk-top #theme:hover svg { transform: rotate(32deg) }
+  .desk-top #theme svg { transition: transform .4s var(--lift) }
+}
+@media (prefers-reduced-motion: reduce) {
+  #workspace *,#workspace *::before,#workspace *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
+}
+@media print {
+  .desk-top, .desk-actions, .summit-actions, #backHome { display: none !important }
+  #workspace main { width: 100% }
+}

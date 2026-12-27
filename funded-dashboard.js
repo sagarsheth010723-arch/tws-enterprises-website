@@ -34,6 +34,7 @@ function add(parent, tag, text) {
 
 function icons() {
   const paths = {
+    menu:'M3 5h18M3 12h18M3 19h18',
     chart:'M3 3v18h18M7 16l5-6 4 3 5-8',
     clock:'M12 2a10 10 0 1 0 .01 0M12 6v6l4 2',
     shield:'M12 2l9 4v6q-1 7-9 10-8-3-9-10V6zM8 11l3 3 5-5',
@@ -65,27 +66,428 @@ function icons() {
   }
 }
 
-function drawWaves() {
-  const canvas = document.querySelector('canvas');
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-  if (!width) return;
-  canvas.width = width * 2;
-  canvas.height = height * 2;
-  const ctx = canvas.getContext('2d');
-  ctx.scale(2,2);
-  const gradient = ctx.createLinearGradient(0,0,width,0);
-  gradient.addColorStop(.3,'#89ffb000');
-  gradient.addColorStop(.78,'#8cffa8aa');
-  gradient.addColorStop(1,'#9dffba33');
-  ctx.strokeStyle = gradient;
-  ctx.lineWidth = .85;
-  for (let i=0; i<50; i++) {
-    const t = i / 50;
-    ctx.beginPath();
-    ctx.moveTo(width * .23,height);
-    ctx.bezierCurveTo(width * .62,height * (1.5-t),width * .69,height * (-1+t*2),width * 1.12,height * (width<620 ? 1.6 : .95-t));
-    ctx.stroke();
+const indiaDay = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Kolkata'});
+const indiaTime = new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'});
+const labelDay = (date, options = {day:'numeric',month:'short'}) =>
+  date.toLocaleDateString('en-GB', {timeZone:'UTC',...options});
+const dayKey = date => date.toISOString().slice(0,10);
+const dayMillis = 86400000;
+let shownDay;
+let calendarMonth;
+let chartRange = 0;
+
+function refreshClock() {
+  const now = new Date();
+  const today = indiaDay.format(now);
+  const time = byId('localTime');
+  time.textContent = indiaTime.format(now) + ' IST';
+  time.dateTime = now.toISOString();
+  if (today === shownDay) return;
+  shownDay = today;
+  const date = new Date(today);
+  byId('localDate').textContent = labelDay(date,{weekday:'long',month:'short',day:'numeric',year:'numeric'});
+  const daysLeft = (6 - date.getUTCDay() + 7) % 7;
+  const saturday = new Date(date.getTime() + daysLeft * dayMillis);
+  const strip = byId('weekStrip');
+  strip.replaceChildren();
+  for (let offset = -6; offset <= 0; offset++) {
+    const day = new Date(saturday.getTime() + offset * dayMillis);
+    const cell = add(strip,'div','');
+    add(cell,'span',labelDay(day,{weekday:'short'}));
+    add(cell,'b',day.getUTCDate());
+    if (dayKey(day) === today) cell.setAttribute('aria-current','date');
+  }
+  byId('settlementDate').textContent = 'Saturday, ' + labelDay(saturday);
+  byId('untilSaturday').textContent = ['Settlement day', 'Tomorrow'][daysLeft] || 'In ' + daysLeft + ' days';
+}
+
+function menuGroups(active) {
+  for (const trigger of document.querySelectorAll('.nav-group > button')) {
+    trigger.setAttribute('aria-expanded', String(trigger === active));
+  }
+}
+
+function setMenu(open) {
+  menuGroups(null);
+  byId('navigation').classList.toggle('open',open);
+  byId('menu').setAttribute('aria-expanded',String(open));
+  byId('menu').setAttribute('aria-label',open ? 'Close navigation' : 'Open navigation');
+}
+
+function setupWorkspace() {
+  const nav = byId('navigation');
+  const menu = byId('menu');
+  const narrow = matchMedia('(max-width: 960px)');
+  narrow.addEventListener('change', () => setMenu(false));
+  menu.onclick = () => setMenu(!nav.classList.contains('open'));
+  nav.onclick = event => {
+    const trigger = event.target.closest('.nav-group > button');
+    if (!trigger) {
+      if (event.target.closest('a,button')) setMenu(false);
+      return;
+    }
+    menuGroups(trigger.getAttribute('aria-expanded') === 'true' ? null : trigger);
+  };
+  nav.addEventListener('keydown',event => {
+    const group = event.target.closest('.nav-group');
+    if (event.key === 'Escape') {
+      if (nav.classList.contains('open')) menu.focus();
+      else group?.querySelector('button').focus();
+    }
+    if (narrow.matches || !group || !['ArrowDown','ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    const trigger = group.querySelector('button');
+    menuGroups(trigger);
+    const items = [...group.querySelectorAll('.nav-pop :is(a,button):not([hidden])')];
+    const index = items.indexOf(document.activeElement);
+    const down = event.key === 'ArrowDown';
+    const next = index < 0 ? (down ? 0 : items.length-1) : index + (down ? 1 : -1);
+    items[(next + items.length) % items.length].focus();
+  });
+  const dismiss = event => {
+    if (!nav.contains(event.target) && !menu.contains(event.target)) setMenu(false);
+    else if (!narrow.matches) {
+      const current = nav.querySelector('button[aria-expanded=true]');
+      if (current && !current.parentElement.contains(event.target)) menuGroups(null);
+    }
+  };
+  document.addEventListener('pointerdown', dismiss);
+  document.addEventListener('focusin', dismiss);
+  refreshClock();
+  setInterval(refreshClock, 30000);
+  document.addEventListener('visibilitychange',refreshClock);
+}
+
+function updateGreeting() {
+  const greeting = orders.length || liveAccounts.length ? 'Welcome back, ' : 'Welcome, ';
+  byId('title').textContent = greeting + (profile.fullName?.trim().split(/\s+/)[0] || 'trader') + '.';
+}
+
+function namedLink(parent, href, label) {
+  const item = add(parent, 'a', label);
+  item.href = href;
+  return item;
+}
+
+function panelHeading(parent, title, href, label) {
+  const head = add(parent,'div','');
+  head.className = 'tile-head';
+  add(head,'h2',title);
+  if (href) namedLink(head,href,label);
+  return head;
+}
+
+function renderSummit(active, latest) {
+  const account = active[0] || liveAccounts[0];
+  const order = account ? orders.find(o => o.id === account.orderId) : latest;
+  const action = byId('summitLink');
+  const status = byId('summitStatus');
+  const other = byId('switchAccount');
+  const label = byId('summitType');
+  const value = byId('summitValue');
+  const meta = byId('summitDetail');
+  const ready = !live || (liveLoaded.has('orders') && liveLoaded.has('tradingAccounts'));
+  other.hidden = liveAccounts.length < 2;
+  other.textContent = 'All accounts (' + liveAccounts.length + ')';
+  action.hidden = !ready;
+  status.hidden = !account && !order;
+  status.classList.toggle('is-active', account?.status === 'active');
+  value.classList.toggle('is-copy',!account && !order);
+  if (!ready) {
+    label.textContent = 'MT5 account';
+    value.textContent = 'Loading…';
+    meta.textContent = '';
+    return;
+  }
+  if (account) {
+    label.textContent = order ? 'Account size' : 'Trading account';
+    value.textContent = order ? money(order.amount) : 'MetaTrader 5';
+    status.textContent = account.status || 'Pending';
+    meta.textContent = ['MT5',account.login ? 'ID ' + account.login : '',account.server].filter(Boolean).join('   /   ');
+    action.textContent = 'Account details →';
+    action.href = '#accounts';
+  } else if (order) {
+    label.textContent = 'Latest order';
+    value.textContent = money(order.amount);
+    status.textContent = purchaseState(order)[1];
+    meta.textContent = 'MT5   /   ' + (order.depositStatus === 'received' ? 'Awaiting account assignment' : 'Account size');
+    action.textContent = eligible(order) ? 'Pay fee →' : 'View payment →';
+    action.href = paymentLink(order.id);
+  } else {
+    label.textContent = 'MetaTrader 5';
+    value.textContent = 'Your first account';
+    meta.textContent = 'Compare account sizes and one-time fees.';
+    action.textContent = 'Explore plans →';
+    action.href = '#plans';
+  }
+}
+
+// Combine settlements from the same week across the trader's accounts.
+function weeklyResults() {
+  const grouped = new Map();
+  for (const row of liveSettlements) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(row.period) || !Number.isFinite(row.net)) continue;
+    if (!Number.isFinite(Date.parse(row.period)) || dayKey(new Date(row.period)) !== row.period) continue;
+    grouped.set(row.period,(grouped.get(row.period) || 0) + Math.round(row.net * 100));
+  }
+  return [...grouped].sort(([a],[b]) => a.localeCompare(b))
+    .map(([date,cents]) => ({date, net:cents / 100}));
+}
+
+function renderJourney(root, progress, active, purchases) {
+  root.replaceChildren();
+  const paid = purchases.some(order => order.depositStatus === 'received');
+  const steps = [
+    ['Trader profile',progress === 100,progress + '% complete','#profile'],
+    ['Account purchase',paid,paid ? 'Payment received' : purchases.length ? 'Check payment status' : 'Choose your plan',purchases.length ? '#payment' : '#plans'],
+    ['MT5 access',!!active.length,active.length ? 'Account active' : 'View account details','#accounts'],
+    ['First settlement',false,'Weekly results appear here once published','#settlement']
+  ];
+  panelHeading(root,'Account progress', '#accounts','My accounts →');
+  const list = add(root,'div','');
+  list.className = 'journey';
+  for (const [i,[title,done,caption,href]] of steps.entries()) {
+    const row = namedLink(list,href,'');
+    if (done) row.className = 'completed';
+    add(row,'b',done ? '✓' : i+1);
+    const labels = add(row,'div','');
+    add(labels,'strong',title);
+    add(labels,'span',caption);
+    add(row,'span','→');
+  }
+}
+
+function renderActivity(purchases, list, limit) {
+  const items = [];
+  for (const order of purchases) {
+    items.push({label:money(order.amount)+' account',status:purchaseState(order)[1], stamp:order.createdAt,href:paymentLink(order.id),symbol:'▤'});
+  }
+  for (const row of liveRequests) {
+    const label = {support:'Support ticket',refund:'Refund request',withdrawal:'Withdrawal'}[row.type];
+    if (!label) continue;
+    items.push({label:label + (row.type === 'withdrawal' ? ' · ' + money(row.amount) : ''),
+      status:row.status || 'pending',stamp:row.createdAt,
+      href:{support:'#help',refund:'#deposit',withdrawal:'#withdraw'}[row.type], symbol:'→'});
+  }
+  for (const row of liveSettlements) {
+    items.push({label:'Settlement · ' + row.period,status:pnl(row.net),stamp:row.updatedAt,href:'#settlement',symbol:'∑'});
+  }
+  list.replaceChildren();
+  items.sort((a,b) => (b.stamp?.seconds || 0) - (a.stamp?.seconds || 0));
+  if (!items.length) {
+    add(list,'p',live && liveLoaded.size < 4 ? 'Loading activity…' : 'Your purchases, requests and weekly settlements will appear here.');
+  }
+  for (const item of items.slice(0,limit)) {
+    const row = namedLink(list,item.href,'');
+    add(row,'b',item.symbol).setAttribute('aria-hidden','true');
+    const details = add(row,'div','');
+    add(details,'strong',item.label);
+    if (item.stamp) add(details,'span',liveDate(item.stamp));
+    add(row,'span',item.status);
+  }
+}
+
+function renderDashboard(progress, purchases) {
+  if (page === 'overview') updateGreeting();
+  const active = liveAccounts.filter(a => a.status === 'active');
+  const weeks = weeklyResults();
+  const net = Math.round(sum(weeks.map(week=>week.net))*100) / 100;
+  renderSummit(active,purchases[0]);
+  byId('orderCount').textContent = live && !liveLoaded.has('orders') ? '—' : orders.length;
+  byId('activeCount').textContent = live && !liveLoaded.has('tradingAccounts') ? '—' : active.length;
+  byId('orderCaption').textContent = purchases.length ? purchases.filter(order => order.depositStatus === 'received').length + ' paid' : 'Order history';
+  byId('progress').textContent = progress + '%';
+  byId('progress').parentElement.style.setProperty('--completion',progress + '%');
+  const result = byId('netResult');
+  result.textContent = weeks.length ? pnl(net) : '—';
+  result.className = weeks.length ? statusColor(net) : '';
+  byId('netCaption').textContent = weeks.length ? 'All settlements' : 'Awaiting results';
+  if (weeks.length) {
+    if (page === 'overview') renderPerformance(byId('performance'),weeks);
+  } else if (!live || liveLoaded.size === 4) renderJourney(byId('performance'),progress,active,purchases);
+  else byId('performance').textContent = 'Loading account progress…';
+  renderActivity(purchases,byId('activity'),4);
+}
+
+function renderPerformance(root, weeks) {
+  root.replaceChildren();
+  const header = panelHeading(root,'Settlement P&L');
+  const filters = add(header,'div','');
+  filters.className = 'desk-filters';
+  filters.setAttribute('role','group');
+  filters.setAttribute('aria-label','Published weeks to include');
+  for (const n of [4,12,0]) {
+    const button = add(filters,'button',n ? n + ' wk' : 'All');
+    button.setAttribute('aria-pressed',String(chartRange === n));
+    button.disabled = n > 0 && weeks.length <= n && chartRange !== n;
+    button.onclick = () => {
+      chartRange = n;
+      renderPerformance(root,weeks);
+      root.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    };
+  }
+
+  const rows = weeks.slice(-chartRange);
+  let cents = 0;
+  const totals = rows.map(row => {
+    cents += Math.round(row.net * 100);
+    return cents / 100;
+  });
+  const summary = add(root,'div','');
+  summary.className = 'desk-total';
+  const display = add(summary,'strong','');
+  const detail = add(summary,'span','');
+  const low = Math.min(0,...totals);
+  const high = Math.max(0,...totals);
+  const range = high - low || 1;
+  const chart = add(root,'div','');
+  chart.className = 'desk-plot';
+  const x = i => rows.length === 1 ? 50 : (i * 100 / (rows.length - 1));
+  const y = v => high === low ? 50 : (high - v) / range * 100;
+  const line = totals.map((v,i) => x(i) + ',' + y(v)).join(' ');
+  const color = totals.at(-1) < 0 ? 'var(--negative)' : 'var(--green)';
+  chart.style.setProperty('--curve',color);
+  const gradient = root.id + '-area';
+  // Paths contain numeric coordinates only. The labels use textContent.
+  chart.innerHTML = `<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+    <defs><linearGradient id="${gradient}" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="currentColor" stop-opacity=".34"/><stop offset="1" stop-color="currentColor" stop-opacity=".01"/>
+    </linearGradient></defs>
+    <line x1="0" x2="100" y1="${y(0)}" y2="${y(0)}" vector-effect="non-scaling-stroke" />
+    <polygon points="${x(0)},100 ${line} ${x(rows.length-1)},100" fill="url(#${gradient})" stroke="none"/>
+    <polyline points="${line}" vector-effect="non-scaling-stroke"/>
+  </svg>`;
+  const marker = add(chart,'span','');
+  marker.className = 'desk-marker';
+  const axis = add(root,'div','');
+  axis.className = 'desk-axis';
+  const ticks = Math.min(rows.length,4);
+  for (let i=0; i<ticks; i++) {
+    const index = Math.round(i*(rows.length-1)/Math.max(ticks-1,1));
+    const date = new Date(rows[index].date);
+    const tick = add(axis,'span',labelDay(date));
+    tick.style.left = x(index) + '%';
+  }
+  const scrub = add(chart,'input','');
+  scrub.type = 'range';
+  scrub.min = 0;
+  scrub.max = rows.length-1;
+  scrub.setAttribute('aria-label','Cumulative net P&L by week');
+  function select(i) {
+    const date = labelDay(new Date(rows[i].date),{month:'short',day:'numeric',year:'numeric'});
+    display.textContent = pnl(totals[i]);
+    display.className = statusColor(totals[i]);
+    detail.textContent = 'Through ' + date + '  ·  Week ' + pnl(rows[i].net);
+    marker.style.left = x(i) + '%';
+    marker.style.top = y(totals[i]) + '%';
+    scrub.value = i;
+    scrub.setAttribute('aria-valuetext',display.textContent + ' cumulative, ' + detail.textContent);
+  }
+  scrub.oninput = () => select(scrub.valueAsNumber);
+  scrub.onpointermove = event => {
+    if (event.pointerType !== 'mouse') return;
+    const rect = scrub.getBoundingClientRect();
+    const fraction = Math.min(1,Math.max(0,(event.clientX-rect.left) / rect.width));
+    select(Math.round(fraction*(rows.length-1)));
+  };
+  scrub.onpointerleave = () => {
+    if (!scrub.matches(':focus-visible')) select(rows.length-1);
+  };
+  scrub.onblur = () => select(rows.length-1);
+  select(rows.length-1);
+  const foot = add(root,'div','');
+  foot.className = 'desk-plot-foot';
+  add(foot,'span','Cumulative USD · ' + rows.length + (rows.length === 1 ? ' published week' : ' published weeks'));
+  namedLink(foot,'#settlement','Statements →');
+}
+
+function renderAnalytics() {
+  const weeks = weeklyResults();
+  const plot = add(screenContent,'div','');
+  plot.className = 'tile desk-feature';
+  plot.id = 'analysisChart';
+  if (!weeks.length) {
+    panelHeading(plot,'Settlement P&L');
+    add(plot,'p', liveLoaded.has('settlements') ? 'Your performance chart will appear when the first weekly settlement is published.' : 'Loading weekly settlements…');
+    namedLink(plot,'#accounts','View MT5 accounts →');
+    return;
+  }
+  renderPerformance(plot,weeks);
+  renderWeeklyStats(weeks);
+}
+
+function renderWeeklyStats(weeks) {
+  const stats = add(screenContent,'div','');
+  stats.className = 'tile weekly-stats';
+  panelHeading(stats,'All published weeks','#calendar','Calendar →');
+  const values = weeks.map(w=>w.net);
+  const totalNet = sum(values);
+  const entries = [
+    ['Average weekly net',pnl(Math.round(totalNet / values.length * 100) / 100)],
+    ['Best week',pnl(Math.max(...values))],
+    ['Lowest week',pnl(Math.min(...values))],
+    ['Positive weeks',values.filter(v => v>0).length + ' of ' + values.length]
+  ];
+  for (const [key,value] of entries) {
+    const row = add(stats,'div','');
+    add(row,'span',key);
+    add(row,'strong',value);
+  }
+}
+
+function renderMonth() {
+  const weeks = weeklyResults();
+  if (!calendarMonth && liveLoaded.has('settlements')) calendarMonth = (weeks.at(-1)?.date || shownDay).slice(0,7);
+  const first = new Date((calendarMonth || shownDay.slice(0,7)) + '-01');
+  const key = dayKey(first).slice(0,7);
+  const thisMonth = weeks.filter(row => row.date.startsWith(key));
+  const card = add(screenContent,'div','');
+  card.className = 'tile month-card';
+  const head = panelHeading(card,labelDay(first,{month:'long',year:'numeric'}));
+  const controls = add(head,'div','');
+  controls.className = 'month-controls';
+  for (const [step,label,aria] of [[-1,'‹','Previous month'],[0,'Today','Current month'],[1,'›','Next month']]) {
+    const button = add(controls,'button',label);
+    button.setAttribute('aria-label',aria);
+    button.onclick = () => {
+      first.setUTCMonth(first.getUTCMonth() + step);
+      calendarMonth = (step ? dayKey(first) : shownDay).slice(0,7);
+      renderScreen();
+      screenContent.querySelector('[aria-label="'+aria+'"]').focus({preventScroll:true});
+    };
+  }
+  const description = thisMonth.length ? 'Settled net P&L  ·  ' + pnl(Math.round(sum(thisMonth.map(row=>row.net))*100)/100) : 'No settlements published for this month.';
+  add(card,'p',liveLoaded.has('settlements') ? description : 'Loading settlements…');
+  const grid = add(card,'div','');
+  grid.className = 'month-grid';
+  for (const name of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']) add(grid,'span',name);
+  for (let i=0;i<first.getUTCDay();i++) add(grid,'div','');
+  const date = new Date(first);
+  while (date.getUTCMonth() === first.getUTCMonth()) {
+    const record = thisMonth.find(row=>row.date === dayKey(date));
+    const cell = add(grid, record ? 'a' : 'div',date.getUTCDate());
+    if (dayKey(date) === shownDay) cell.setAttribute('aria-current','date');
+    if (record) {
+      cell.href = '#settlement';
+      const amount = add(cell,'strong',pnl(record.net));
+      amount.className = statusColor(record.net);
+      cell.setAttribute('aria-label',record.date + ' settled net ' + amount.textContent + ', open statements');
+    }
+    date.setUTCDate(date.getUTCDate()+1);
+  }
+  namedLink(card,'#settlement','View weekly settlements →');
+}
+
+function renderShortcuts(title, rows) {
+  const card = add(screenContent,'div','');
+  card.className = 'tile options-card';
+  panelHeading(card,title);
+  for (const [label,note,href] of rows) {
+    const item = namedLink(card,href,'');
+    const caption = add(item,'div','');
+    add(caption,'strong',label);
+    add(caption,'span',note);
+    add(item,'span','→');
   }
 }
 
@@ -155,28 +557,17 @@ function updateOverview() {
   const name = parts[0];
   const initials = name[0] + (parts.length > 1 ? parts.at(-1)[0] : '');
   byId('displayName').textContent = name;
+  byId('profileName').textContent = fullName;
+  byId('profileMail').textContent = profile.email || '';
   byId('accountName').textContent = fullName;
   byId('accountEmail').textContent = profile.email || '';
-  byId('greeting').textContent = profile.fullName ? 'Welcome, ' + name + '.' : 'Welcome, trader.';
-  for (const avatar of document.querySelectorAll('header .avatar')) {
+  for (const avatar of document.querySelectorAll('header .avatar, #profileInitials')) {
     avatar.textContent = initials.toUpperCase();
   }
   const required = [...personal.querySelectorAll('[required]')];
   const progress = Math.round(required.filter(field=>profile[field.name]).length / required.length * 100);
-  byId('progress').textContent = progress + '%';
-  byId('intro').textContent = progress === 100
-    ? 'Review the trading rules and choose your account size.'
-    : 'Complete your profile, review the rules and choose an account size.';
-  document.querySelector('progress').value = progress;
-  byId('orderCount').textContent = orders.length;
-  byId('activeCount').textContent = liveAccounts.filter(a=>a.status==='active').length;
   const purchases = sortedOrders();
-  const latest = purchases[0];
-  byId('latestOrder').textContent = latest
-    ? money(latest.amount) + ' account · ' + purchaseState(latest)[1]
-    : 'No purchase requests yet.';
-  byId('latestPayment').hidden = !latest;
-  if (latest) byId('latestPayment').href = paymentLink(latest.id);
+  renderDashboard(progress,purchases);
   byId('orders').replaceChildren();
   if (!orders.length) add(byId('orders'),'p','Your purchase requests will appear here.');
   for (const order of purchases) {
@@ -188,12 +579,15 @@ function updateOverview() {
     add(details, 'small', eligible(order) ? 'Payment due' : order.depositStatus === 'received' ? 'Paid' : String(order.status || 'pending'));
     add(details, 'strong', money(order.amount) + ' account');
     const deposit = order.depositStatus === 'received' ? 'Received' : 'Unconfirmed';
-    const date = order.createdAt?.toDate().toLocaleString() || 'Pending';
+    const date = liveDate(order.createdAt);
     const applied = FundedOffer.forOrder(order);
     const invalid = FundedOffer.promotional(order.id) && !applied;
     const price = money(FundedOffer.price(order.amount, applied, order).total) + ' fee' + (applied ? ' · 30% off' : '');
     add(details, 'span', invalid ? 'Offer expired' : price + ' · ' + deposit + ' · ' + date);
-    if (order.depositStatus === 'received') add(details, 'p', 'MT5 credentials will appear here when assigned.');
+    if (order.depositStatus === 'received') {
+      const assigned = liveAccounts.some(account => account.orderId === order.id);
+      add(details,'p',assigned ? 'MT5 account assigned.' : 'MT5 credentials will appear here when assigned.');
+    }
     const link = add(row, 'a', eligible(order) ? 'Pay fee →' : 'View payment →');
     link.className = 'action';
     link.href = paymentLink(order.id);
@@ -340,12 +734,6 @@ function fill(form, values) {
   }
 }
 
-function setMenu(open) {
-  byId('navigation').classList.toggle('open',open);
-  byId('menu').setAttribute('aria-expanded',String(open));
-  byId('menu').textContent = open ? 'Close ×' : 'Menu ☰';
-}
-
 function updateStep() {
   const flow = byId('flow');
   const step = ['plans', 'checkout', 'review', 'payment'].indexOf(page);
@@ -373,7 +761,7 @@ function route() {
   setMenu(false);
   const hash = location.hash.slice(1);
   if (hash !== 'payment/' + autoPayId) autoPayId = '';
-  const moveCard = hash === 'checkout' && ['plans', 'overview'].includes(page) &&
+  const moveCard = hash === 'checkout' && page === 'plans' &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const origin = moveCard && byId('cards').querySelector('.fo-pass[data-slot="0"]').getBoundingClientRect();
   page = hash.startsWith('payment/') ? 'payment' : hash;
@@ -400,15 +788,16 @@ function route() {
   if(location.protocol==='file:') url.search=location.search;
   history.replaceState(null,'',url);
   byId('message').textContent = '';
-  byId('title').textContent = titles[page];
+  if (page === 'overview') updateGreeting();
+  else byId('title').textContent = titles[page];
   for (const section of document.querySelectorAll('main section')) section.hidden = true;
-  for (const link of document.querySelectorAll('nav a[href^="#"], .dock a, .account-links a')) {
+  for (const link of document.querySelectorAll('#navigation a[href^="#"], .dock a, .account-links a, .identity-links a')) {
     if (link.hash === '#' + (checkout ? 'plans' : page)) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
 
   updateStep();
-  if (page === 'plans' || page === 'overview') focusPlan(selected);
+  if (page === 'plans') focusPlan(selected);
   fill(personal,profile);
   countFields();
   fill(payout,{});
@@ -423,9 +812,9 @@ function route() {
   } else {
     (byId(page) || byId('screen')).hidden = false;
   }
-  if (page === 'overview' && mode === 'new') {
-    byId('plans').hidden = false;
-    drawWaves();
+  if (page === 'overview' && liveLoaded.has('settlements')) {
+    const weeks = weeklyResults();
+    if (weeks.length) renderPerformance(byId('performance'),weeks);
   }
   if (page === 'payment') drawPayment();
   if (page === 'bank') {
@@ -569,9 +958,6 @@ byId('accept').onsubmit = async event => {
     button.textContent = 'Make Payment';
   }
 };
-byId('menu').onclick = () => setMenu(!byId('navigation').classList.contains('open'));
-byId('navigation').onclick = () => setMenu(false);
-
 function refreshOffer() {
   if (page !== 'checkout' && page !== 'review') return;
   summary(selected);
@@ -601,7 +987,8 @@ async function start() {
       if(!byId('workspace').hidden){
         updateOverview();
         if (page === 'payment' && name === 'orders') drawPayment();
-        else if(page==='accounts' && name==='tradingAccounts')renderScreen();
+        else if (page === 'accounts' && ['tradingAccounts','orders'].includes(name)) renderScreen();
+        else if (['analytics','calendar','settlement'].includes(page) && name === 'settlements') renderScreen();
         else if(['alerts','withdraw','deposit','transactions','settlement','help'].includes(page))refreshLiveRecords();
       }
     },e=>notify('Unable to load '+name+': '+e.code));
@@ -625,6 +1012,7 @@ async function start() {
   icons();
   setupPortal();
   setupAccountMenu();
+  setupWorkspace();
   byId('mode').hidden=true;byId('sample').hidden=true;
   plans();
   FundedOffer.bindExpiry(refreshOffer);
@@ -632,7 +1020,6 @@ async function start() {
   byId('loading').hidden = true;
   byId('workspace').hidden = false;
   window.addEventListener('hashchange',route);
-  window.addEventListener('resize',drawWaves);
   window.addEventListener('pageshow',event => { if (event.persisted) location.reload(); });
   route();
   window.addEventListener('load', () => window.scrollTo(0,0), {once:true});
@@ -665,6 +1052,7 @@ const demoLogins = new Map([
 ]);
 let hideTimer;
 function maskPassword(){
+  for (const button of document.querySelectorAll('.desk-password[aria-pressed=true]')) button.click();
   clearTimeout(hideTimer);
   const field = byId('mtPassword');
   if(!field) return;
@@ -973,7 +1361,13 @@ function populateOptions(select,rows,label) {
   rows.forEach(row=>{const option=add(select,'option',label(row));option.value=row.id;});
   if(rows.some(row=>row.id===previous))select.value=previous;
 }
-function liveDate(value){return value?.toDate?value.toDate().toLocaleString():'Pending';}
+function liveDate(value) {
+  const date = value?.toDate?.();
+  if (!date) return 'Pending';
+  return date.toLocaleString('en-IN',{
+    timeZone:'Asia/Kolkata', day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit'
+  }) + ' IST';
+}
 function liveRequestForm(type) {
   const form=add(screenContent,'form','');form.id='live-request';form.dataset.type=type;
   add(form,'h2',type==='withdrawal'?'Request a withdrawal':type==='refund'?'Request a refund':'Open a support ticket');
@@ -1031,19 +1425,28 @@ function refreshLiveRecords(){
   root.replaceChildren();
   if(page==='withdraw')requestRows(root,['withdrawal']);
   if(page==='help')requestRows(root,['support']);
-  if(page==='deposit'||page==='transactions'||page==='alerts'){
-    add(root,'h3',page==='alerts'?'Account updates':'Purchase & fee records');
-    if(!liveLoaded.has('orders'))add(root,'p','Loading purchase requests…');
-    else if(!orders.length)add(root,'p','No purchase requests yet.');
-    for(const row of orders){
-      const item=add(root,'div','');item.className='live-record';
+  if (page === 'alerts') {
+    if (liveAccounts.some(account => account.status === 'active' && account.login)) {
+      namedLink(root,'#accounts','Your MT5 credentials are available →');
+    }
+    const timeline = add(root,'div','');
+    timeline.className = 'desk-feed';
+    renderActivity(sortedOrders(),timeline);
+  }
+  if(page==='deposit'||page==='transactions'){
+    const ledger = add(root,'div','');
+    add(ledger,'h3','Purchase & fee records');
+    if(!liveLoaded.has('orders'))add(ledger,'p','Loading purchase requests…');
+    else if(!orders.length)add(ledger,'p','No purchase requests yet.');
+    for(const row of sortedOrders()){
+      const item=add(ledger,'div','');item.className='live-record';
       add(item,'strong',money(row.amount)+' account');add(item,'span',(row.status||'pending')+' · Payment '+(row.depositStatus==='received'?'received':'unconfirmed'));
       if(eligible(row))add(item,'p','Ready for payment.');
       add(item, 'a', 'View payment →').href = paymentLink(row.id);
     }
-    if(page==='alerts'&&liveAccounts.some(a=>a.status==='active'&&a.login)){const link=add(root,'a','Your MT5 credentials are available →');link.href='#accounts';}
-    add(root,'h3',page==='deposit'?'Refund requests':'Financial requests');requestRows(root,page==='deposit'?['refund']:['withdrawal','refund']);
-    if(page==='alerts'){add(root,'h3','Support updates');requestRows(root,['support']);}
+    const requests = add(root,'div','');
+    add(requests,'h3',page === 'deposit' ? 'Refund requests' : 'Financial requests');
+    requestRows(requests,page === 'deposit' ? ['refund'] : ['withdrawal','refund']);
   }
   if(page==='settlement'){
     if(!liveLoaded.has('settlements'))add(root,'p','Loading settlement records…');
@@ -1053,32 +1456,126 @@ function refreshLiveRecords(){
     }
   }
 }
-function renderLiveScreen(){
-  if(page==='settings'){const card=add(screenContent,'article','');add(card,'h2','Account settings');const link=add(card,'a','Edit profile');link.href='#profile';return;}
-  if(page==='withdraw')liveRequestForm('withdrawal');
-  if(page==='deposit')liveRequestForm('refund');
-  if(page==='help'){
-    liveRequestForm('support');const contact=add(screenContent,'article','');const link=add(contact,'a','Contact support on WhatsApp');link.href='https://wa.me/919833344392';link.target='_blank';link.rel='noopener';
+function renderLiveScreen() {
+  if (page === 'analytics') return renderAnalytics();
+  if (page === 'calendar') return renderMonth();
+  if (page === 'settings') {
+    renderShortcuts('Manage account',[
+      ['Personal details','Name, phone and address','#profile'],
+      ['Payout details','Bank account and UPI ID','#bank'],
+      ['Account access','MT5 login and server details','#accounts']
+    ]);
+    renderShortcuts('Preferences & support',[
+      ['Account notifications','Orders, payments and support activity','#alerts'],
+      ['Privacy policy','How FundedOne handles your information','funded-policies.html#privacy'],
+      ['Get help','Open or track a support ticket','#help']
+    ]);
+    return;
   }
-  const card=add(screenContent,'article','');add(card,'h2',titles[page]);
-  if(['withdraw','deposit','transactions','alerts','settlement','help'].includes(page)){
-    const root=add(card,'div','');root.id='live-records';refreshLiveRecords();return;
+  if (page === 'rules') {
+    renderShortcuts('Risk limits',[
+      ['5% daily loss limit','Based on the start-of-day balance','funded-policies.html#drawdown'],
+      ['20% overall loss limit','Based on the original account size','funded-policies.html#drawdown'],
+      ['Trading conduct','Order types, holding times and account rules','funded-policies.html#rules']
+    ]);
+    renderShortcuts('Account policies',[
+      ['Weekly settlement','Payout schedule and eligibility','funded-policies.html#payouts'],
+      ['Account changes','Resets, upgrades and downgrades','funded-policies.html#changes'],
+      ['Fees and refunds','Eligibility and cancellation terms','funded-policies.html#refunds']
+    ]);
+    return;
   }
-  add(card,'p','No verified trading data available. Check your broker platform for current figures.');
+  if (page === 'history') {
+    renderShortcuts('MT5 history',[
+      ['Open History in your MT5 terminal','Find your trading login and server in Account & MT5.','#accounts'],
+      ['Weekly statements','Review completed settlements here.','#settlement']
+    ]);
+    return;
+  }
+  if (page === 'settlement') {
+    const weeks = weeklyResults();
+    if (weeks.length) renderWeeklyStats(weeks);
+  }
+  if (page === 'withdraw') liveRequestForm('withdrawal');
+  if (page === 'deposit') liveRequestForm('refund');
+  if (page === 'help') {
+    liveRequestForm('support');
+    const contact = namedLink(byId('live-request'),'https://wa.me/919833344392','Contact support on WhatsApp →');
+    contact.target = '_blank';
+    contact.rel = 'noopener';
+  }
+  const card = add(screenContent,'article','');
+  const headings = {withdraw:'Withdrawal history',help:'Ticket history',deposit:'Orders & refunds',settlement:'Published statements',alerts:'Activity feed',transactions:'Account ledger'};
+  add(card,'h2',headings[page] || titles[page]);
+  if (Object.hasOwn(headings,page)) {
+    add(card,'div','').id = 'live-records';
+    refreshLiveRecords();
+    return;
+  }
+  add(card,'p','No verified records available.');
 }
+
+function renderAccounts() {
+  const root = byId('accountBody');
+  if (!liveAccounts.length) {
+    const empty = add(root,'article','');
+    add(empty,'h2','MetaTrader 5');
+    add(empty,'p',liveLoaded.has('tradingAccounts') ? 'Your login details will appear here once your MT5 account is assigned.' : 'Loading accounts…');
+    namedLink(empty,orders.length ? '#payment' : '#plans',orders.length ? 'View payment status →' : 'Explore plans →');
+  }
+  for (const account of liveAccounts) {
+    const card = add(root,'article','');
+    card.className = 'desk-mt';
+    const order = orders.find(o => o.id === account.orderId);
+    const head = panelHeading(card,order ? money(order.amount) + ' · MT5' : 'MT5 account');
+    add(head,'span',account.status || 'Pending');
+    add(card,'p','Account ID · ' + account.id);
+    if (account.status !== 'active' || !account.login || !account.server || !account.password) {
+      add(card,'p','Awaiting account activation or credentials.');
+      continue;
+    }
+    for (const key of ['login','server','password']) {
+      const row = add(card,'div','');
+      row.className = 'mtRow';
+      add(row,'span',key);
+      const secret = key === 'password';
+      const value = add(row,'code',secret ? '••••••••' : String(account[key]));
+      const button = add(row,'button',secret ? 'Show' : 'Copy');
+      if (secret) {
+        let timeout;
+        const hide = () => {
+          clearTimeout(timeout);
+          value.textContent = '••••••••';
+          button.textContent = 'Show';
+          button.setAttribute('aria-pressed','false');
+        };
+        button.className = 'desk-password';
+        button.setAttribute('aria-pressed','false');
+        button.onclick = () => {
+          if (button.getAttribute('aria-pressed') === 'true') return hide();
+          value.textContent = String(account.password);
+          button.textContent = 'Hide';
+          button.setAttribute('aria-pressed','true');
+          timeout = setTimeout(hide,15000);
+        };
+      } else {
+        button.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(String(account[key]));
+            button.textContent = 'Copied';
+            setTimeout(() => button.textContent = 'Copy',1500);
+          } catch { notify('Select the value to copy it manually.'); }
+        };
+      }
+    }
+  }
+}
+
 function renderScreen(){
   if(live){
     screenContent.replaceChildren();byId('accountBody').replaceChildren();
     if (page === 'payment') return;
-    if(page==='accounts'){
-      for(const account of liveAccounts){
-        const card=add(byId('accountBody'),'article','');add(card,'h2','MT5 account · '+account.id);add(card,'p','Status: '+(account.status||'pending'));
-        if(account.status==='active'&&account.login&&account.server&&account.password){
-          for(const key of ['login','server','password']){const row=add(card,'div','');row.className='mtRow';add(row,'span',key);const value=add(row,'code',key==='password'?'••••••••':String(account[key]));const btn=add(row,'button',key==='password'?'Show':'Copy');btn.onclick=()=>{if(key==='password'){value.textContent=String(account[key]);setTimeout(()=>value.textContent='••••••••',15000);}else navigator.clipboard.writeText(String(account[key])).catch(()=>notify('Copy failed'));};}
-        }else add(card,'p','Awaiting account activation or credentials.');
-      }
-      if(!liveAccounts.length)add(byId('accountBody'),'p','No assigned trading accounts yet.');updateOverview();return;
-    }
+    if (page === 'accounts') return renderAccounts();
     if(['overview','plans','profile','bank','checkout','review'].includes(page))return;
     screenContent.hidden=false;
     renderLiveScreen();
@@ -1140,7 +1637,7 @@ function renderScreen(){
     alerts:()=>'<article><h2>Account updates</h2>'+notices.map(msg=>'<p class="line">'+msg+'</p>').join('')+'<button id="read">'+(read?'All caught up':'Mark all read')+'</button></article>'
   };
   document.querySelector('[href="#alerts"]').classList.toggle('unread',!read);
-  document.querySelector('nav [data-icon="plus"]').hidden=!isNew;
+  document.querySelector('#navigation [data-icon="plus"]').hidden=!isNew;
   maskPassword();
   byId('accountBody').replaceChildren();
   screenContent.replaceChildren();
