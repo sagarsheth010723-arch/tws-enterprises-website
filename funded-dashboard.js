@@ -551,6 +551,7 @@ async function start() {
     await session.auth.authStateReady();
     if (!session.auth.currentUser) return login();
     if(!session.auth.currentUser.emailVerified)return login();
+    if (!await visitor.ready(session.auth.currentUser, selected)) return;
     live=session; uid=session.auth.currentUser.uid;
     const [p,b]=await Promise.all([live.fs.getDoc(ref('users')),live.fs.getDoc(ref('bankDetails'))]);
     profile=p.data()||{};bank=b.data()||{};
@@ -567,7 +568,8 @@ async function start() {
     watch('tradingAccounts',rows=>{liveAccounts=rows});
     watch('portalRequests',rows=>{liveRequests=rows});
     watch('settlements',rows=>{liveSettlements=rows});
-    profile.email ||= session.auth.currentUser.email;
+    profile.email = session.auth.currentUser.email;
+    personal.elements.email.readOnly = true;
     session.sdk.onAuthStateChanged(session.auth,user => {
       if (user?.uid !== uid) location.replace('funded-login.html');
     });
@@ -1048,7 +1050,7 @@ function renderScreen(){
   const eligible=!isNew&&a.fresh;
   const items=[['Account',a.account],['Period','21 – 22 Dec 2026'],['Opening balance',money(a.balance-a.weekly)],['Realised P&L',pnl(a.weekly)],['Floating P&L',pnl(a.floating)],['Closing balance',money(a.balance)],['Profit above allocation',money(available)],['Review','Saturday, 26 Dec 2026']];
   const events=isNew?[]:[['Fee',money(a.capital/10),'Demo · Recorded'],...(request?[['Withdrawal',money(request),'Demo · Under review']]:[])];
-  const notices=isNew?['Complete your profile to get started.']:[
+  const notices=isNew?['Your profile is ready. Choose a plan to get started.']:[
     mtStatus(a),
     a.locked?'Trading locked · Overall drawdown threshold reached.':'Trading account activated · '+a.account,
     'Saturday settlement review · 26 Dec 2026',...(request?['Withdrawal under review · '+money(request)]:[])];

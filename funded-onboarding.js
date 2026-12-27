@@ -1,0 +1,150 @@
+'use strict';
+const $ = selector => document.querySelector(selector);
+const form = $('form');
+const fields = form.elements;
+const panels = [...document.querySelectorAll('section')];
+const steps = [...document.querySelectorAll('li')];
+let index = 0;
+let user, session;
+form.noValidate = true;
+
+function show(step) {
+  index = step;
+  panels.forEach((panel,i) => {
+    panel.hidden = i !== step;
+    steps[i].className = i === step ? 'current' : i < step ? 'done' : '';
+  });
+  $('#step').textContent = 'STEP ' + (step+1) + ' OF 4';
+  $('progress').value = step+1;
+  $('h2').textContent = steps[step].textContent;
+  $('#back').hidden = !step;
+  $('#next').textContent = step === 3 ? 'Submit →' : 'Continue →';
+  $('#error').textContent = '';
+  $('#summary').textContent = fields.fullName.value + ' · ' + fields.email.value + ' · ' + visitor.money(+fields.plan.value);
+  $('h2').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function question(step,key,title,choices) {
+  const group = document.createElement('fieldset');
+  const legend = document.createElement('legend');
+  legend.textContent = title;
+  group.append(legend);
+  const multiple = ['markets','goals','consent'].includes(key);
+  for (const value of choices) {
+    const label = document.createElement('label');
+    label.className = key === 'consent' ? 'choice wide' : 'choice';
+    const input = document.createElement('input');
+    input.type = multiple ? 'checkbox' : 'radio';
+    input.name = key;
+    input.value = value;
+    input.required = !multiple || key === 'consent';
+    label.append(input,value);
+    group.append(label);
+    if (value === 'Other') {
+      const extra = document.createElement('input');
+      extra.className = 'wide';
+      extra.name = key+'Other';
+      extra.placeholder = 'Please specify';
+      extra.setAttribute('aria-label',title+' · Other');
+      extra.maxLength = 120;
+      extra.disabled = extra.hidden = extra.required = true;
+      input.onchange = () => { extra.disabled = extra.hidden = !input.checked; };
+      group.append(extra);
+    }
+  }
+  panels[step].append(group);
+}
+function populate(q) {
+  fields.email.value = user.email;
+  fields.fullName.value = user.displayName || '';
+  const today = new Date(Date.now()+19800000).toISOString().slice(0,10);
+  fields.dob.max = (Number(today.slice(0,4))-18)+today.slice(4);
+  for (const plan of visitor.amounts) fields.plan.add(new Option(visitor.money(plan),plan));
+  fields.plan.value = visitor.plan || '';
+  const regions = new Intl.DisplayNames(['en'],{type:'region'});
+  for (const code of 'IN AE AU BD CA DE FR GB ID JP LK MY NP NZ PK QA SA SG US ZA'.split(' ')) {
+    $('#countries').append(new Option(regions.of(code)));
+  }
+  for (const state of 'Andhra Pradesh|Arunachal Pradesh|Assam|Bihar|Chhattisgarh|Goa|Gujarat|Haryana|Himachal Pradesh|Jharkhand|Karnataka|Kerala|Madhya Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Punjab|Rajasthan|Sikkim|Tamil Nadu|Telangana|Tripura|Uttar Pradesh|Uttarakhand|West Bengal|Delhi|Chandigarh|Jammu and Kashmir|Ladakh|Puducherry|Andaman and Nicobar Islands|Lakshadweep|Dadra and Nagar Haveli and Daman and Diu'.split('|')) {
+    $('#states').append(new Option(state));
+  }
+  question(1,'age','Confirm your age',q.age);
+  question(1,'profession','Professional status',q.profession);
+  question(1,'experience','Trading experience',q.experience);
+  question(1,'markets','What do you trade? Select all that apply.',q.markets);
+  question(1,'nism','NISM certification',q.nism);
+  question(2,'goals','Why are you joining? Select all that apply.',q.goals);
+  question(2,'risk','How do you respond to a losing trade?',q.risk);
+  const tip = document.createElement('p');
+  tip.textContent = 'Take a moment to review losses before placing another trade.';
+  panels[2].append(tip);
+  question(3,'consent','Confirm each statement to continue',q.consent);
+}
+function dashboard(plan) {
+  location.replace('funded-dashboard.html' + (plan ? '?plan='+plan : '') + '#overview');
+}
+$('#back').onclick = () => show(index-1);
+let saving = false;
+form.onsubmit = async event => {
+  event.preventDefault();
+  if (saving) return;
+  const data = new FormData(form);
+  const answers = Object.fromEntries(data);
+  for (const key of ['markets','goals','consent']) answers[key] = data.getAll(key);
+  answers.plan = Number(answers.plan);
+  answers.phone = answers.phone.replace(/[ ()-]/g,'');
+  fields.phone.setCustomValidity(/^\+[1-9]\d{6,14}$/.test(answers.phone) ? '' : 'Enter your number including + and country code.');
+  fields.zip.setCustomValidity(/^[a-zA-Z0-9][a-zA-Z0-9 -]{1,11}$/.test(answers.zip.trim()) ? '' : 'Enter your postal code.');
+  for (const input of panels[index].querySelectorAll('input,select')) {
+    if (input.disabled) continue;
+    if (input.type === 'text' && input.name !== 'zip' && input.required) input.setCustomValidity(input.value.trim() ? '' : 'Please complete this field.');
+    if (!input.reportValidity()) return;
+  }
+  if (index === 1 && answers.age !== 'I am 18 or older') {
+    $('#error').textContent = 'You must be 18 or older to join.';
+    return;
+  }
+  const multi = index === 1 ? 'markets' : index === 2 ? 'goals' : null;
+  if (multi && !answers[multi].length) {
+    $('#error').textContent = 'Select at least one option for '+multi+'.';
+    fields[multi][0].focus();
+    return;
+  }
+  if (index < 3) return show(index+1);
+  saving = true;
+  $('#error').textContent = '';
+  form.inert = true;
+  $('#logout').disabled = true;
+  $('#next').textContent = 'Saving…';
+  try {
+    if (session.auth.currentUser?.uid !== user.uid) throw new Error('Sign in again.');
+    const result = await visitor.onboarding(user,answers);
+    if (!result.complete) throw new Error('Please retry.');
+    $('main').hidden = $('header').hidden = true;
+    $('#success').hidden = false;
+    setTimeout(()=>dashboard(result.plan),matchMedia('(prefers-reduced-motion: reduce)').matches ? 550 : 1550);
+  } catch (error) {
+    saving = form.inert = $('#logout').disabled = false;
+    $('#next').textContent = 'Submit →';
+    $('#error').textContent = 'Could not save your profile. '+error.message;
+  }
+};
+async function start() {
+  session = await visitor.connect();
+  await session.auth.authStateReady();
+  user = session.auth.currentUser;
+  const login = () => location.replace('funded-login.html'+location.search);
+  if (!user?.emailVerified) return login();
+  session.sdk.onAuthStateChanged(session.auth,current => {
+    if (current?.uid !== user.uid) login();
+  });
+  $('#logout').disabled = false;
+  $('#logout').onclick = () => session.sdk.signOut(session.auth);
+  const result = await visitor.onboarding(user);
+  if (result.complete) return dashboard(visitor.plan || result.plan);
+  populate(result.questions);
+  $('#loading').hidden = true;
+  form.hidden = false;
+  show(0);
+}
+start().catch(()=>{ $('#loading').textContent = 'Unable to load your profile. Reload to try again.'; });

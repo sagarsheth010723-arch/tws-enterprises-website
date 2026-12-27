@@ -160,6 +160,13 @@
       sdk.onAuthStateChanged(auth, async user => {
         stop?.();
         if (!user?.emailVerified) return guest();
+        try {
+          if (!await visitor.ready(user, selected) || auth.currentUser?.uid !== user.uid) return;
+        } catch {
+          guest();
+          el('paymentNote').textContent = 'Could not check your profile. Reload to retry.';
+          return;
+        }
         const uid = user.uid;
         orders = [];
         signedIn = true;

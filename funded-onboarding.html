@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trader setup | FundedOne</title>
+<link rel="stylesheet" href="funded-onboarding.css">
+<script defer src="funded-session.js?v=25"></script>
+<script defer src="funded-onboarding.js"></script>
+</head>
+<body>
+<header><img src="fundedone-logo.webp" alt="FundedOne" width="162"><button id="logout" disabled>Sign out</button></header>
+<main>
+<aside><small>TRADER SETUP</small><h1>Welcome to<br>FundedOne.</h1>
+<ol><li>Contact details</li><li>Trading profile</li><li>Goals & risk</li><li>Agreements</li></ol>
+</aside>
+<article>
+<div id="loading" role="status">Checking your profile…</div>
+<form hidden>
+<small id="step"></small><progress max="4" value="1" aria-label="Setup progress"></progress>
+<h2 tabindex="-1"></h2>
+<section class="grid">
+<label>Full name<input name="fullName" required maxlength="80" autocomplete="name"></label>
+<label>Google / account email<input name="email" readonly type="email"></label>
+<label>WhatsApp (with country code)<input name="phone" type="tel" autocomplete="tel" required value="+91 " maxlength="24"></label>
+<label>Date of birth<input name="dob" type="date" required min="1900-01-01"></label>
+<label>Country<input name="country" list="countries" autocomplete="country-name" value="India" required maxlength="80"></label>
+<datalist id="countries"></datalist>
+<label>State / region<input name="state" list="states" autocomplete="address-level1" required maxlength="80"></label>
+<datalist id="states"></datalist>
+<label>City<input name="city" autocomplete="address-level2" required maxlength="80"></label>
+<label>Postal code<input name="zip" required autocomplete="postal-code" maxlength="12"></label>
+<label class="wide">Full address as on PAN / Aadhaar<input name="address" required maxlength="190" autocomplete="street-address"></label>
+<label>GSTIN (optional)<input name="gst" maxlength="15" pattern="[a-zA-Z0-9]{15}" placeholder="For GST invoices"></label>
+<label>Preferred plan<select name="plan" required><option value="">Choose account size</option></select></label>
+</section>
+<section hidden></section>
+<section hidden></section>
+<section hidden>
+<p id="summary"></p>
+<p>Choose a fee you can comfortably afford. Avoid using money you need for essentials. Selecting a plan here does not charge you.</p>
+<a href="FundedOne-Trading-Rules-and-Terms.pdf" target="_blank" rel="noopener">Trading rules ↗</a> · <a href="funded-policies.html#refunds" target="_blank" rel="noopener">Refunds ↗</a> · <a href="funded-policies.html#privacy" target="_blank" rel="noopener">Privacy ↗</a>
+</section>
+<p role="alert" id="error"></p>
+<footer><button type="button" id="back">Back</button><button id="next">Continue →</button></footer>
+</form>
+</article>
+</main>
+<div id="success" hidden role="status"><b>✓</b><h2>Profile saved</h2>Redirecting to dashboard…<i></i></div>
+</body></html>

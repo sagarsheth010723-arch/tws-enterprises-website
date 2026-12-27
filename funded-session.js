@@ -11,5 +11,22 @@ const visitor = (() => {
     const fs = await import(base + 'firebase-firestore.js');
     return {auth, sdk, fs, db:fs.getFirestore(auth.app)};
   }
-  return {amounts, money, plan: amounts.includes(requested) ? requested : null, configured, connect};
+  async function onboarding(user, answers) {
+    const path = answers ? 'onboarding' : 'onboarding/status';
+    const response = await fetch('https://fundedone-payment-backend.onrender.com/' + path, {
+      method:'POST',
+      headers:{Authorization:'Bearer ' + await user.getIdToken(), 'Content-Type':'application/json'},
+      body:JSON.stringify(answers || {})
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Unable to load profile');
+    return result;
+  }
+  async function ready(user, plan) {
+    const result = await onboarding(user);
+    if (result.complete) return true;
+    location.replace('funded-onboarding.html' + (plan ? '?plan=' + plan : ''));
+    return false;
+  }
+  return {onboarding, ready, amounts, money, plan: amounts.includes(requested) ? requested : null, configured, connect};
 })();
