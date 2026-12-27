@@ -54,11 +54,141 @@ function question(step,key,title,choices) {
   }
   panels[step].append(group);
 }
+// Keep the native ISO field as the single value submitted to the server.
+function setupBirthPicker(input) {
+  const dialog = $('#birthPicker');
+  if (!dialog.showModal) return;
+  const trigger = $('#birthTrigger');
+  const month = $('#birthMonth');
+  const year = $('#birthYear');
+  const grid = $('#birthDays');
+  const apply = $('#birthApply');
+  const min = new Date(input.min);
+  const max = new Date(input.max);
+  const format = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric'
+  });
+  const iso = date => date.toISOString().slice(0,10);
+  const dateAt = (y, m, d) => new Date(Date.UTC(y, m, d));
+  const clamp = date => new Date(Math.max(+min, Math.min(+max, +date)));
+
+  for (let y = max.getUTCFullYear(); y >= min.getUTCFullYear(); y--) {
+    year.add(new Option(y, y));
+  }
+  for (let m = 0; m < 12; m++) {
+    const title = dateAt(2000, m, 1).toLocaleString('en-GB', {month:'long', timeZone:'UTC'});
+    month.add(new Option(title, m));
+  }
+  $('#birthLimit').textContent = 'You must be 18 or older. Latest date is ' + format.format(max) + '.';
+  input.hidden = true;
+  trigger.hidden = false;
+  $('#birthLabel').htmlFor = trigger.id;
+  let cursor;
+  let choice;
+
+  function syncField() {
+    const valid = input.value && input.validity.valid;
+    $('#birthValue').textContent = valid ? format.format(input.valueAsDate) : 'Select date';
+    trigger.classList.toggle('has-date', Boolean(valid));
+    if (valid) trigger.removeAttribute('aria-invalid');
+  }
+  syncField();
+  input.addEventListener('change', syncField);
+  input.addEventListener('invalid', event => {
+    event.preventDefault();
+    trigger.setAttribute('aria-invalid','true');
+    $('#error').textContent = 'Select your date of birth to continue.';
+    trigger.focus();
+  });
+
+  function select(date) {
+    choice = date;
+    const cells = grid.querySelectorAll('button');
+    for (const cell of cells) {
+      cell.setAttribute('aria-pressed', String(Boolean(choice) && cell.value === iso(choice)));
+    }
+    $('#birthChoice').textContent = choice ? format.format(choice) : 'Choose a day';
+    apply.disabled = !choice;
+  }
+  function render(date) {
+    cursor = clamp(date);
+    const y = cursor.getUTCFullYear();
+    const m = cursor.getUTCMonth();
+    year.value = y;
+    month.value = m;
+    for (const option of month.options) option.disabled = dateAt(y, +option.value, 1) > max;
+    const first = dateAt(y, m, 1);
+    $('#birthPrev').disabled = first <= min;
+    $('#birthNext').disabled = dateAt(y, m+1, 1) > max;
+    grid.replaceChildren();
+    const last = dateAt(y, m+1, 0).getUTCDate();
+    for (let d = 1; d <= last; d++) {
+      const date = dateAt(y, m, d);
+      const day = document.createElement('button');
+      day.type = 'button';
+      day.textContent = d;
+      day.value = iso(date);
+      day.setAttribute('aria-label', format.format(date));
+      day.tabIndex = +cursor === +date ? 0 : -1;
+      day.disabled = date > max;
+      if (d === 1) day.style.gridColumnStart = (first.getUTCDay() + 6) % 7 + 1;
+      grid.append(day);
+    }
+    // Never confirm a day from a month that is no longer displayed.
+    const previous = input.valueAsDate;
+    select(previous && previous.getUTCFullYear() === y && previous.getUTCMonth() === m ? previous : null);
+  }
+  trigger.onclick = () => {
+    render(input.valueAsDate || max);
+    dialog.showModal();
+    year.focus();
+  };
+  month.onchange = year.onchange = () => render(dateAt(+year.value, +month.value, 1));
+  $('#birthPrev').onclick = () => render(dateAt(+year.value, +month.value - 1, 1));
+  $('#birthNext').onclick = () => render(dateAt(+year.value, +month.value + 1, 1));
+  grid.onclick = event => {
+    const day = event.target.closest('button');
+    if (!day || day.disabled) return;
+    grid.querySelector('[tabindex="0"]').tabIndex = -1;
+    day.tabIndex = 0;
+    cursor = new Date(day.value);
+    select(cursor);
+  };
+  grid.onkeydown = event => {
+    const offsets = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7};
+    if (!Object.hasOwn(offsets, event.key)) return;
+    event.preventDefault();
+    const next = clamp(new Date(+cursor + offsets[event.key] * 86400000));
+    if (next.getUTCMonth() !== cursor.getUTCMonth()) {
+      render(next);
+    } else {
+      grid.querySelector('[tabindex="0"]').tabIndex = -1;
+      grid.children[next.getUTCDate()-1].tabIndex = 0;
+      cursor = next;
+    }
+    grid.querySelector('[tabindex="0"]').focus();
+  };
+  apply.onclick = () => {
+    if (!choice) return;
+    input.value = iso(choice);
+    input.dispatchEvent(new Event('change', {bubbles:true}));
+    $('#error').textContent = '';
+    dialog.close();
+  };
+  dialog.querySelector('.birth-close').onclick = () => dialog.close();
+  dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+}
+
+
 function populate(q) {
   fields.email.value = user.email;
   fields.fullName.value = user.displayName || '';
-  const today = new Date(Date.now()+19800000).toISOString().slice(0,10);
-  fields.dob.max = (Number(today.slice(0,4))-18)+today.slice(4);
+  const cutoff = new Date(Date.now() + 19800000); // India calendar day, as on the server
+  const month = cutoff.getUTCMonth();
+  cutoff.setUTCFullYear(cutoff.getUTCFullYear() - 18);
+  if (cutoff.getUTCMonth() !== month) cutoff.setUTCDate(0);
+  fields.dob.max = cutoff.toISOString().slice(0,10);
+  setupBirthPicker(fields.dob);
   for (const plan of visitor.amounts) fields.plan.add(new Option(visitor.money(plan),plan));
   fields.plan.value = visitor.plan || '';
   const regions = new Intl.DisplayNames(['en'],{type:'region'});

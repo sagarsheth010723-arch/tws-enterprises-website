@@ -11,7 +11,7 @@
 <script defer src="funded-experience.js?v=22"></script>
 <script defer src="funded-plans.js?v=24"></script>
 <script defer src="funded-gateway.js?v=24"></script>
-<script defer src="funded-dashboard.js?v=25"></script>
+<script defer src="funded-dashboard.js?v=28"></script>
 <link rel="stylesheet" href="funded-studio.css?v=15"><script defer src="funded-studio.js?v=22"></script>
 <link rel="stylesheet" href="funded-plans.css?v=19">
 <link rel="stylesheet" href="funded-checkout.css?v=20">
@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="funded-portal.css?v=19">
 <script defer src="funded-finder.js?v=22"></script>
 <script defer src="funded-currency.js?v=22"></script>
+<link rel="stylesheet" href="funded-finish.css?v=28" media="screen">
 </head>
 <body class="portal">
 <p id="loading" role="status">Opening your dashboard…</p>
@@ -59,7 +60,30 @@
 <button class="finder-trigger" type="button" aria-haspopup="dialog" aria-label="Find a page"><span>Find a page</span><kbd>Ctrl K</kbd></button>
 <button id="theme" data-icon="sun" aria-label="Switch theme"></button>
 <a data-icon="bell" href="#alerts" aria-label="Notifications"></a>
-<a href="#profile" class="person"><span id="displayName">Trader</span><span class="avatar">T</span></a></header>
+<div class="account-switch">
+  <button type="button" id="accountToggle" class="person" aria-label="Account menu" aria-controls="accountPanel" aria-expanded="false">
+    <span id="displayName">Trader</span>
+    <span class="avatar" aria-hidden="true">T</span>
+    <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg>
+  </button>
+  <div id="accountPanel" hidden>
+    <div class="account-identity">
+      <span class="avatar" id="accountInitials" aria-hidden="true"></span>
+      <div><strong id="accountName"></strong><span id="accountEmail"></span></div>
+    </div>
+    <div class="account-links" role="navigation" aria-label="Account shortcuts">
+      <a href="#profile" data-icon="user">My profile</a>
+      <a href="#accounts" data-icon="wallet">My account &amp; MT5</a>
+      <a href="#transactions" data-icon="file">Transactions</a>
+      <a href="#withdraw" data-icon="arrow">Withdrawals</a>
+      <a href="#bank" data-icon="bank">Bank &amp; UPI</a>
+      <a href="#settings" data-icon="settings">Settings</a>
+      <a href="#help" data-icon="help">Help &amp; support</a>
+    </div>
+    <button id="accountLogout" type="button" data-icon="exit">Log out</button>
+  </div>
+</div>
+</header>
 <div class="notice"><select aria-label="Preview account state" id="mode"><option value="active">Demo · Active</option><option value="new">Demo · New trader</option><option value="locked">Demo · Locked</option></select><span>Secure portal · Razorpay verifies your payment automatically.</span></div>
 <p id="message" role="status"></p>
 <ol id="flow" aria-label="Account purchase" hidden>

@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trader setup | FundedOne</title>
-<link rel="stylesheet" href="funded-onboarding.css">
+<link rel="stylesheet" href="funded-onboarding.css?v=28">
 <script defer src="funded-session.js?v=25"></script>
-<script defer src="funded-onboarding.js"></script>
+<script defer src="funded-onboarding.js?v=28"></script>
+<link rel="stylesheet" href="funded-finish.css?v=28" media="screen">
 </head>
-<body>
-<header><img src="fundedone-logo.webp" alt="FundedOne" width="162"><button id="logout" disabled>Sign out</button></header>
+<body class="trader-setup">
+<header><img src="fundedone-logo.png" alt="FundedOne" width="162"><button id="logout" disabled>Sign out</button></header>
 <main>
-<aside><small>TRADER SETUP</small><h1>Welcome to<br>FundedOne.</h1>
+<aside><small>TRADER SETUP</small><h1>Welcome to<br><span>FundedOne.</span></h1>
 <ol><li>Contact details</li><li>Trading profile</li><li>Goals & risk</li><li>Agreements</li></ol>
 </aside>
 <article>
@@ -23,7 +24,16 @@
 <label>Full name<input name="fullName" required maxlength="80" autocomplete="name"></label>
 <label>Google / account email<input name="email" readonly type="email"></label>
 <label>WhatsApp (with country code)<input name="phone" type="tel" autocomplete="tel" required value="+91 " maxlength="24"></label>
-<label>Date of birth<input name="dob" type="date" required min="1900-01-01"></label>
+<div class="birth-field">
+  <label id="birthLabel" for="birthInput">Date of birth (18+)</label>
+  <input name="dob" id="birthInput" type="date" required min="1900-01-01" autocomplete="bday">
+  <button id="birthTrigger" type="button" hidden aria-haspopup="dialog" aria-controls="birthPicker" aria-labelledby="birthLabel birthValue">
+    <span id="birthValue">Select date</span>
+    <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h1m3 0h1m3 0h1m-9 3h1m3 0h1"/>
+    </svg>
+  </button>
+</div>
 <label>Country<input name="country" list="countries" autocomplete="country-name" value="India" required maxlength="80"></label>
 <datalist id="countries"></datalist>
 <label>State / region<input name="state" list="states" autocomplete="address-level1" required maxlength="80"></label>
@@ -47,4 +57,25 @@
 </article>
 </main>
 <div id="success" hidden role="status"><b>✓</b><h2>Profile saved</h2>Redirecting to dashboard…<i></i></div>
+<dialog id="birthPicker" aria-labelledby="birthHeading" aria-describedby="birthLimit">
+  <div class="birth-panel">
+    <button type="button" class="birth-close" aria-label="Cancel date selection">×</button>
+    <div id="birthHeading">Date of birth</div>
+    <p id="birthLimit"></p>
+    <div class="birth-bar">
+      <button type="button" aria-label="Previous month" id="birthPrev">‹</button>
+      <select aria-label="Birth month" id="birthMonth"></select>
+      <select aria-label="Birth year" id="birthYear"></select>
+      <button type="button" aria-label="Next month" id="birthNext">›</button>
+    </div>
+    <div class="birth-week" aria-hidden="true">
+      <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+    </div>
+    <div id="birthDays" role="group" aria-label="Day of month"></div>
+    <div class="birth-confirm">
+      <span id="birthChoice" aria-live="polite"></span>
+      <button id="birthApply" type="button" disabled>Use date</button>
+    </div>
+  </div>
+</dialog>
 </body></html>

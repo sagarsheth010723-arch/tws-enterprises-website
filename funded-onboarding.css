@@ -4,7 +4,7 @@
 body{margin:0;color:#edf9f5;background:radial-gradient(ellipse at 12% 36%,#10382f,transparent 45%),#050e0e;min-height:100svh;font:15px/1.5 Inter,Arial,sans-serif;color-scheme:dark}
 header,main,footer{display:flex;align-items:center;justify-content:space-between}
 header,main{width:min(1100px,92%);margin:auto;padding:24px 0}
-header img{filter:brightness(0) invert(1)}
+header img{display:block;filter:brightness(0) invert(1)}
 main{align-items:start;gap:6%;padding-bottom:60px}
 aside{position:sticky;top:40px;margin-top:32px}
 small,a{color:#66ebbd;font-weight:650}
@@ -48,3 +48,90 @@ i{height:3px;width:200px;background:#65f7bd;margin-top:26px;transform-origin:lef
 @keyframes fill{from{transform:scaleX(0)}}
 @media(max-width:800px){main,article{display:block;width:100%}main{padding:10px 4%}aside{display:none}.grid,fieldset{grid-template-columns:1fr}input,select{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Birth date selection */
+html:has(#birthPicker[open]) { overflow: hidden }
+#birthTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 46px;
+  margin-top: 6px;
+  gap: 8px;
+  color: #a4b9b2;
+  text-align: left;
+}
+#birthTrigger.has-date { color: #edf9f5 }
+#birthTrigger svg { color: #73eebe }
+#birthTrigger[aria-invalid] { border-color: #ffad99 }
+#birthPicker {
+  --mint: #75f1be;
+  color: #f0fcf6;
+  color-scheme: dark;
+  width: min(420px, 94vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  margin: auto;
+  padding: 0;
+  overscroll-behavior: contain;
+  border: 1px solid #39856e;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 5% 0%, #174437, transparent 50%), #0a1919;
+  box-shadow: 0 30px 95px #000a, inset 0 1px #c7ffec21;
+}
+#birthPicker::backdrop { background: #010f10c4; backdrop-filter: blur(9px) }
+.birth-panel { padding: clamp(14px, 4vw, 26px) }
+#birthHeading { font-size: 25px; font-weight: 680; letter-spacing: -.04em; margin-right: 36px }
+#birthLimit { font-size: 13px; margin: 6px 32px 22px 0; line-height: 1.5 }
+#birthPicker button { padding: 0; border-color: transparent; background: none; color: inherit }
+#birthPicker button:disabled { opacity: .34; cursor: default }
+#birthPicker button:focus-visible, #birthTrigger:focus-visible { outline: 2px solid #78ecc0; outline-offset: 1px }
+#birthPicker .birth-close, .birth-bar button { font: 25px/1 Arial,sans-serif }
+#birthPicker .birth-close { position: absolute; right: 13px; top: 14px; width: 38px; height: 38px; border-radius: 50% }
+.birth-bar { display: grid; grid-template-columns: 36px minmax(0,1fr) 92px 36px; gap: 6px }
+.birth-bar select {
+  margin: 0;
+  padding: 0 8px;
+  height: 42px;
+  background-color: #132e2a;
+  border-color: #407162;
+  color: #edfff4;
+  font-weight: 610;
+  font-size: 16px;
+}
+.birth-week, #birthDays { display: grid; grid-template-columns: repeat(7,1fr); text-align: center }
+.birth-week { margin: 22px 0 10px; color: #a1bdb6; font: 600 12px/1.5 Inter, sans-serif }
+#birthDays { grid-auto-rows: clamp(36px, 10vw, 44px); row-gap: 2px; min-height: 190px; align-content: start }
+#birthDays button { font-variant-numeric: tabular-nums; margin-inline: 1px; transition: background .18s, box-shadow .18s }
+#birthPicker button:enabled:hover { background: #1e4339; border-color: #70e4b855 }
+#birthPicker #birthDays button[aria-pressed="true"], #birthPicker #birthApply {
+  background: linear-gradient(115deg, #8efacb, #4bdeae);
+  color: #002b20;
+  box-shadow: 0 4px 18px #30e8a025;
+  font-weight: 700;
+}
+.birth-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #29443d;
+  padding-top: 18px;
+  margin-top: 16px;
+  color: var(--mint);
+  font-weight: 620;
+}
+#birthPicker #birthApply { padding: 12px 22px; min-height: 44px }
+@media (max-width: 380px) {
+  .birth-bar { grid-template-columns: 29px minmax(0,1fr) 76px 29px; gap: 4px }
+  .birth-bar select { padding: 0 2px; font-size: 14px }
+  #birthPicker #birthApply { padding-inline: 14px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #birthPicker[open] { animation: enter .27s ease-out }
+  #birthDays button { animation: dayReveal .21s ease-out backwards }
+  #birthDays button:nth-child(n+15) { animation-delay: .045s }
+  @keyframes dayReveal { from { opacity: 0; transform: translateY(3px) } }
+  #birthDays button[aria-pressed="true"] { animation: dateSelect .25s ease-out }
+  @keyframes dateSelect { from { transform: scale(.82) } }
+}

@@ -108,24 +108,65 @@ function sortedOrders() {
   return [...orders].sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 }
 
-function showAvatar(target,url) {
-  target.textContent = (profile.fullName || 'Trader')[0].toUpperCase();
-  if (url) {
-    const img = document.createElement('img');
-    img.alt = '';
-    img.src = url;
-    target.replaceChildren(img);
+function setupAccountMenu() {
+  const toggle = byId('accountToggle');
+  const panel = byId('accountPanel');
+  const container = toggle.parentElement;
+  const actions = [...panel.querySelectorAll('a, button')];
+
+  function setOpen(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+    if (open) setMenu(false);
   }
+
+  toggle.onclick = () => setOpen(panel.hidden);
+  panel.addEventListener('click', event => {
+    if (event.target.closest('a, button')) {
+      setOpen(false);
+      toggle.focus({preventScroll:true});
+    }
+  });
+  byId('accountLogout').onclick = () => byId('logout').click();
+  container.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !panel.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+    if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    event.preventDefault();
+    if (panel.hidden) setOpen(true);
+    const down = event.key === 'ArrowDown';
+    const index = actions.indexOf(document.activeElement);
+    const next = index < 0 ? (down ? 0 : actions.length - 1) : index + (down ? 1 : -1);
+    actions[(next + actions.length) % actions.length].focus();
+  });
+  function dismiss(event) {
+    if (!panel.hidden && !container.contains(event.target)) setOpen(false);
+  }
+  document.addEventListener('pointerdown', dismiss);
+  document.addEventListener('focusin', dismiss);
+  window.addEventListener('hashchange', () => setOpen(false));
 }
 
 function updateOverview() {
-  const name = profile.fullName?.split(' ')[0] || 'Trader';
+  const fullName = profile.fullName?.trim() || 'Trader';
+  const parts = fullName.split(/\s+/);
+  const name = parts[0];
+  const initials = name[0] + (parts.length > 1 ? parts.at(-1)[0] : '');
   byId('displayName').textContent = name;
+  byId('accountName').textContent = fullName;
+  byId('accountEmail').textContent = profile.email || '';
   byId('greeting').textContent = profile.fullName ? 'Welcome, ' + name + '.' : 'Welcome, trader.';
-  showAvatar(document.querySelector('header .avatar'),'');
+  for (const avatar of document.querySelectorAll('header .avatar')) {
+    avatar.textContent = initials.toUpperCase();
+  }
   const required = [...personal.querySelectorAll('[required]')];
   const progress = Math.round(required.filter(field=>profile[field.name]).length / required.length * 100);
   byId('progress').textContent = progress + '%';
+  byId('intro').textContent = progress === 100
+    ? 'Review the trading rules and choose your account size.'
+    : 'Complete your profile, review the rules and choose an account size.';
   document.querySelector('progress').value = progress;
   byId('orderCount').textContent = orders.length;
   byId('activeCount').textContent = liveAccounts.filter(a=>a.status==='active').length;
@@ -361,7 +402,7 @@ function route() {
   byId('message').textContent = '';
   byId('title').textContent = titles[page];
   for (const section of document.querySelectorAll('main section')) section.hidden = true;
-  for (const link of document.querySelectorAll('nav a[href^="#"], .dock a')) {
+  for (const link of document.querySelectorAll('nav a[href^="#"], .dock a, .account-links a')) {
     if (link.hash === '#' + (checkout ? 'plans' : page)) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
@@ -583,6 +624,7 @@ async function start() {
   };
   icons();
   setupPortal();
+  setupAccountMenu();
   byId('mode').hidden=true;byId('sample').hidden=true;
   plans();
   FundedOffer.bindExpiry(refreshOffer);
