@@ -3,16 +3,20 @@
 <head>
   <meta charset="utf-8">
   <title>Choose a plan &amp; pay | FundedOne</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fundedone-payment-backend.onrender.com" crossorigin>
+<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js">
+<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js">
+<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="funded-plans.css?v=19">
-  <link rel="stylesheet" href="funded-experience.css?v=20">
-  <link rel="stylesheet" href="funded-payment.css?v=20">
-  <script defer src="funded-session.js?v=25"></script>
+  <link rel="stylesheet" href="fo-payment.css?v=e2f7fa7797">
+
+  <script defer src="funded-session.js?v=c3acacfe98"></script>
   <script defer src="funded-pricing.js?v=24"></script>
   <script defer src="funded-experience.js?v=22"></script>
-  <script defer src="funded-plans.js?v=24"></script>
+  <script defer src="funded-plans.js?v=52a705325e"></script>
   <script defer src="funded-gateway.js?v=24"></script>
   <script defer src="funded-payment.js?v=25"></script>
 <script defer src="funded-currency.js?v=22"></script>
@@ -20,7 +24,7 @@
 <body>
   <header>
     <div class="wrap">
-      <a class="foBrand" href="funded.html"><img src="fundedone-logo.png" width="2048" height="364" alt="FundedOne"></a>
+      <a class="foBrand" href="funded.html"><img src="fo-brand-720.webp" width="2048" height="364" alt="FundedOne"></a>
       <div class="top-actions">
         <button type="button" data-mode aria-label="Switch theme">☼</button>
         <a id="back" href="funded.html#accounts">← Back to plans</a>

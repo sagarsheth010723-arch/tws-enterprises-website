@@ -9,8 +9,8 @@
     <div class="promo-panel">
       <button type="button" aria-label="Close offer" autofocus>×</button>
       <div class="promo-art">
-        <img class="promo-bull" src="funded-bull.webp" alt="" fetchpriority="high">
-        <img class="promo-logo" src="fundedone-logo.png" alt="FundedOne">
+        <img class="promo-bull" src="fo-bull-960.webp" alt="" fetchpriority="high">
+        <img class="promo-logo" src="fo-brand-720.webp" alt="FundedOne">
         <div class="promo-event">New Year Offer · 2027</div>
         <h2 id="offerTitle">30% <span>OFF</span></h2>
         <p id="offerDetails">On all one-time plan fees</p>
@@ -59,6 +59,7 @@
     if (!FundedOffer.active() || offer.open) return;
     offer.querySelector('a').href = document.querySelector('.mini-offer')?.href || 'funded-payment.html';
     offer.showModal();
+    document.dispatchEvent(new Event('funded-offer-visibility'));
     tick();
     clearInterval(timer);
     timer = setInterval(tick, 1000);
@@ -66,7 +67,10 @@
 
   offer.querySelector('button').onclick = () => offer.close();
   offer.onclick = event => { if (event.target === offer) offer.close(); };
-  offer.onclose = () => clearInterval(timer);
+  offer.onclose = () => {
+    clearInterval(timer);
+    document.dispatchEvent(new Event('funded-offer-visibility'));
+  };
   FundedOffer.bindExpiry(active => { if (!active) offer.close(); });
   addEventListener('pageshow', event => { if (event.persisted) show(); });
   show();

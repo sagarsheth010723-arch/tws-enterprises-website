@@ -1,0 +1,448 @@
+/* funded-onboarding.css */
+@font-face{font-family:Inter;src:url(inter.woff2);font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:#edf9f5;background:radial-gradient(ellipse at 12% 36%,#10382f,transparent 45%),#050e0e;min-height:100svh;font:15px/1.5 Inter,Arial,sans-serif;color-scheme:dark}
+header,main,footer{display:flex;align-items:center;justify-content:space-between}
+header,main{width:min(1100px,92%);margin:auto;padding:24px 0}
+header img{display:block;filter:brightness(0) invert(1)}
+main{align-items:start;gap:6%;padding-bottom:60px}
+aside{position:sticky;top:40px;margin-top:32px}
+small,a{color:#66ebbd;font-weight:650}
+small{letter-spacing:.14em}
+h1{font-size:clamp(36px,4vw,56px);letter-spacing:-.06em;line-height:1.08;margin:18px 0 42px}
+ol{padding:0;list-style:none;counter-reset:item}
+li{display:flex;align-items:center;gap:14px;color:#99b3ac;padding:10px 0}
+li:before{counter-increment:item;content:counter(item);display:grid;place-items:center;border:1px solid #35514b;width:32px;height:32px;border-radius:50%}
+li.current{color:white}
+.current:before,.done:before,#next{background:#6bf1bf;color:#05271e;border-color:transparent}
+.done:before{content:'✓'}
+article{width:65%;padding:clamp(20px,3vw,40px);border:1px solid #26403b;background:#0c1919;border-radius:24px;box-shadow:0 32px 80px #0004}
+progress{width:100%;height:6px;display:block;margin-top:12px;border:none;accent-color:#5cf4b9}
+progress::-webkit-progress-bar{background:#223634}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#079870,#76ffce);transition:width .4s}
+h2{letter-spacing:-.04em;font-size:28px;margin:24px 0;outline:none}
+.grid,fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+section{animation:enter .35s ease-out}
+label{display:block;font-size:13px;color:#d3e2df}
+input,select,button,.choice{border:1px solid #304641;border-radius:11px;background:#101f20;color:inherit;font:inherit;padding:12px}
+input,select{display:block;width:100%;margin-top:6px;min-width:0;height:46px;font-size:15px}
+input:read-only:not([type=checkbox],[type=radio]){color:#9cb7b1}
+input:focus,select:focus{outline:2px solid #6bf1bf}
+fieldset{min-width:0;gap:9px;border:0;padding:0;margin:22px 0}
+legend{font-weight:bold;margin-bottom:12px}
+.choice{display:flex;align-items:center;gap:10px;font-size:14px;transition:.2s}
+.choice:has(:checked){border-color:#41cea1;background:#10392f}
+.choice input{margin:0;width:17px;height:17px;flex:none;accent-color:#6bf1bf}
+.wide{grid-column:1/-1}
+p{color:#acc5be}
+#error{color:#ffad99}
+footer{gap:12px;margin-top:22px}
+button,.choice{cursor:pointer}
+button:hover,.choice:hover{border-color:#6bf1bf}
+button:disabled{opacity:.55}
+#next{flex:1;font-weight:bold}
+#success{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#10382f,#050e0e);animation:enter .4s}
+b{font-size:40px;color:#65f7bd;border:2px solid;border-radius:50%;width:78px;text-align:center;line-height:74px;box-shadow:0 0 55px #6bf1bf47;animation:enter .6s}
+i{height:3px;width:200px;background:#65f7bd;margin-top:26px;transform-origin:left;animation:fill 1.45s ease}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}}
+@keyframes fill{from{transform:scaleX(0)}}
+@media(max-width:800px){main,article{display:block;width:100%}main{padding:10px 4%}aside{display:none}.grid,fieldset{grid-template-columns:1fr}input,select{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Birth date selection */
+html:has(#birthPicker[open]) { overflow: hidden }
+#birthTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 46px;
+  margin-top: 6px;
+  gap: 8px;
+  color: #a4b9b2;
+  text-align: left;
+}
+#birthTrigger.has-date { color: #edf9f5 }
+#birthTrigger svg { color: #73eebe }
+#birthTrigger[aria-invalid] { border-color: #ffad99 }
+#birthPicker {
+  --mint: #75f1be;
+  color: #f0fcf6;
+  color-scheme: dark;
+  width: min(420px, 94vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  margin: auto;
+  padding: 0;
+  overscroll-behavior: contain;
+  border: 1px solid #39856e;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 5% 0%, #174437, transparent 50%), #0a1919;
+  box-shadow: 0 30px 95px #000a, inset 0 1px #c7ffec21;
+}
+#birthPicker::backdrop { background: #010f10c4; backdrop-filter: blur(9px) }
+.birth-panel { padding: clamp(14px, 4vw, 26px) }
+#birthHeading { font-size: 25px; font-weight: 680; letter-spacing: -.04em; margin-right: 36px }
+#birthLimit { font-size: 13px; margin: 6px 32px 22px 0; line-height: 1.5 }
+#birthPicker button { padding: 0; border-color: transparent; background: none; color: inherit }
+#birthPicker button:disabled { opacity: .34; cursor: default }
+#birthPicker button:focus-visible, #birthTrigger:focus-visible { outline: 2px solid #78ecc0; outline-offset: 1px }
+#birthPicker .birth-close, .birth-bar button { font: 25px/1 Arial,sans-serif }
+#birthPicker .birth-close { position: absolute; right: 13px; top: 14px; width: 38px; height: 38px; border-radius: 50% }
+.birth-bar { display: grid; grid-template-columns: 36px minmax(0,1fr) 92px 36px; gap: 6px }
+.birth-bar select {
+  margin: 0;
+  padding: 0 8px;
+  height: 42px;
+  background-color: #132e2a;
+  border-color: #407162;
+  color: #edfff4;
+  font-weight: 610;
+  font-size: 16px;
+}
+.birth-week, #birthDays { display: grid; grid-template-columns: repeat(7,1fr); text-align: center }
+.birth-week { margin: 22px 0 10px; color: #a1bdb6; font: 600 12px/1.5 Inter, sans-serif }
+#birthDays { grid-auto-rows: clamp(36px, 10vw, 44px); row-gap: 2px; min-height: 190px; align-content: start }
+#birthDays button { font-variant-numeric: tabular-nums; margin-inline: 1px; transition: background .18s, box-shadow .18s }
+#birthPicker button:enabled:hover { background: #1e4339; border-color: #70e4b855 }
+#birthPicker #birthDays button[aria-pressed="true"], #birthPicker #birthApply {
+  background: linear-gradient(115deg, #8efacb, #4bdeae);
+  color: #002b20;
+  box-shadow: 0 4px 18px #30e8a025;
+  font-weight: 700;
+}
+.birth-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #29443d;
+  padding-top: 18px;
+  margin-top: 16px;
+  color: var(--mint);
+  font-weight: 620;
+}
+#birthPicker #birthApply { padding: 12px 22px; min-height: 44px }
+@media (max-width: 380px) {
+  .birth-bar { grid-template-columns: 29px minmax(0,1fr) 76px 29px; gap: 4px }
+  .birth-bar select { padding: 0 2px; font-size: 14px }
+  #birthPicker #birthApply { padding-inline: 14px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #birthPicker[open] { animation: enter .27s ease-out }
+  #birthDays button { animation: dayReveal .21s ease-out backwards }
+  #birthDays button:nth-child(n+15) { animation-delay: .045s }
+  @keyframes dayReveal { from { opacity: 0; transform: translateY(3px) } }
+  #birthDays button[aria-pressed="true"] { animation: dateSelect .25s ease-out }
+  @keyframes dateSelect { from { transform: scale(.82) } }
+}
+
+/* funded-finish.css */
+@media screen {
+/* Account disclosure in the trader header */
+.account-switch { position: relative; flex: none; z-index: 4 }
+#accountToggle {
+  gap: 9px;
+  padding: 4px 8px 4px 13px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: var(--panel);
+  box-shadow: inset 0 1px #ffffff09, 0 5px 20px #00140b0d;
+}
+#accountToggle:hover, #accountToggle[aria-expanded="true"] {
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px #31d99513;
+}
+#accountToggle svg { width: 15px; height: 15px; transition: rotate .25s }
+#accountToggle[aria-expanded="true"] svg { rotate: 180deg }
+.account-switch .avatar {
+  font-weight: 730;
+  font-size: 13px;
+  color: #043b2c;
+  background: linear-gradient(138deg, #ceffdf, #55ebb4);
+  box-shadow: inset 0 1px 2px #fff9, 0 0 18px #48ffc224;
+}
+#accountPanel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(312px, calc(100vw - 32px));
+  max-height: min(74dvh, calc(100dvh - 168px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 21px;
+  box-shadow: 0 20px 58px #011a1833, 0 3px 14px #00181110;
+  transform-origin: top right;
+}
+.night #accountPanel {
+  background: linear-gradient(155deg,#142923,#0c1819 37%);
+  box-shadow: 0 24px 65px #0009, inset 0 1px #9dffd327;
+}
+.account-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 11px;
+  border-radius: 14px;
+  background: radial-gradient(circle at top right,#36d18d20,transparent 70%),var(--soft);
+}
+.account-identity .avatar { width: 43px; height: 43px; font-size: 16px }
+.account-identity div { min-width: 0; overflow-wrap: anywhere; font-size: 15px }
+#accountName { display: block; font-size: 17px; line-height: 1.3; letter-spacing: -.02em }
+#accountEmail { display: block; font-size: 12px; color: var(--muted); margin-top: 2px }
+.account-links { padding-block: 7px; border-bottom: 1px solid var(--line) }
+#accountPanel [data-icon] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  height: auto;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 550;
+  background: none;
+  text-decoration: none;
+  transition: background-color .18s, color .18s;
+}
+#accountPanel svg { width: 18px; height: 18px }
+#accountPanel .account-links a::after {
+  content: "";
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  opacity: .45;
+  rotate: 45deg;
+}
+#accountPanel .account-links :is(a[aria-current], a:focus-visible, a:hover) {
+  background: var(--soft);
+  color: var(--green);
+}
+#accountPanel #accountLogout {
+  position: sticky;
+  bottom: 0;
+  margin-top: 6px;
+  color: #b23a34;
+  background: var(--panel);
+  box-shadow: 0 8px var(--panel), 0 -4px var(--panel);
+}
+#accountPanel { scroll-padding: 8px 0 55px }
+.night #accountPanel #accountLogout { color: #ffada3 }
+#accountPanel #accountLogout:hover { background: color-mix(in srgb, var(--panel), #fc6257 12%) }
+@media (max-width: 900px) {
+  #accountToggle { padding: 2px; gap: 0 }
+  #accountToggle :is(svg,#displayName) { display: none }
+  #accountPanel { max-height: calc(100dvh - 218px) }
+  .portal header .finder-trigger { justify-content: center }
+}
+@media (max-height: 730px) {
+  #accountPanel [data-icon] { min-height: 38px; padding-block: 7px }
+  .account-identity { padding-block: 10px }
+}
+@media (max-height: 520px) {
+  #accountPanel { max-height: max(135px, calc(100dvh - 218px)) }
+}
+
+/* Shared lighting and interactive surfaces */
+body { --finish-ease: cubic-bezier(.16,.8,.23,1); --card-depth: 0 16px 38px -24px #00160e44, inset 0 1px #ffffff0e }
+:root:not(.day) :is(.landing,.auth-page,.rulebook), .portal.night, .trader-setup {
+  --card-depth: 0 18px 38px -22px #000a, 0 4px 15px -8px #0005, inset 0 1px #d9fff70c;
+}
+.landing .steps > div, .landing .reward, .landing .docs > a,
+.rulebook #index, .portal :is(#overview,#screen,#bank,#accounts) article,
+.portal #screen form, .portal #payout, .portal[data-view="profile"] #personal {
+  box-shadow: var(--card-depth);
+}
+.landing header::after { background: linear-gradient(90deg,#129571,#5effba) }
+.landing header { box-shadow: 0 9px 26px -14px #00171033 }
+.landing .scene::after {
+  content: "";
+  position: absolute;
+  inset: -1%;
+  border-radius: 50%;
+  background: conic-gradient(from 30deg, transparent 65%, rgb(var(--tone)/.85) 75%, transparent 75.2%, transparent 95%, rgb(var(--tone)/.55), transparent);
+  mask: radial-gradient(closest-side, transparent 97.9%, black 98.3% 98.7%, transparent 99.2%);
+}
+.landing .stats strong { text-shadow: 0 0 24px #4ce79a1c }
+.landing .stage #quickSizes { box-shadow: var(--card-depth), 0 0 42px rgb(var(--tone)/.08) }
+.landing .faq-list details[open] summary { color: var(--mint) }
+.landing .faq-list details { transition: border-color .3s, background .3s }
+.landing .faq-list details[open] { border-color: color-mix(in srgb,var(--mint),transparent 60%) }
+.landing .steps > div, .landing .docs a, .portal #overview .metrics article,
+.trader-setup article, .auth-page article, .rulebook .policy-intro { position: relative }
+.landing .steps > div::after, .portal #overview .metrics article::after, .trader-setup article::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  top: -1px;
+  background: linear-gradient(90deg,transparent,#4deeb38c,transparent);
+  pointer-events: none;
+}
+.portal #overview .hero, .rulebook .policy-intro {
+  box-shadow: 0 24px 54px -36px #0f9167a1, inset 0 1px #a9ffda24;
+}
+.portal #overview .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-radial-gradient(circle at 82% 50%, transparent 0 23px, #9bffdb1a 24px, transparent 25px);
+  mask-image: radial-gradient(ellipse 40% 80% at 82% 50%, black, transparent);
+  pointer-events: none;
+}
+.portal #overview .metrics article svg { color: var(--green) }
+.portal .shortcuts a { box-shadow: inset 0 0 0 1px var(--line) }
+.portal #overview progress { accent-color: var(--green) }
+.rulebook #index a, .portal .shortcuts a, .trader-setup .choice { transition: background .24s, box-shadow .25s, translate .25s, border-color .25s }
+.rulebook #index a:hover { box-shadow: inset 3px 0 var(--green) }
+.landing .actions .btn, .portal #overview .hero .action, .auth-page #submit,
+.trader-setup #next, #newYear .promo-action a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow: 0 9px 28px -12px #28de9980, inset 0 1px #ffffff4a;
+}
+.landing .actions .btn::before, .portal #overview .hero .action::before, .auth-page #submit::before,
+.trader-setup #next::before, #newYear .promo-action a::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg,transparent 33%,#ffffffe3 50%,transparent 66%);
+  transform: translateX(-120%);
+  opacity: .45;
+}
+@media (hover: hover) {
+  .landing .steps > div:hover, .landing .docs a:hover, .portal #overview .metrics article:hover,
+  .portal .overview-tools article:hover, .portal #orders article:hover {
+    box-shadow: 0 20px 52px -27px #059f734d, var(--card-depth);
+    border-color: #2fc48e80;
+  }
+  .portal .shortcuts a:hover, .trader-setup .choice:hover { translate: 0 -2px }
+  .auth-page .auth-tabs a:hover, .portal .shortcuts a:hover, .trader-setup .choice:hover {
+    box-shadow: inset 0 0 0 1px #6cf4bb55, 0 7px 25px -16px #0eb77680;
+  }
+}
+
+/* The same orbital artwork follows the trader through onboarding. */
+.trader-setup { overflow-x: clip }
+.trader-setup aside { flex: 1; isolation: isolate }
+.trader-setup aside::after {
+  content: "";
+  display: block;
+  margin-top: 18px;
+  width: min(85%, 29vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #7affc339;
+  background: url(fo-orbit-860.webp) center/88% no-repeat, radial-gradient(closest-side,#2be59320, transparent);
+  mix-blend-mode: screen;
+  box-shadow: 0 0 0 9px #0f352a26, 0 0 0 10px #50e4ac17, 0 0 90px #15cc8521;
+}
+.trader-setup h1 span {
+  background: linear-gradient(110deg,#e5fff7, #63ebb5, #aeffeb);
+  background-clip: text;
+  color: transparent;
+}
+.trader-setup article {
+  background: radial-gradient(ellipse at 70% -12%, #19584561, transparent 52%), #0a1819;
+  border-color: #416b5c94;
+  box-shadow: 0 30px 94px -30px #000a, inset 0 1px #e8fff607;
+}
+.trader-setup li { position: relative }
+.trader-setup li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  width: 1px;
+  height: 20px;
+  left: 17px;
+  top: calc(100% - 10px);
+  background: #4a7769;
+}
+.trader-setup li.done::after { background: #65edbc }
+.trader-setup li.current::before { box-shadow: 0 0 0 5px #60efb818, 0 0 24px #60efb839 }
+.trader-setup :is(input,select,#birthTrigger) { transition: border-color .25s, background .25s, box-shadow .25s }
+.trader-setup input:focus, .trader-setup select:focus, #birthTrigger:focus-visible {
+  box-shadow: 0 0 0 5px #6bf1bf14;
+}
+.trader-setup .choice:has(:checked) { box-shadow: inset 3px 0 #67edbb }
+.trader-setup #next { background: linear-gradient(104deg,#8efaca,#46e8ad) }
+@media (max-height: 790px) {
+  .trader-setup aside::after { width: min(74%, 21vh) }
+  .trader-setup h1 { margin-bottom: 22px }
+}
+@media (max-height: 690px) {
+  .trader-setup aside::after { display: none }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #accountPanel { animation: foUnfold .23s var(--finish-ease) }
+  #accountPanel .account-links a { animation: foSlideIn .33s var(--finish-ease) backwards }
+  #accountPanel .account-links a:nth-child(n+3) { animation-delay: .04s }
+  #accountPanel .account-links a:nth-child(n+6) { animation-delay: .08s }
+  #accountToggle .avatar { transition: transform .35s var(--finish-ease) }
+  #accountToggle[aria-expanded="true"] .avatar { transform: scale(.93) }
+  #accountPanel .account-links a::after { transition: translate .24s }
+  #accountPanel .account-links a:hover::after { translate: 3px }
+  .landing .scene::after { animation: foOrbitTrack 12s linear infinite }
+  .landing .hero::before { animation: foDriftGrid 21s linear infinite }
+  .landing #quickSizes button[aria-pressed="true"] { animation: foFocus .34s var(--finish-ease) }
+  .landing .steps .reveal:not(.pending) canvas, .landing .reward.reveal:not(.pending) .row,
+  .trader-setup aside, .trader-setup article, .auth-page article,
+  .portal #overview .hero, .portal #overview .metrics article, .portal #overview .overview-tools article,
+  .trader-setup .grid > :is(label, .birth-field), .trader-setup fieldset, .rulebook .finder-trigger {
+    animation: foLift .65s var(--finish-ease) backwards;
+  }
+  .landing .reward .row:nth-of-type(2), .portal #overview .metrics article:first-child,
+  .trader-setup .grid > :nth-child(n+3), .trader-setup fieldset:nth-of-type(2) { animation-delay: .06s }
+  .landing .reward .row:nth-of-type(3), .portal #overview .metrics article:nth-child(2),
+  .trader-setup .grid > :nth-child(n+6), .trader-setup fieldset:nth-of-type(n+3) { animation-delay: .11s }
+  .landing .reward .row:nth-of-type(4), .portal #overview .metrics article:nth-child(3),
+  .trader-setup .grid > :nth-child(n+10) { animation-delay: .16s }
+  .portal #overview .overview-tools article, .rulebook .finder-trigger { animation-delay: .21s }
+  .portal #overview .hero::after, .trader-setup aside::after {
+    animation: foHoverMark 8s ease-in-out infinite;
+  }
+  .portal #overview .hero canvas { animation: foWaves 11s ease-in-out infinite alternate }
+  .portal #overview .metrics article:hover svg, .portal .shortcuts a:hover svg,
+  .trader-setup .choice:has(:checked) input, .trader-setup li.current::before {
+    animation: foFocus .36s var(--finish-ease);
+  }
+  .trader-setup .done::after { transform-origin: top; animation: foRead .32s ease-out }
+  .landing .actions .btn::before, .portal #overview .hero .action::before,
+  .auth-page #submit::before, .trader-setup #next::before, #newYear .promo-action a::before {
+    animation: foGleam 6.5s 1.3s ease-in-out infinite;
+  }
+  .auth-page article::before, .trader-setup article::after { animation: foBorderGlow 6s ease-in-out infinite alternate }
+  .auth-page header, .rulebook header { animation: foSlideIn .54s var(--finish-ease) }
+  @supports (animation-timeline: view()) {
+    .rulebook article section:not(:target), .landing .plan-tools, .landing .faq-tools .filters {
+      animation: foLift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 20%;
+    }
+  }
+}
+@keyframes foUnfold { from { opacity: 0; transform: scale(.94) translateY(-7px) } }
+@keyframes foSlideIn { from { opacity: 0; translate: 0 -6px } }
+@keyframes foLift { from { opacity: .3; translate: 0 14px } }
+@keyframes foOrbitTrack { to { transform: rotate(360deg) } }
+@keyframes foDriftGrid { to { background-position: calc(50% + 72px) calc(50% - 72px) } }
+@keyframes foHoverMark { 50% { translate: 0 -7px; rotate: 4deg } }
+@keyframes foWaves { from { scale: 1.02 1.18 } to { scale: 1.14 1.02; translate: -2% 2% } }
+@keyframes foGleam { 22%, 100% { transform: translateX(120%) } }
+@keyframes foBorderGlow { from { translate: -12% 0 } to { translate: 12% 0 } }
+@keyframes foFocus { from { scale: .9 } 60% { scale: 1.045 } }
+@keyframes foRead { from { scale: 0 1 } to { scale: 1 1 } }
+@media (prefers-reduced-motion: reduce) {
+  .trader-setup *, .trader-setup *::before, .trader-setup *::after { transition: none !important; animation: none !important }
+}
+
+}

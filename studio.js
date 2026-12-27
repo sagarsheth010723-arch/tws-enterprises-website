@@ -51,14 +51,33 @@ if(el('earth')){
   el('earth').width=1440
   el('earth').height=576
   ctx.fillStyle='#347462'
-  for(const ring of worldLand){
-    ctx.beginPath()
-    ring.forEach(coord=>{
-      const [x,y]=project(coord)
-      ctx.lineTo(x*1440,y*576)
-    })
-    ctx.fill()
+  function drawLand(){
+    for(const ring of worldLand){
+      ctx.beginPath()
+      ring.forEach(coord=>{
+        const [x,y]=project(coord)
+        ctx.lineTo(x*1440,y*576)
+      })
+      ctx.fill()
+    }
   }
+  function loadLand(){
+    if(typeof worldLand !== 'undefined') return drawLand()
+    const data = document.createElement('script')
+    data.src = 'land.js'
+    data.fetchPriority = 'low'
+    data.onload = drawLand
+    data.onerror = () => window.addEventListener('online',loadLand,{once:true})
+    document.head.append(data)
+  }
+  if('IntersectionObserver' in window){
+    const coast = new IntersectionObserver(entries => {
+      if(!entries.some(entry => entry.isIntersecting)) return
+      coast.disconnect()
+      loadLand()
+    },{rootMargin:'480px'})
+    coast.observe(atlas)
+  }else loadLand()
   let active=2
   const nodes=markets.map(([name,code,zone,x,y],i)=>{
     const pin=add(atlas,'button','')

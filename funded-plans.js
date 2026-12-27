@@ -36,7 +36,7 @@ const FundedPlans = (() => {
     const face = element('span', 'fo-face');
     face.dataset.amount = amount;
     const logo = element('img', 'fo-mark');
-    logo.src = 'fundedone-logo.png';
+    logo.src = 'fo-brand-720.webp';
     logo.alt = 'FundedOne';
     logo.draggable = false;
     face.append(

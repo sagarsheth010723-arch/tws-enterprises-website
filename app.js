@@ -61,7 +61,7 @@ function addFundedOneLinks(anchor) {
     const image = document.createElement('img')
     image.width = 1800
     image.height = 320
-    image.src = new URL('fundedone-logo.svg', base).href
+    image.src = new URL('fo-brand-720.webp', base).href
     image.alt = 'FundedOne'
     image.addEventListener('error', () => {
       image.addEventListener('error', () => image.replaceWith('FundedOne'), {once:true})

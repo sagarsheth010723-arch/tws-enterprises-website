@@ -5,22 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Trader dashboard | FundedOne</title>
-<link rel="stylesheet" href="funded-dashboard.css?v=15">
-<script defer src="funded-session.js?v=25"></script>
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fundedone-payment-backend.onrender.com" crossorigin>
+<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js">
+<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js">
+<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js">
+<link rel="stylesheet" href="fo-dashboard.css?v=ae10cd9b0b">
+<script defer src="funded-session.js?v=c3acacfe98"></script>
 <script defer src="funded-pricing.js?v=24"></script>
 <script defer src="funded-experience.js?v=22"></script>
-<script defer src="funded-plans.js?v=24"></script>
+<script defer src="funded-plans.js?v=52a705325e"></script>
 <script defer src="funded-gateway.js?v=24"></script>
-<script defer src="funded-dashboard.js?v=29"></script>
-<link rel="stylesheet" href="funded-studio.css?v=15">
-<link rel="stylesheet" href="funded-plans.css?v=19">
-<link rel="stylesheet" href="funded-checkout.css?v=20">
-<link rel="stylesheet" href="funded-experience.css?v=20">
-<link rel="stylesheet" href="funded-portal.css?v=19">
+<script defer src="funded-dashboard.js?v=2cef401c00"></script>
+
 <script defer src="funded-finder.js?v=22"></script>
 <script defer src="funded-currency.js?v=22"></script>
-<link rel="stylesheet" href="funded-finish.css?v=28" media="screen">
-<link rel="stylesheet" href="funded-workspace.css?v=29">
+
 </head>
 <body class="portal">
 <p id="loading" role="status">Opening your dashboard…</p>
@@ -28,7 +29,7 @@
 <div class="desk-top">
   <div class="desk-bar">
     <button id="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation" data-icon="menu"></button>
-    <a class="desk-brand" href="funded.html"><img src="fundedone-logo.png" width="2048" height="364" alt="FundedOne"></a>
+    <a class="desk-brand" href="funded.html"><img src="fo-brand-720.webp" width="2048" height="364" alt="FundedOne"></a>
     <div id="navigation" role="navigation" aria-label="Workspace">
       <a href="#overview" data-icon="grid" data-keywords="home dashboard">Overview</a>
       <div class="nav-group">

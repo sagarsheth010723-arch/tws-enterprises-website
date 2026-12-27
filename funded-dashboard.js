@@ -982,10 +982,19 @@ async function start() {
     live=session; uid=session.auth.currentUser.uid;
     const [p,b]=await Promise.all([live.fs.getDoc(ref('users')),live.fs.getDoc(ref('bankDetails'))]);
     profile=p.data()||{};bank=b.data()||{};
+    // Several collections can publish initial snapshots during the same frame.
+    let overviewFrame = 0;
+    function scheduleOverview() {
+      if (overviewFrame) return;
+      overviewFrame = requestAnimationFrame(() => {
+        overviewFrame = 0;
+        updateOverview();
+      });
+    }
     const watch=(name,callback)=>live.fs.onSnapshot(live.fs.query(live.fs.collection(live.db,name),live.fs.where('uid','==',uid)),snap=>{
       callback(snap.docs.map(d=>({id:d.id,...d.data()})));liveLoaded.add(name);
       if(!byId('workspace').hidden){
-        updateOverview();
+        scheduleOverview();
         if (page === 'payment' && name === 'orders') drawPayment();
         else if (page === 'accounts' && ['tradingAccounts','orders'].includes(name)) renderScreen();
         else if (['analytics','calendar','settlement'].includes(page) && name === 'settlements') renderScreen();

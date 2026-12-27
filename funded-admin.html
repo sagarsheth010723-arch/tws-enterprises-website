@@ -3,13 +3,19 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Administration | FundedOne</title>
-<link rel="stylesheet" href="funded-admin.css?v=15">
-<script defer src="funded-session.js?v=22"></script><script defer src="funded-pricing.js?v=24"></script><script defer src="funded-admin.js?v=24"></script>
-<link rel="stylesheet" href="funded-studio.css?v=15"><script defer src="funded-studio.js?v=22"></script></head>
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+
+<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js">
+<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js">
+<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js">
+<link rel="stylesheet" href="fo-admin.css?v=85a462e4c1">
+<script defer src="funded-session.js?v=c3acacfe98"></script><script defer src="funded-pricing.js?v=24"></script><script defer src="funded-admin.js?v=24"></script>
+<script defer src="funded-studio.js?v=22"></script></head>
 <body>
 <main id="gate" class="gate">
   <div class="login-card">
-    <img src="fundedone-logo.png" alt="FundedOne" width="2048" height="364">
+    <img src="fo-brand-720.webp" alt="FundedOne" width="2048" height="364">
     <h1>Admin sign in</h1><p>Use your authorised FundedOne administrator account.</p>
     <p id="gate-status" role="status">Connecting to Firebase…</p>
     <form id="login-form">
@@ -28,7 +34,7 @@
 </main>
 <div class="shell" id="workspace" hidden>
   <aside id="sidebar">
-    <a class="brand" href="funded.html"><img src="fundedone-logo.png" alt="FundedOne" width="2048" height="364"></a>
+    <a class="brand" href="funded.html"><img src="fo-brand-720.webp" alt="FundedOne" width="2048" height="364"></a>
     <div class="role">Administration</div>
     <nav aria-label="Administration">
       <button data-page="overview">Overview</button>

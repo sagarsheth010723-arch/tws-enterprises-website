@@ -92,6 +92,20 @@ el('logout').onclick=async()=>{
   try{await sdk.signOut(auth)}
   catch{statusText.textContent='Logout failed. Try again.'}
 };
+// Start the public API while the trader is signing in. The authenticated
+// status check on the destination page is still the source of truth.
+function prepareProfileService() {
+  const key = 'fo-profile-warmup';
+  try {
+    const last = Number(sessionStorage.getItem(key));
+    if (Date.now() - last < 600000) return;
+    sessionStorage.setItem(key, String(Date.now()));
+  } catch {}
+  fetch('https://fundedone-payment-backend.onrender.com/health', {
+    credentials:'omit', cache:'no-store', priority:'low', keepalive:true
+  }).catch(() => {});
+}
+
 async function init(){
   pending(true);
   if(!visitor.configured){
@@ -100,8 +114,9 @@ async function init(){
     for(const input of form.querySelectorAll('input,button'))input.disabled=true;
     return;
   }
+  prepareProfileService();
   try{
-    const session = await visitor.connect();
+    const session = await visitor.connect({authOnly:true});
     auth = session.auth;
     sdk = session.sdk;
     sdk.onAuthStateChanged(auth,async user=>{
@@ -114,3 +129,24 @@ async function init(){
   }
 }
 init();
+
+for (const tab of document.querySelectorAll('.auth-tabs a')) {
+  if (tab.pathname === location.pathname) {
+    tab.setAttribute('aria-current','page');
+    tab.removeAttribute('href');
+  } else if (visitor.plan) {
+    tab.search = '?plan=' + visitor.plan + offerQuery;
+  }
+}
+if (visitor.plan && typeof FundedPlans !== 'undefined') {
+  const visual = document.querySelector('.visual');
+  visual.classList.add('fo-preview');
+  visual.replaceChildren(FundedPlans.front(visitor.plan));
+  document.querySelector('header a:last-child').href = offerQuery ? FundedOffer.linkFor(visitor.plan) : 'funded.html?plan=' + visitor.plan + '#accounts';
+}
+const brandImage = document.querySelector('.foBrand img');
+function usePngLogo(){
+  brandImage.parentElement.querySelector('source')?.remove();
+}
+brandImage.addEventListener('error',usePngLogo,{once:true});
+if(brandImage.complete && !brandImage.naturalWidth) usePngLogo();

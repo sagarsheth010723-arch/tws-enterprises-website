@@ -4,13 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trader setup | FundedOne</title>
-<link rel="stylesheet" href="funded-onboarding.css?v=28">
-<script defer src="funded-session.js?v=25"></script>
-<script defer src="funded-onboarding.js?v=28"></script>
-<link rel="stylesheet" href="funded-finish.css?v=28" media="screen">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fundedone-payment-backend.onrender.com" crossorigin>
+<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js">
+<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js">
+<link rel="stylesheet" href="fo-onboarding.css?v=0e920b1726">
+<script defer src="funded-session.js?v=c3acacfe98"></script>
+<script defer src="funded-onboarding.js?v=c5ae8e3d07"></script>
+
 </head>
 <body class="trader-setup">
-<header><img src="fundedone-logo.png" alt="FundedOne" width="162"><button id="logout" disabled>Sign out</button></header>
+<header><img src="fo-brand-720.webp" alt="FundedOne" width="162"><button id="logout" disabled>Sign out</button></header>
 <main>
 <aside><small>TRADER SETUP</small><h1>Welcome to<br><span>FundedOne.</span></h1>
 <ol><li>Contact details</li><li>Trading profile</li><li>Goals & risk</li><li>Agreements</li></ol>

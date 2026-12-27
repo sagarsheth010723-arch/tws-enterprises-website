@@ -1,16 +1,32 @@
 const scope = self.registration.scope
-const cacheName = 'tws-v55-trader-dashboard-' + scope
+const cacheName = 'tws-v56-speed-' + scope
 const core = [
-  'index.html', 'ask-one.html', 'ask-one-page.css', 'config.js', 'app.js?v=one-chat', 'studio.js?v=final', 'hero-v51.js?v=final',
-  'style.css?v=quotes', 'studio.css?v=20', 'edition20.css', 'content23.css',
-  'site42.css', 'site43.css', 'site45.css', 'site47.css', 'site48.css?v=notice',
-  'sessions21.css?v=44', 'craft49.css', 'site51.css?v=one-chat', 'menu-final.css', 'fundedone-logo.svg',
-  'land.js', 'site48.js?v=notice', 'tws-logo.webp'
+  'index.html',
+  'ask-one.html',
+  'tws-brand-530.webp',
+  'fo-brand-720.webp',
+  'tws-base.css?v=68278a314c',
+  'config.js',
+  'app.js?v=733cc8e596',
+  'studio.js?v=ea5401f220',
+  'releases.js?v=20',
+  'edition20.js',
+  'sessions21.css?v=44',
+  'content23.css',
+  'tws-layout.css?v=d5e222ca82',
+  'site43.js',
+  'tws-navigation.css?v=3f81b5cc29',
+  'site48.js?v=notice',
+  'craft49.js',
+  'hero-v51.js?v=final',
+  'tws-assistant.css?v=07331aff3e',
+  'ask-one-workspace.js?v=browser-history'
 ]
 
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(cacheName)
-  await cache.addAll(core.map(path => new Request(new URL(path, scope), {cache: 'reload'})))
+  // Reuse fresh browser responses from the page that registered this worker.
+  await cache.addAll(core.map(path => new URL(path, scope).href))
   await self.skipWaiting()
 })()))
 
@@ -19,40 +35,47 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
   await Promise.all(names
     .filter(name => name !== cacheName && /^tws-v\d+-/.test(name) && name.endsWith('-' + scope))
     .map(name => caches.delete(name)))
+  if (self.registration.navigationPreload) {
+    await self.registration.navigationPreload.enable().catch(() => {})
+  }
   await self.clients.claim()
 })()))
-
-function cacheablePath(path) {
-  return /\.(?:html|js|css|png|webp|svg|jpe?g|woff2|json|webmanifest)$/.test(path)
-}
 
 self.addEventListener('fetch', event => {
   const {request} = event
   const url = new URL(request.url)
   if (request.method !== 'GET' || !url.href.startsWith(scope) ||
-      request.headers.has('range')) return
+      request.headers.has('range') || request.headers.has('authorization') ||
+      request.cache === 'no-store') return
 
-  const siteRoot = new URL(scope)
-  const route = url.pathname.slice(siteRoot.pathname.length)
-  if (route && !cacheablePath(route)) return
-  const key = new URL(url.href)
+  const route = url.pathname.slice(new URL(scope).pathname.length)
+  const asset = /\.(?:js|css|png|webp|svg|jpe?g|woff2|webmanifest)$/.test(route)
+  const page = !route || /^[\w-]+\.html$/.test(route)
+  if (!asset && !page) return
+  const key = new URL(url)
   if (!route) key.pathname += 'index.html'
+  // Cache only the public HTML shell. Query parameters belong to the client.
+  if (page) key.search = ''
   const versioned = url.searchParams.has('v') && /\.(?:css|js)$/.test(route)
+  const saved = () => caches.match(key, {cacheName}).catch(() => undefined)
 
   event.respondWith((async () => {
-    const cache = await caches.open(cacheName)
-    if (versioned) {
-      const saved = await cache.match(key)
-      if (saved) return saved
+    if (versioned && request.cache === 'default') {
+      const hit = await saved()
+      if (hit) return hit
     }
     let response
     try {
-      response = await fetch(request)
+      const preload = request.mode === 'navigate' && event.preloadResponse && await event.preloadResponse.catch(() => undefined)
+      response = preload || await fetch(request)
     } catch {
-      return await cache.match(key) || Response.error()
+      return await saved() || Response.error()
     }
-    if (response.ok && response.type === 'basic') {
-      await cache.put(key, response.clone()).catch(() => {})
+    if (response.ok && response.type === 'basic' && !response.redirected &&
+        !/private|no-store/i.test(response.headers.get('Cache-Control') || '')) {
+      // Deliver the body immediately. A slow disk must not block rendering.
+      const copy = response.clone()
+      event.waitUntil(caches.open(cacheName).then(cache => cache.put(key, copy)).catch(() => {}))
     }
     return response
   })())

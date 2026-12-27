@@ -260,7 +260,7 @@ form.onsubmit = async event => {
   }
 };
 async function start() {
-  session = await visitor.connect();
+  session = await visitor.connect({authOnly:true});
   await session.auth.authStateReady();
   user = session.auth.currentUser;
   const login = () => location.replace('funded-login.html'+location.search);
