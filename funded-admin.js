@@ -87,8 +87,8 @@ function orderActions(parent,row) {
     button(action,'Reject',el=>update('orders',row,{status:'rejected'},d=>d.status==='pending',el),'reject');
   }
   if(['pending','approved'].includes(row.status) && row.depositStatus!=='received') {
-    button(action,'Confirm deposit received',el=>{
-      if(!confirm('Confirm that the deposit has actually been received and verified for this order?')) return;
+    button(action,'Confirm payment received',el=>{
+      if(!confirm('Confirm that the payment has actually been received and verified for this order?')) return;
       return update('orders',row,{depositStatus:'received'},d=>['pending','approved'].includes(d.status)&&d.depositStatus!=='received',el);
     });
   }
@@ -101,13 +101,13 @@ function orderActions(parent,row) {
 }
 function drawOrders(parent,limit) {
   const rows=sortDate(records.orders).filter(matches).slice(0,limit || records.orders.length);
-  grid(parent,['Trader / order','Allocation','Deposit','Status','Submitted','Actions'],rows,(row,cell)=>{
+  grid(parent,['Trader / order','Allocation','Fee','Status','Submitted','Actions'],rows,(row,cell)=>{
     const t=cell(); traderCell(t,row.uid); node(t,'small',row.id,'muted');
     node(cell(),'div',currency(row.amount));
     const dep = cell();
     const applied = FundedOffer.forOrder(row);
-    const invalid = row.id.startsWith(FundedOffer.prefix) && !applied;
-    node(dep,'div',invalid ? 'Offer expired' : currency(FundedOffer.price(row.amount, applied).total));
+    const invalid = FundedOffer.promotional(row.id) && !applied;
+    node(dep,'div',invalid ? 'Offer expired' : currency(FundedOffer.price(row.amount, applied, row).total));
     if (applied) node(dep,'small','30% off applied','muted');
     badge(dep,row.depositStatus||'unconfirmed');
     badge(cell(),row.status);
@@ -252,7 +252,7 @@ function render() {
     const p=panel('Recent purchase requests','Use the green tick to approve a pending order.');button(p.heading,'View all',()=>go('orders'));drawOrders(p.root,6);
     const shortcuts=node(panel('Quick actions').root,'div','','shortcuts');button(shortcuts,'Review traders →',()=>go('clients'));button(shortcuts,'Review refunds →',()=>go('refund'));button(shortcuts,'Weekly settlements →',()=>go('settlements'));return;
   }
-  if(page==='orders')listPanel(titles[page],'Approval updates the trader’s status immediately. Verify actual deposits separately before assigning credentials.',parent=>drawOrders(parent));
+  if(page==='orders')listPanel(titles[page],'Approval updates the trader’s status immediately. Verify actual payments separately before assigning credentials.',parent=>drawOrders(parent));
   else if(page==='accounts')listPanel(titles[page],'Suspending portal access hides credentials in the trader screen. Broker-side trading permissions require manual action in MT5.',drawAccounts);
   else if(page==='clients')listPanel(titles[page],'Open an individual trader’s profile or payout details.',drawClients);
   else if(page==='settlements'){

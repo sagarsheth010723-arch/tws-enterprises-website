@@ -43,8 +43,8 @@
       const discounted = active || !!FundedOffer.openRequest(orders, amount);
       const due = money(FundedOffer.price(amount, discounted).total);
       button.setAttribute('aria-pressed', String(amount === selected));
-      button.setAttribute('aria-label', money(amount) + ' account, ' + due + ' deposit');
-      label.textContent = due + ' deposit';
+      button.setAttribute('aria-label', money(amount) + ' account, ' + due + ' fee');
+      label.textContent = due + ' fee';
     }
     // Keep the current selection on reload and when switching between auth pages.
     if (location.protocol !== 'file:') history.replaceState(null,'',FundedOffer.linkFor(selected));
@@ -52,6 +52,7 @@
     el('ticket').hidden = el('savingLine').hidden = !applied;
     el('deadline').textContent = current ? 'Applied at submission' : 'Through 1 Jan 2027 · IST';
     el('allocation').textContent = money(selected);
+    el('feeLabel').textContent = 'One-time fee (' + FundedOffer.percent(selected) + '%)';
     el('deposit').textContent = money(price.deposit);
     el('discount').textContent = '−' + money(price.discount);
     el('total').textContent = money(price.total);

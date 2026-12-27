@@ -48,7 +48,7 @@ function createFundedGateway({session, currentOrder}) {
     return user?.uid === paymentTester && user.emailVerified && order?.uid === user.uid &&
       order.status === 'approved' && order.accepted === true && order.depositStatus !== 'received' &&
       visitor.amounts.includes(order.amount) &&
-      (!order.id.startsWith(FundedOffer.prefix) || FundedOffer.forOrder(order));
+      (!FundedOffer.promotional(order.id) || FundedOffer.forOrder(order));
   }
 
   function drawTest(order) {
@@ -87,13 +87,13 @@ function createFundedGateway({session, currentOrder}) {
         result = await paymentAPI('verify', order.id, state.pendingResponse);
       }
       const applied = FundedOffer.forOrder(order);
-      const expected = FundedOffer.price(order.amount, applied).total;
+      const expected = FundedOffer.price(order.amount, applied, order).total;
       if (!/^rzp_test_[a-zA-Z0-9]+$/.test(result.key) ||
           !/^order_[a-zA-Z0-9]+$/.test(result.order_id) ||
           !Number.isSafeInteger(result.amount) || result.amount <= 0 ||
           result.currency !== 'INR' || !Number.isFinite(result.usdInr) ||
           (result.discountPercent ?? 0) !== (applied ? 30 : 0) ||
-          result.amount !== expected * Math.round(result.usdInr * 100) ||
+          result.amount !== Math.round(Math.round(expected * 100) * Math.round(result.usdInr * 100) / 100) ||
           (state.quote && (state.quote.order_id !== result.order_id || state.quote.amount !== result.amount))) {
         throw new Error('Unable to confirm the test amount.');
       }
@@ -102,7 +102,7 @@ function createFundedGateway({session, currentOrder}) {
         state.quote = result;
         state.captured = true;
         state.phase = 'success';
-        state.message = 'Test payment verified. Your actual deposit still needs confirmation.';
+        state.message = 'Test payment verified. Your actual payment still needs confirmation.';
       } else if (result.status === 'created' && path !== 'verify' && !state.pendingResponse && !state.captured) {
         await loadRazorpay();
         state.quote = result;
@@ -153,7 +153,7 @@ function createFundedGateway({session, currentOrder}) {
       const gateway = new window.Razorpay({
         key: quote.key, order_id: quote.order_id, amount: quote.amount, currency: 'INR',
         name: 'FundedOne TEST',
-        description: quote.discountPercent === 30 ? 'Test deposit · 30% off applied' : 'Simulated deposit only',
+        description: quote.discountPercent === 30 ? 'Test payment · 30% off applied' : 'Simulated payment only',
         theme: {color: '#066643'},
         handler(response) {
           if (settled) return;

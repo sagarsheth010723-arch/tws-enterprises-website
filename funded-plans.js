@@ -9,9 +9,10 @@ const FundedPlans = (() => {
   const money = amount => dollars.format(amount);
   const motionOff = () => reduced.matches || document.documentElement.hasAttribute('data-paused');
 
-  function figures(amount) {
+  function figures(amount, order) {
     return [
-      ['Security deposit', '10%', amount / 10],
+      FundedOffer.legacy(order) ? ['Original deposit', '10%', amount / 10] :
+        ['One-time fee', FundedOffer.percent(amount) + '%', FundedOffer.price(amount, false).deposit],
       ['Daily risk limit', '5%', amount / 20],
       ['Overall loss limit', '20%', amount / 5]
     ];
@@ -47,9 +48,9 @@ const FundedPlans = (() => {
     return face;
   }
 
-  function metrics(amount) {
+  function metrics(amount, order) {
     const list = element('span', 'fo-metrics');
-    for (const [label, percent, value] of figures(amount)) {
+    for (const [label, percent, value] of figures(amount, order)) {
       const row = element('span', 'fo-limit');
       const caption = element('span', 'fo-label', label + ' ');
       caption.append(element('span', 'fo-percent', percent));

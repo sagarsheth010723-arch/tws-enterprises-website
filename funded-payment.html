@@ -9,12 +9,13 @@
   <link rel="stylesheet" href="funded-plans.css?v=19">
   <link rel="stylesheet" href="funded-experience.css?v=20">
   <link rel="stylesheet" href="funded-payment.css?v=20">
-  <script defer src="funded-session.js?v=15"></script>
-  <script defer src="funded-pricing.js?v=20"></script>
-  <script defer src="funded-experience.js?v=20"></script>
-  <script defer src="funded-plans.js?v=19"></script>
-  <script defer src="funded-gateway.js?v=20"></script>
-  <script defer src="funded-payment.js?v=20"></script>
+  <script defer src="funded-session.js?v=21"></script>
+  <script defer src="funded-pricing.js?v=21"></script>
+  <script defer src="funded-experience.js?v=21"></script>
+  <script defer src="funded-plans.js?v=21"></script>
+  <script defer src="funded-gateway.js?v=21"></script>
+  <script defer src="funded-payment.js?v=21"></script>
+<script defer src="funded-currency.js?v=21"></script>
 </head>
 <body>
   <header>
@@ -41,7 +42,7 @@
       </div>
       <div aria-live="polite" aria-atomic="true" id="bill">
         <div><span>Account size</span><strong id="allocation"></strong></div>
-        <div><span>Security deposit (10%)</span><strong id="deposit"></strong></div>
+        <div><span id="feeLabel">One-time fee</span><strong id="deposit"></strong></div>
         <div class="saving" id="savingLine"><span>New Year discount</span><strong id="discount"></strong></div>
         <div class="total"><span>Amount due</span><strong id="total"></strong></div>
       </div>
@@ -52,7 +53,7 @@
       </div>
       <div id="gateway" hidden>
         <div class="gateway-heading"><h3>Razorpay</h3><span>Test mode</span></div>
-        <p>Simulated payments only. Account activation requires a confirmed deposit.</p>
+        <p>Simulated payments only. Account activation requires a confirmed payment.</p>
         <div id="quote" hidden>
           <span>Test amount in INR</span><strong id="inr"></strong><span id="rate"></span>
         </div>

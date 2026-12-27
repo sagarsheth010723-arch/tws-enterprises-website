@@ -5,7 +5,7 @@ const payout = byId('payout');
 const {money, amounts} = visitor;
 const titles = {
   analytics:'Analytics', history:'Trade history', calendar:'P&L calendar', settlement:'Weekly settlement',
-  withdraw:'Withdrawals', deposit:'Deposit & refund', transactions:'Transactions', docs:'Documents',
+  withdraw:'Withdrawals', deposit:'Fees & refunds', transactions:'Transactions', docs:'Documents',
   rules:'Rule monitor',cert:'Certificates',kyc:'Verification',settings:'Settings',help:'Help & tickets',alerts:'Notifications',
   overview:'Overview', plans:'Buy Account', payment:'Payments', accounts:'Trading account',
   profile:'My Profile', bank:'Bank & UPI', checkout:'Account details', review:'Review order'
@@ -151,11 +151,11 @@ function updateOverview() {
     const deposit = order.depositStatus === 'received' ? 'Received' : 'Unconfirmed';
     const date = order.createdAt?.toDate().toLocaleString() || 'Pending';
     const applied = FundedOffer.forOrder(order);
-    const invalid = order.id.startsWith(FundedOffer.prefix) && !applied;
-    const price = money(FundedOffer.price(order.amount, applied).total) + ' deposit' + (applied ? ' · 30% off' : '');
+    const invalid = FundedOffer.promotional(order.id) && !applied;
+    const price = money(FundedOffer.price(order.amount, applied, order).total) + ' fee' + (applied ? ' · 30% off' : '');
     add(details, 'span', invalid ? 'Offer expired' : price + ' · ' + deposit + ' · ' + date);
     if (order.status === 'approved') add(details, 'p', 'MT5 credentials will appear here when assigned.');
-    const link = add(row, 'a', eligible(order) ? 'Pay deposit (test) →' : 'View payment →');
+    const link = add(row, 'a', eligible(order) ? 'Pay fee (test) →' : 'View payment →');
     link.className = 'action';
     link.href = paymentLink(order.id);
   }
@@ -172,7 +172,7 @@ function paymentLink(id) {
 }
 
 function purchaseState(order) {
-  if (order.id.startsWith(FundedOffer.prefix) && !FundedOffer.forOrder(order)) {
+  if (FundedOffer.promotional(order.id) && !FundedOffer.forOrder(order)) {
     return ['expired', 'Offer unavailable', 'This request missed the offer deadline. Choose a new plan to review current pricing.'];
   }
   if (order.status === 'rejected') {
@@ -180,12 +180,12 @@ function purchaseState(order) {
   }
   if (order.depositStatus === 'received') {
     const note = order.status === 'approved'
-      ? 'Your deposit is confirmed. Check Account & MT5 for your account details.'
-      : 'Your deposit is confirmed. Your account request is still under review.';
-    return ['received', 'Deposit received', note];
+      ? 'Your payment is confirmed. Check Account & MT5 for your account details.'
+      : 'Your payment is confirmed. Your account request is still under review.';
+    return ['received', 'Payment received', note];
   }
   if (order.status === 'approved') {
-    return ['approved', 'Request approved', 'The team will confirm your deposit separately.'];
+    return ['approved', 'Request approved', 'The team will confirm your payment separately.'];
   }
   return ['pending', 'Awaiting approval', 'Your request is with the team. This page updates when the review is complete.'];
 }
@@ -251,7 +251,7 @@ function drawPayment() {
   const received = order.depositStatus === 'received';
   const steps = [...track.children];
   steps[1].textContent = declined ? 'Declined' : approved ? 'Approved' : 'In review';
-  steps[2].textContent = received ? 'Received' : 'Deposit';
+  steps[2].textContent = received ? 'Received' : 'Fee';
   const complete = [true, approved, received];
   steps.forEach((step, i) => {
     step.classList.toggle('cleared', complete[i]);
@@ -261,7 +261,7 @@ function drawPayment() {
   });
   if (status === 'expired') add(state, 'a', 'Choose a new plan →').href = '#plans';
   if (status === 'rejected') add(state, 'a', 'Contact support →').href = '#help';
-  if (status === 'approved' && !eligible(order)) add(state, 'a', 'Ask about your deposit →').href = '#help';
+  if (status === 'approved' && !eligible(order)) add(state, 'a', 'Ask about your payment →').href = '#help';
   if (status === 'received') add(state, 'a', 'Account & MT5 →').href = '#accounts';
   if (eligible(order)) drawTest(order);
 }
@@ -273,7 +273,7 @@ byId('orderSelect').onchange = event => {
 function summary(amount, order) {
   const chosen = byId('chosen');
   const applied = order ? FundedOffer.forOrder(order) : FundedOffer.active();
-  const {discount, total} = FundedOffer.price(amount, applied);
+  const {discount, total} = FundedOffer.price(amount, applied, order);
   byId('appliedPrice').hidden = !applied;
   byId('savedUsd').textContent = '−' + money(discount);
   byId('netUsd').textContent = money(total);
@@ -283,7 +283,7 @@ function summary(amount, order) {
   if (chosen.dataset.amount !== String(amount)) {
     chosen.dataset.amount = amount;
     chosen.replaceChildren(FundedPlans.front(amount));
-    byId('limits').replaceChildren(FundedPlans.metrics(amount));
+    byId('limits').replaceChildren(FundedPlans.metrics(amount, order));
   }
   byId('changePlan').hidden = page === 'payment';
 }
@@ -504,9 +504,8 @@ byId('accept').onsubmit = async event => {
   button.textContent = 'Submitting…';
   try {
     const collection = live.fs.collection(live.db, 'orders');
-    const order = reviewedOffer
-      ? ref('orders', FundedOffer.prefix + live.fs.doc(collection).id)
-      : live.fs.doc(collection);
+    const prefix = reviewedOffer ? FundedOffer.prefix : 'F2_';
+    const order = ref('orders', prefix + live.fs.doc(collection).id);
     await live.fs.setDoc(order, {
       uid, amount, status: 'pending', accepted: true, createdAt: live.fs.serverTimestamp()
     });
@@ -903,7 +902,7 @@ function accounts(a){
   if(mode==='new')return '<article><h2>No active account</h2><p>Choose your allocation to start.</p>'+link('plans','Buy Account')+'</article>';
   return `<article><div class="row"><h2>${a.account} · MT5</h2><b>${a.locked?'Locked':'Active'}</b></div>
   <p>Sample account · One account per trader · No fixed expiry</p>
-  ${table(['Milestone','Details'],[['Allocation',money(a.capital)],['Deposit',money(a.capital/10)],['Purchased & activated',a.fresh?'22 Dec 2026':'01 Dec 2026'],['First trade',a.fresh?'Awaiting trade':'01 Dec 2026'],['Account status',a.locked?'Locked on 22 Dec · Overall drawdown reached':'Active'],['KYC','Simulated approval'],['Profit share','100% of eligible net profit']])}
+  ${table(['Milestone','Details'],[['Allocation',money(a.capital)],['Fee',money(a.capital/10)],['Purchased & activated',a.fresh?'22 Dec 2026':'01 Dec 2026'],['First trade',a.fresh?'Awaiting trade':'01 Dec 2026'],['Account status',a.locked?'Locked on 22 Dec · Overall drawdown reached':'Active'],['KYC','Simulated approval'],['Profit share','100% of eligible net profit']])}
   <p>${a.locked?'Trading is suspended. Review the breach before requesting a reset.':'Only one trading account is allowed. Review eligibility before requesting any change.'}</p>
   <div class="buttons">${link('rules','Rule monitor')}<a href="funded-policies.html#changes" target="_blank">Reset, upgrade & downgrade rules ↗</a></div></article>
   <article><h2>Account changes</h2><p>Requests require team review. The preview creates a local ticket.</p><div class="buttons">
@@ -977,12 +976,12 @@ function refreshLiveRecords(){
   if(page==='withdraw')requestRows(root,['withdrawal']);
   if(page==='help')requestRows(root,['support']);
   if(page==='deposit'||page==='transactions'||page==='alerts'){
-    add(root,'h3',page==='alerts'?'Account updates':'Purchase & deposit records');
+    add(root,'h3',page==='alerts'?'Account updates':'Purchase & fee records');
     if(!liveLoaded.has('orders'))add(root,'p','Loading purchase requests…');
     else if(!orders.length)add(root,'p','No purchase requests yet.');
     for(const row of orders){
       const item=add(root,'div','');item.className='live-record';
-      add(item,'strong',money(row.amount)+' account');add(item,'span',(row.status||'pending')+' · Deposit '+(row.depositStatus==='received'?'received':'unconfirmed'));
+      add(item,'strong',money(row.amount)+' account');add(item,'span',(row.status||'pending')+' · Payment '+(row.depositStatus==='received'?'received':'unconfirmed'));
       if(row.status==='approved')add(item,'p','Your purchase request has been approved.');
       add(item, 'a', 'View payment →').href = paymentLink(row.id);
     }
@@ -1036,7 +1035,7 @@ function renderScreen(){
   const available=Math.max(0,a.balance-a.capital);
   const eligible=!isNew&&a.fresh;
   const items=[['Account',a.account],['Period','21 – 22 Dec 2026'],['Opening balance',money(a.balance-a.weekly)],['Realised P&L',pnl(a.weekly)],['Floating P&L',pnl(a.floating)],['Closing balance',money(a.balance)],['Profit above allocation',money(available)],['Review','Saturday, 26 Dec 2026']];
-  const events=isNew?[]:[['Deposit',money(a.capital/10),'Demo · Recorded'],...(request?[['Withdrawal',money(request),'Demo · Under review']]:[])];
+  const events=isNew?[]:[['Fee',money(a.capital/10),'Demo · Recorded'],...(request?[['Withdrawal',money(request),'Demo · Under review']]:[])];
   const notices=isNew?['Complete your profile to get started.']:[
     mtStatus(a),
     a.locked?'Trading locked · Overall drawdown threshold reached.':'Trading account activated · '+a.account,

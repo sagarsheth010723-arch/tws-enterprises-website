@@ -55,6 +55,7 @@ article{width:min(100%,480px)}.visual,.signup .visual{order:0;flex:none;width:14
 <link rel="stylesheet" href="funded-experience.css?v=20">
 <link rel="stylesheet" href="funded-portal.css?v=19">
 
+<script defer src="funded-currency.js?v=21"></script>
 </head>
 <body class="auth-page login">
 <header><a href="funded.html"><picture class="foBrand"><source type="image/svg+xml" srcset="fundedone-logo.svg"><img alt="FundedOne | Trade • Scale • Withdraw" src="fundedone-logo.png" width="1800" height="320" decoding="async"></picture></a><button type="button" data-mode aria-label="Switch theme">☀</button><a href="funded.html">← FundedOne</a></header>
@@ -79,10 +80,10 @@ article{width:min(100%,480px)}.visual,.signup .visual{order:0;flex:none;width:14
 <div id="profile" hidden><h1>Your profile</h1><p id="identity"></p><a href="funded.html#accounts">Explore account plans →</a><button id="logout" class="primary">Log out</button></div>
 <p id="status" role="status">Connecting…</p>
 <p class="switch"><a href="funded-policies.html#terms">Terms</a> · <a href="funded-policies.html#privacy">Privacy policy</a></p></article></main>
-<script src="funded-session.js?v=14"></script>
-<script src="funded-pricing.js?v=20"></script>
-<script src="funded-auth.js?v=20"></script>
-<script src="funded-plans.js?v=19"></script>
+<script src="funded-session.js?v=21"></script>
+<script src="funded-pricing.js?v=21"></script>
+<script src="funded-auth.js?v=21"></script>
+<script src="funded-plans.js?v=21"></script>
 <script>
 for (const tab of document.querySelectorAll('.auth-tabs a')) {
   if (tab.pathname === location.pathname) {
@@ -105,6 +106,6 @@ function usePngLogo(){
 brandImage.addEventListener('error',usePngLogo,{once:true});
 if(brandImage.complete && !brandImage.naturalWidth) usePngLogo();
 </script>
-<script src="funded-experience.js?v=20"></script>
+<script src="funded-experience.js?v=21"></script>
 </body>
 </html>

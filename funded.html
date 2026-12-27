@@ -13,6 +13,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <link rel="stylesheet" href="funded-plans.css?v=19">
 <link rel="stylesheet" href="funded-experience.css?v=20">
 <link rel="stylesheet" href="funded-home.css?v=20">
+<script defer src="funded-currency.js?v=21"></script>
 </head>
 <body class="landing">
 <a class="skip" href="#accounts">Skip to account plans</a>
@@ -52,7 +53,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
     </div>
     <div class="pick">
       <div id="quickSizes" role="group" aria-label="Preview an account size"></div>
-      <p aria-live="polite">Security deposit <b id="quickDeposit"></b></p>
+      <p aria-live="polite">One-time fee <b id="quickDeposit"></b></p>
     </div>
   </div>
 </div>
@@ -80,7 +81,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
     <summary>Compare all accounts</summary>
     <div class="table">
       <table>
-        <thead><tr><th>Size</th><th>Deposit (10%)</th><th>Daily risk (5%)</th><th>Overall limit (20%)</th><th>Account</th></tr></thead>
+        <thead><tr><th>Size</th><th>One-time fee</th><th>Daily risk (5%)</th><th>Overall limit (20%)</th><th>Account</th></tr></thead>
         <tbody id="comparison"></tbody>
       </table>
     </div>
@@ -93,7 +94,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <div class="kicker">How it works</div>
 <h2>From signup to settlement</h2>
 <div class="steps">
-<div><h3>Choose a plan</h3><p>Compare the deposit and loss limits. Ask the team for the agreement and check which instruments are available to you.</p></div>
+<div><h3>Choose a plan</h3><p>Compare the fee and loss limits. Ask the team for the agreement and check which instruments are available to you.</p></div>
 <div><h3>Review the rules</h3><p>Complete payment and mandatory KYC verification. Once activated, monitor open positions and close intraday trades before the cut-off.</p></div>
 <div><h3>Review your statement</h3><p>Check weekly gains, losses and charges. Request eligible payouts on Saturday, subject to trade review.</p></div>
 </div>
@@ -111,7 +112,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <div><b>5 minutes</b>Minimum initial hold</div><div><b>15 minutes</b>Minimum hold after same-instrument re-entry</div>
 <div><b>Market orders</b>For new positions</div><div><b>News trading</b>Allowed within limits</div>
 </div>
-<div class="rule-actions"><a class="more" href="funded-policies.html#rules">View the full rulebook →</a><a class="downloadRules" href="FundedOne-Trading-Rules-and-Terms.pdf" download>Download rules &amp; terms (PDF) ↓</a></div>
+<div class="rule-actions"><a class="more" href="funded-policies.html#rules">View the full rulebook →</a><a class="downloadRules" href="FundedOne-Trading-Rules-and-Terms.pdf" download>Previous deposit terms (PDF) ↓</a></div>
 </section>
 <section class="wrap" id="payouts">
 <div class="reward">
@@ -130,11 +131,11 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <input type="search" id="findFaq" placeholder="Search by keyword, e.g. re-entry" aria-label="Search frequently asked questions">
 <div class="filters" role="group" aria-label="FAQ topics"><button aria-pressed="true">All</button><button aria-pressed="false">Accounts</button><button aria-pressed="false">Trading</button><button aria-pressed="false">Payouts</button><button aria-pressed="false">Refunds</button></div>
 </div><div class="faq-list"><p id="noMatches" hidden>No matches in this topic. Try All or <a href="https://twsenterprises.in/contact.html">contact TWS →</a>.</p>
-<details data-group="Accounts"><summary>Which account sizes can I choose?</summary><p>Choose $5,000, $10,000, $25,000 or $40,000. The security deposit is 10% of the selected amount. <a href="#accounts">Compare plans →</a></p></details>
+<details data-group="Accounts"><summary>Which account sizes can I choose?</summary><p>Choose $5,000, $10,000, $25,000 or $40,000. The respective one-time fees are $175, $300, $500 and $400 before discounts. <a href="#accounts">Compare plans →</a></p></details>
 <details data-group="Accounts"><summary>Is there a challenge or profit target?</summary><p>There is no evaluation phase or profit target. Eligibility checks and acceptance of the written agreement come before activation.</p></details>
 <details data-group="Accounts"><summary>Does signing up give me MT5 access?</summary><p>Signup creates a website profile when enabled. TWS confirms trading access separately. Ask for the server, available instruments and session times at activation.</p></details>
-<details data-group="Accounts"><summary>Can I upgrade or reset my account?</summary><p>Ask support for an itemised quote. Earlier losses carry forward on upgrade. A reset or downgrade is available after overall lock. Both require a fresh deposit and reset prior losses.</p></details>
-<details data-group="Accounts"><summary>How do I use an offer?</summary><p>Open the <a data-offer href="funded-payment.html">payment page</a> and choose your account size. During a promotion, the discount is applied to the security deposit automatically. Submit your request before the deadline to keep the price through approval.</p></details>
+<details data-group="Accounts"><summary>Can I upgrade or reset my account?</summary><p>Ask support for an itemised quote. Earlier losses carry forward on upgrade. A reset or downgrade is available after overall lock. Both require a new fee and reset prior losses.</p></details>
+<details data-group="Accounts"><summary>How do I use an offer?</summary><p>Open the <a data-offer href="funded-payment.html">payment page</a> and choose your account size. During a promotion, the discount is applied to the one-time fee automatically. Submit your request before the deadline to keep the price through approval.</p></details>
 <details data-group="Trading"><summary>How is daily risk calculated?</summary><p>Use 5% of the start-of-day balance including the effect of realised and floating losses on equity. A $9,800 opening balance gives $490 of daily risk.</p></details>
 <details data-group="Trading"><summary>Can I trade during news releases?</summary><p>Yes, within the holding, session and risk limits. Spreads and slippage can increase during news.</p></details>
 <details data-group="Trading"><summary>Can I scalp or re-enter a trade?</summary><p>Scalping is prohibited. Hold the first trade for at least five minutes and hold any re-entry in the same instrument for at least 15 minutes. Early exits void profits, including automatic exits.</p></details>
@@ -142,23 +143,23 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <details data-group="Trading"><summary>Are bots or copy trading allowed?</summary><p>The draft rules prohibit automated execution, copy trading and account sharing. <a href="funded-policies.html#rules">Read trading rules →</a></p></details>
 <details data-group="Payouts"><summary>When can I request a withdrawal?</summary><p>Request any eligible amount on Saturday only. Approved withdrawals go to your verified bank account within 24–48 hours of the request, subject to compliance review.</p></details>
 <details data-group="Payouts"><summary>What does 100% profit share cover?</summary><p>Eligible realised net profits after charges, prior losses and trade review. The funded allocation is excluded.</p></details>
-<details data-group="Payouts"><summary>Can losses exceed my deposit?</summary><p>Yes. The 20% overall loss threshold is twice the 10% deposit. You must settle any loss above that threshold. Confirm how your deposit is applied before payment.</p></details>
+<details data-group="Payouts"><summary>Can losses exceed my fee?</summary><p>Yes. The 20% overall loss threshold is higher than the one-time fee. You must settle any loss above that threshold. Confirm how your fee is applied before payment.</p></details>
 <details data-group="Payouts"><summary>How do I dispute an adjustment?</summary><p>Contact TWS with the statement period and order IDs. Ask for an itemised explanation and the applicable rule.</p></details>
-<details data-group="Refunds"><summary>Can I cancel an unused account?</summary><p>Email from your registered address before any trade. Within seven calendar days of purchase, you get the full 10% deposit back. After that, the refund is 5% of initial capital. Executed trades end eligibility. <a href="funded-policies.html#refunds">Review refund conditions →</a></p></details>
+<details data-group="Refunds"><summary>Can I cancel an unused account?</summary><p>Email from your registered address before any trade. Within seven calendar days of purchase, you get the fee paid back. Confirm late refund terms with TWS before purchase. Executed trades end eligibility. <a href="funded-policies.html#refunds">Review refund conditions →</a></p></details>
 <details data-group="Refunds"><summary>What if I paid twice?</summary><p>Send the dates, amounts and masked transaction references to support for reconciliation. Keep your payment credentials private.</p></details>
 </div></section>
 <section class="wrap" id="policies">
-<div class="kicker">FundedOne · Drafts for review</div><h2>Programme policies</h2><a class="downloadRules" href="FundedOne-Trading-Rules-and-Terms.pdf" download>Download rules &amp; terms (PDF) ↓</a>
-<div class="docs"><a href="funded-policies.html#drawdown"><b>Risk limits</b><small>Daily risk, equity and account lock</small></a><a href="funded-policies.html#security"><b>Account security</b><small>Devices, login restrictions and review</small></a><a href="funded-policies.html#changes"><b>Account changes</b><small>Reset, upgrade and downgrade</small></a><a href="funded-policies.html#terms"><b>Terms &amp; Conditions</b><small>Access, account activation and changes</small></a><a href="funded-policies.html#rules"><b>Trading Rules</b><small>Orders, holding periods and restrictions</small></a><a href="funded-policies.html#payouts"><b>Payout Policy</b><small>Weekly review and profit sharing</small></a><a href="funded-policies.html#refunds"><b>Refund Policy</b><small>Cancellation, deposits and payment errors</small></a><a href="funded-policies.html#privacy"><b>Privacy Policy</b><small>Personal information and your choices</small></a><a href="funded-policies.html#risk"><b>Risk Disclosure</b><small>Loss exposure and execution risks</small></a></div>
+<div class="kicker">FundedOne · Drafts for review</div><h2>Programme policies</h2><a class="downloadRules" href="FundedOne-Trading-Rules-and-Terms.pdf" download>Previous deposit terms (PDF) ↓</a>
+<div class="docs"><a href="funded-policies.html#drawdown"><b>Risk limits</b><small>Daily risk, equity and account lock</small></a><a href="funded-policies.html#security"><b>Account security</b><small>Devices, login restrictions and review</small></a><a href="funded-policies.html#changes"><b>Account changes</b><small>Reset, upgrade and downgrade</small></a><a href="funded-policies.html#terms"><b>Terms &amp; Conditions</b><small>Access, account activation and changes</small></a><a href="funded-policies.html#rules"><b>Trading Rules</b><small>Orders, holding periods and restrictions</small></a><a href="funded-policies.html#payouts"><b>Payout Policy</b><small>Weekly review and profit sharing</small></a><a href="funded-policies.html#refunds"><b>Refund Policy</b><small>Cancellation, fees and payment errors</small></a><a href="funded-policies.html#privacy"><b>Privacy Policy</b><small>Personal information and your choices</small></a><a href="funded-policies.html#risk"><b>Risk Disclosure</b><small>Loss exposure and execution risks</small></a></div>
 </section>
 </main>
 <footer>
 <div class="wrap closing"><a href="#overview" aria-label="FundedOne home"><img alt="FundedOne" src="fundedone-logo.png" width="1800" height="320"></a><a class="btn" href="#accounts">Explore plans <span>↑</span></a></div>
-<div class="wrap"><a href="#policies">Programme policies ↑</a><a href="FundedOne-Trading-Rules-and-Terms.pdf" download>Download PDF ↓</a><a href="https://twsenterprises.in/">← TradeWithSaagar</a><a href="funded-policies.html#risk">Risk disclosure →</a><a href="https://twsenterprises.in/contact.html">Contact us →</a>
+<div class="wrap"><a href="#policies">Programme policies ↑</a><a href="FundedOne-Trading-Rules-and-Terms.pdf" download>Previous deposit terms (PDF) ↓</a><a href="https://twsenterprises.in/">← TradeWithSaagar</a><a href="funded-policies.html#risk">Risk disclosure →</a><a href="https://twsenterprises.in/contact.html">Contact us →</a>
 <small>TWS Enterprises · Programme preview. Trading involves substantial risk. Leverage can magnify losses and execution prices can move beyond loss thresholds. Returns are never guaranteed. Availability depends on eligibility, applicable permissions and the final written agreement.</small></div>
 </footer>
-<script src="funded-pricing.js?v=20"></script>
-<script src="funded-plans.js?v=19"></script>
+<script src="funded-pricing.js?v=21"></script>
+<script src="funded-plans.js?v=21"></script>
 <script>
 const byId = id => document.getElementById(id);
 const usd = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
@@ -541,6 +542,6 @@ if(brandImage.complete && !brandImage.naturalWidth) usePngLogo();
   };
   sync();
 })();
-</script><script src="funded-experience.js?v=20"></script>
+</script><script src="funded-experience.js?v=21"></script>
 </body>
 </html>

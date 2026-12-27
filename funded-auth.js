@@ -15,7 +15,7 @@ if (plan) {
   FundedOffer.bindExpiry(active => {
     const {total} = FundedOffer.price(plan, active);
     el('selection').textContent = visitor.money(plan) + ' account · ' + visitor.money(total) +
-      ' deposit' + (active ? ' · 30% off applied' : '');
+      ' one-time fee' + (active ? ' · 30% off applied' : '');
   });
   document.querySelector('#access .switch a').search = '?plan=' + plan + offerQuery;
 }
