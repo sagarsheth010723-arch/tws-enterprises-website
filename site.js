@@ -1,7 +1,7 @@
 const services = {
   portfolio: {
     name: 'Portfolio Management',
-    copy: 'Invest across equity, futures and mutual funds, including SIPs, over short, medium or long horizons.',
+    copy: 'Explore equity, futures and mutual funds, including SIPs, for your short, medium and long-term investment goals.',
     label: 'Minimum investment',
     value: '₹50 lakh',
     fields: {
@@ -32,6 +32,9 @@ const services = {
 };
 
 const icons = {
+  cube: '<path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10"/>',
+  pause: '<path d="M8 5v14m8-14v14" stroke-width="3"/>',
+  play: '<path d="M6 4v16l13-8Z" fill="currentColor"/>',
   phone: '<path d="M8 3H5q-2 0-2 2c0 8 8 16 16 16q2 0 2-2v-3l-5-2-2 2q-4-2-6-6l2-2z"/>',
   arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
   external: '<path d="M5 19 19 5M6 5h13v13"/>',
@@ -86,15 +89,14 @@ for (const office of tws.offices) {
 for (const [key, service] of Object.entries(services)) {
   get('#links').insertAdjacentHTML('beforeend', `<a href="#${key}">${service.name}</a>`);
   get('#cards').insertAdjacentHTML('beforeend', `
-    <a href="#${key}" class="service" aria-label="Enquire about ${service.name}">
+    <button class="service" type="button" data-service="${key}" aria-pressed="${key === 'portfolio'}">
       <span class="mark">${icon(key)}</span>
-      <h2>${service.name}</h2>
-      <p>${service.copy}</p>
-      <div class="minimum"><span>${service.label}</span><strong>${service.value}</strong></div>
-      <span class="enquire">Enquire now ${icon('arrow')}</span>
-    </a>`);
+      <span class="service-info"><strong>${service.name}</strong>
+        <span>${service.label === 'Scope' ? service.value : 'From ' + service.value}</span>
+      </span>
+      <span class="service-arrow">${icon('external')}</span>
+    </button>`);
 }
-
 function select(label, choices) {
   return `<label>${label}<select name="${label}" required>
     <option value="">Select an option</option>
@@ -199,6 +201,7 @@ function route() {
     return;
   }
   const closing = dialog.open;
+  const press = key === 'press';
   if (closing) {
     dialog.close();
     get('#content').replaceChildren();
@@ -210,11 +213,18 @@ function route() {
   for (const name of ['services', 'contact']) {
     get('#' + name + '-page').hidden = page !== name;
     const link = get('nav a[href="#' + name + '"]');
-    if (name === page) link.setAttribute('aria-current', 'page');
+    if (!press && name === page) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   document.title = (page === 'contact' ? 'Contact Us' : 'Services') + ' | TWS Enterprises';
-  if (!closing || changed) window.scrollTo(0, 0);
+  const pressLink = get('nav a[href="#press"]');
+  if (press) {
+    pressLink.setAttribute('aria-current','page');
+    get('#press').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  } else {
+    pressLink.removeAttribute('aria-current');
+    if (!closing || changed) window.scrollTo(0, 0);
+  }
 }
 window.addEventListener('hashchange', route);
 route();

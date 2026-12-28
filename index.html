@@ -16,6 +16,7 @@
         <a href="#services">Services</a>
         <a href="https://twsenterprises.in/company-profile.html">About TWS</a>
         <a href="https://twsenterprises.in/education.html">Education</a>
+        <a href="#press">Press Releases</a>
         <a href="#contact">Contact Us</a>
       </nav>
       <a class="button" data-call><i data-icon="phone"></i>Call us</a>
@@ -23,15 +24,34 @@
     </div>
   </header>
   <main id="services-page">
-    <div class="hero">
-      <div class="wrap">
-        <div class="eyebrow">TWS Enterprises</div>
-        <h1>How can we <em>help you?</em></h1>
-        <p>Compare services and minimum investment amounts, then send your questions to the team.</p>
+
+    <section class="showroom" aria-label="Explore our services">
+      <div class="waves" aria-hidden="true"><canvas></canvas></div>
+      <div class="wrap stage">
+        <div class="intro">
+          <div class="eyebrow">TWS Enterprises</div>
+          <div class="headline">
+            <h1>Portfolio <em>Management</em></h1>
+            <p>Explore equity, futures and mutual funds, including SIPs, for your short, medium and long-term investment goals.</p>
+          </div>
+          <div class="choices">
+            <a class="button" id="enquire" href="#portfolio">Enquire now <i data-icon="external"></i></a>
+            <button id="compare"><i data-icon="compare"></i> Compare services</button>
+          </div>
+        </div>
+        <div class="showcase">
+          <div class="orbit" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="float">
+            <img src="assets/portfolio0.webp" width="1080" height="886" alt="Portfolio allocation sculpture" fetchpriority="high">
+            <img src="assets/demat0.webp" width="1080" height="886" alt="Candlesticks with a protective shield" hidden>
+            <img src="assets/advisory0.webp" width="1080" height="886" alt="A magnifying glass examining a candlestick pattern" hidden>
+          </div>
+          <button class="view" title="Open interactive 3D model"><i data-icon="cube"></i> View in 3D</button>
+        </div>
       </div>
-    </div>
+      <div class="wrap grid" id="cards" aria-label="Select a service"></div>
+    </section>
     <div class="wrap service-body">
-      <div class="grid" id="cards"></div>
       <details class="comparison">
         <summary><i data-icon="compare"></i> Compare services <i data-icon="down"></i></summary>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Service comparison">
@@ -45,7 +65,37 @@
           </table>
         </div>
       </details>
-      <div class="help">
+
+      <section id="press" aria-labelledby="press-title">
+        <div class="press-nav">
+          <h2 id="press-title">Press <em>releases</em></h2>
+          <button id="pause" aria-label="Pause publisher logos"><i data-icon="pause"></i></button>
+        </div>
+        <div class="ticker">
+          <div class="track">
+            <a href="https://www.dailynewsaxis.com/business/tws-enterprises-private-limited-builds-on-tradewithsaagars-tradereducation" aria-label="Read the release on Daily News Axis" target="_blank" rel="noopener noreferrer" style="--x:0%;--y:0%"></a>
+            <a href="https://www.foundertimes.in/article/6ad87f2ae0fa5971507b7f7e" aria-label="Read the release on Founder Times" target="_blank" rel="noopener noreferrer" style="--x:50%;--y:0%"></a>
+            <a href="https://hindmirror.in/business/tws-enterprises-private-limited-builds-on-tradewithsaagars-tradereducation" aria-label="Read the release on Hind Mirror" target="_blank" rel="noopener noreferrer" style="--x:100%;--y:0%"></a>
+            <a href="https://tdinews.in/article/tws-enterprises-private-limited-builds-on-tradewithsaagars-tradereducation" aria-label="Read the release on TDI News" target="_blank" rel="noopener noreferrer" style="--x:0%;--y:50%"></a>
+            <a href="https://bharat-standard.com/article/tws-enterprises-private-limited-builds-on-tradewithsaagars-tradereducation" aria-label="Read the release on Bharat Standard" target="_blank" rel="noopener noreferrer" style="--x:50%;--y:50%"></a>
+            <a href="https://latestbharat.com/article/tws-enterprises-private-limited-builds-on-tradewithsaagars-tradereducation" aria-label="Read the release on Latest Bharat" target="_blank" rel="noopener noreferrer" style="--x:100%;--y:50%"></a>
+            <a href="https://www.theeconomicwires.com/article/tws-enterprises-private-limited-builds-on-tradewithsaagars-tradereducation" aria-label="Read the release on The Economic Wires" target="_blank" rel="noopener noreferrer" style="--x:0%;--y:100%"></a>
+            <a href="https://onebusinessindia.com/article/tws-enterprises-private-limited-builds-on-tradewithsaagars-tradereducation" aria-label="Read the release on One Business India" target="_blank" rel="noopener noreferrer" style="--x:50%;--y:100%"></a>
+            <a href="https://medium.com/@gupta30kartik/tws-enterprises-private-limited-builds-on-tradewithsaagars-trader-education-journey-790bc52a0323" aria-label="Read the release on Medium" target="_blank" rel="noopener noreferrer" style="--x:100%;--y:100%"></a>
+          </div>
+        </div>
+        <div class="story reveal">
+          <img src="assets/founder49.webp" width="480" height="420" loading="lazy" alt="Saagar Sheth at his desk">
+          <div>
+            <div class="eyebrow">Sponsored press release</div>
+            <h3>The TradeWithSaagar <em>education journey</em></h3>
+            <p>How TWS Enterprises built on TradeWithSaagar’s work in stock market education, trading discipline and risk awareness.</p>
+            <label>Read on <select id="publisher"><option value="https://www.dailynewsaxis.com/business/tws-enterprises-private-limited-builds-on-tradewithsaagars-tradereducation">Daily News Axis</option><option value="https://www.foundertimes.in/article/6ad87f2ae0fa5971507b7f7e">Founder Times</option><option value="https://hindmirror.in/business/tws-enterprises-private-limited-builds-on-tradewithsaagars-tradereducation">Hind Mirror</option><option value="https://tdinews.in/article/tws-enterprises-private-limited-builds-on-tradewithsaagars-tradereducation">TDI News</option><option value="https://bharat-standard.com/article/tws-enterprises-private-limited-builds-on-tradewithsaagars-tradereducation">Bharat Standard</option><option value="https://latestbharat.com/article/tws-enterprises-private-limited-builds-on-tradewithsaagars-tradereducation">Latest Bharat</option><option value="https://www.theeconomicwires.com/article/tws-enterprises-private-limited-builds-on-tradewithsaagars-tradereducation">The Economic Wires</option><option value="https://onebusinessindia.com/article/tws-enterprises-private-limited-builds-on-tradewithsaagars-tradereducation">One Business India</option><option value="https://medium.com/@gupta30kartik/tws-enterprises-private-limited-builds-on-tradewithsaagars-trader-education-journey-790bc52a0323">Medium</option></select></label>
+            <a class="button" id="story-link" href="https://www.dailynewsaxis.com/business/tws-enterprises-private-limited-builds-on-tradewithsaagars-tradereducation" target="_blank" rel="noopener noreferrer">Read the release <i data-icon="external"></i></a>
+          </div>
+        </div>
+      </section>
+      <div class="help reveal">
         <div><h2>Have a different question?</h2><p>Find the right contact for accounts, support or careers.</p></div>
         <a href="#contact" class="button">Contact Us <i data-icon="arrow"></i></a>
       </div>
@@ -89,7 +139,8 @@
         <div class="foot-links"><h3>Services</h3><div id="links"></div></div>
         <div class="foot-links"><h3>Company</h3>
           <a href="https://twsenterprises.in/company-profile.html">About TWS</a>
-          <a href="#contact">Contact Us</a>
+          <a href="#press">Press Releases</a>
+        <a href="#contact">Contact Us</a>
           <a id="career">Careers</a>
         </div>
         <div class="foot-links"><h3>Get in touch</h3><div class="quick"></div></div>
@@ -128,7 +179,20 @@
     <p>Position sizing and stop orders cannot guarantee an exit price, particularly during price gaps or low liquidity. Consider the risks and your capacity to bear losses before trading.</p>
     <p>Verify any provider’s credentials independently. For a service or security concern, contact <a data-support></a>.</p>
   </template>
+  <dialog id="viewer" aria-labelledby="model-title">
+    <button class="close" aria-label="Close 3D view"><i data-icon="close"></i></button>
+    <h2 id="model-title"></h2>
+    <div class="viewport"><canvas width="900" height="740" tabindex="0" aria-label="Drag the model to rotate or use the arrow keys"></canvas></div>
+    <p role="status">Loading model…</p>
+    <div class="turn">
+      <button aria-label="Rotate left"><i data-icon="arrow"></i></button>
+      <button class="spin">Pause rotation</button>
+      <button aria-label="Rotate right"><i data-icon="arrow"></i></button>
+    </div>
+  </dialog>
   <script src="contact-details.js"></script>
   <script src="site.js"></script>
+  <script src="motion.js"></script>
+  <script src="viewer.js"></script>
 </body>
 </html>
