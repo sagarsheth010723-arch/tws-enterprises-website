@@ -61,9 +61,11 @@ article{width:min(100%,480px)}.visual,.signup .visual{order:0;flex:none;width:14
 <script defer src="funded-session.js?v=partners1"></script>
 <script defer src="funded-pricing.js?v=24"></script>
 <script defer src="funded-plans.js?v=52a705325e"></script>
+<script defer src="funded-referral.js?v=2"></script>
 <script defer src="funded-auth.js?v=d9c9ec368c"></script>
 <script defer src="funded-currency.js?v=22"></script>
 <script defer src="funded-experience.js?v=22"></script>
+<link rel="stylesheet" href="fo-studio.css?v=1">
 </head>
 <body class="auth-page signup">
 <header><a href="funded.html"><picture class="foBrand"><source type="image/webp" srcset="fo-brand-720.webp"><img alt="FundedOne | Trade • Scale • Withdraw" src="fundedone-logo.png" width="1800" height="320" decoding="async"></picture></a><button type="button" data-mode aria-label="Switch theme">☀</button><a href="funded.html">← FundedOne</a></header>
@@ -76,6 +78,11 @@ article{width:min(100%,480px)}.visual,.signup .visual{order:0;flex:none;width:14
 </div>
 <h1>Create an account</h1>
 <p>Use your FundedOne details here. Keep your MT5 credentials private.</p>
+<aside id="invitation" hidden>
+  <div>Referral code <span>🔒 Locked</span></div>
+  <strong id="partnerCode"></strong>
+  <div id="inviteStatus" role="status"></div>
+</aside>
 <p id="selection" hidden></p><form id="auth" method="post">
 <label>Email address<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
 <label for="password">Password</label>

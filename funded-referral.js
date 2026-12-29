@@ -1,30 +1,47 @@
-(() => {
-  const code = new URLSearchParams(location.search).get('ref')?.toUpperCase();
-  if (!/^FO[A-F0-9]{12}$/.test(code)) return;
+(async () => {
+  const key = 'fo:partner';
+  const requested = new URLSearchParams(location.search).get('ref')?.toUpperCase();
+  const valid = code => /^FO[A-F0-9]{12}$/.test(code);
+  const box = document.getElementById('invitation');
+  const status = document.getElementById('inviteStatus');
+  function warning(message) {
+    box.hidden = false;
+    box.querySelector('span').hidden = true;
+    document.getElementById('partnerCode').textContent = '';
+    status.textContent = message;
+  }
+  let record;
   try {
-    const key = 'fo:partner';
-    const existing = JSON.parse(localStorage.getItem(key) || 'null');
-    if (existing?.expires > Date.now() && existing.code !== code) return;
-    const record = existing?.expires > Date.now() ? existing : {
-      code,device:crypto.randomUUID(),expires:Date.now()+30*86400000
-    };
-    localStorage.setItem(key,JSON.stringify(record));
-    const notice=document.createElement('div');
-    notice.style.cssText='font-size:13px;margin-top:14px;line-height:1.5;max-width:480px';
-    notice.textContent='Partner referral · This browser remembers your referral for 30 days. Your partner can see masked signup details, city, state and eligible purchases. ';
-    const clear=document.createElement('button');
-    clear.style.cssText='color:inherit;text-decoration:underline;background:none;border:0;cursor:pointer';
-    clear.textContent='Remove before signup';
-    clear.onclick=()=>{localStorage.removeItem(key);notice.remove();history.replaceState(null,"",location.pathname+location.hash)};
-    notice.append(clear);
-    document.querySelector('.hero .actions')?.after(notice);
-    fetch('https://fundedone-payment-backend.onrender.com/partner-visit',{
-      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(record),keepalive:true
-    }).then(async response=>{
-      if(response.ok && !(await response.json()).valid){
-        if(JSON.parse(localStorage.getItem(key))?.device===record.device)localStorage.removeItem(key);
-        notice.remove();
+    const raw = localStorage.getItem(key);
+    try { record = JSON.parse(raw); } catch { localStorage.removeItem(key); }
+    if (!(record?.expires > Date.now() && valid(record.code))) {
+      localStorage.removeItem(key);
+      if (!valid(requested)) {
+        if (requested) warning('Invalid referral link. Ask the partner for a new link.');
+        return;
       }
-    }).catch(()=>{}); // The server validates again when onboarding starts.
-  } catch { /* Storage may be unavailable in private browsing. */ }
+      record = {code:requested, device:crypto.randomUUID(), expires:Date.now()+30*86400000};
+      localStorage.setItem(key, JSON.stringify(record));
+    }
+  } catch {
+    if (requested) warning('Enable browser storage and reopen the link to save your referral.');
+    return;
+  }
+  box.hidden = false;
+  document.getElementById('partnerCode').textContent = record.code;
+  const prior = requested && requested !== record.code;
+  status.textContent = (prior ? 'Your first referral still applies. ' : '') +
+    'Saved for 30 days. Your partner can see masked signup details, city, state and eligible purchases.';
+  try {
+    const response = await fetch('https://fundedone-payment-backend.onrender.com/partner-visit', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(record), keepalive:true
+    });
+    if (!response.ok) throw Error('Visit unavailable');
+    if ((await response.json()).valid === false) {
+      if (JSON.parse(localStorage.getItem(key))?.device === record.device) localStorage.removeItem(key);
+      warning(prior ? 'Previous referral expired. Reload to check this link.' : 'Referral unavailable. Ask your partner for a valid link.');
+    }
+  } catch {
+    status.textContent += ' Verification pending. Reload to retry.';
+  }
 })();

@@ -1,0 +1,111 @@
+#invitation {
+  padding:16px 18px;
+  margin:16px 0;
+  border:1px solid #287462;
+  border-radius:16px;
+  background:linear-gradient(115deg,#092821,#102022);
+  color:#c8e5dc;
+  font:13px/1.5 Inter,sans-serif;
+}
+#invitation span {float:right;color:#89f1c4}
+#partnerCode {display:block;color:#89f1c4;font:700 19px/1.9 monospace;letter-spacing:.06em}
+#inviteStatus {font-size:12px}
+body {--rail:230px}
+.portal .desk-top {backdrop-filter:none;background:var(--base)}
+.portal #workspace #navigation, .partners #partnerNav {
+  background:var(--panel,#0b1918);
+  border-right:1px solid var(--line);
+  padding:16px 13px;
+  overflow:auto;
+  scrollbar-width:thin;
+  overscroll-behavior:contain;
+}
+.portal #workspace #navigation .nav-pop {
+  display:grid;grid-template-columns:1fr;position:static;width:100%;max-height:none;
+  padding:0;background:transparent;box-shadow:none;border:none;overflow:visible;
+}
+.portal #workspace #navigation .nav-group {display:block;height:auto}
+.portal #navigation .nav-group > button, .portal #navigation > a::before {display:none}
+.portal #workspace #navigation > a svg {display:block}
+.portal #navigation .nav-title, .partners .tabs::before {
+  display:block;padding:18px 12px 8px;color:var(--muted,#92afa7);
+  font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+}
+.partners .tabs::before {content:'Workspace'}
+.portal #workspace #navigation > a,.portal #workspace #navigation .nav-pop :is(a,button),.partners .tabs button {
+  display:flex;align-items:center;width:100%;height:auto;min-height:42px;padding:10px 13px;
+  gap:11px;border:0;border-radius:11px;font-size:14px;transition:background .2s,transform .2s;
+}
+.partners .tabs button {background:transparent;color:#c3dad5}
+.partners .tabs button:hover {background:#17352e}
+.portal #workspace #navigation :is(a,button)[aria-current],.partners .tabs [aria-pressed=true] {
+  color:#06271e;background:linear-gradient(110deg,#99ffd6,#42dfb6);
+  box-shadow:0 6px 18px #00ad791a;font-weight:680;
+}
+.portal #workspace #navigation [aria-current] svg {color:inherit}
+.partners .rail-toggle {display:none}
+@media(min-width:961px){
+  body.portal,.partners:has(#partnerNav) {padding-left:var(--rail)}
+  body.portal {--shell:min(1320px,calc(100vw - var(--rail) - 64px))}
+  .partners:has(#partnerNav) :is(header,main,footer) {width:min(1300px,92%)}
+  .portal .desk-brand,.partners:has(#partnerNav) .logo {
+    position:fixed;top:0;left:0;height:74px;width:var(--rail);display:grid;place-items:center;
+    background:var(--panel,#0b1918);border-right:1px solid var(--line);z-index:20;
+  }
+  .portal #workspace #navigation,.partners #partnerNav {
+    position:fixed;inset:74px auto 0 0;width:var(--rail);box-sizing:border-box;
+    display:block;height:auto;margin:0;z-index:19;
+  }
+  .partners #partnerNav button {margin-bottom:6px}
+  .partners:has(#partnerNav) header {justify-content:flex-end;padding:15px 0}
+  .portal .desk-bar::before {content:'Trader workspace';font-weight:650;letter-spacing:-.025em}
+}
+@media(max-width:960px){
+  .portal #workspace #navigation {
+    position:fixed;inset:var(--desk-bar) auto 0 0;width:min(85vw,300px);height:auto;
+    max-height:none;box-shadow:24px 0 60px #0005;
+  }
+  .partners .rail-toggle {display:block;margin:12px 0}
+  .partners #partnerNav {display:none}
+  .partners .rail-toggle[aria-expanded=true] + #partnerNav {
+    display:grid;grid-template-columns:1fr;gap:5px;width:min(100%,300px);
+    border:1px solid var(--line);border-radius:18px;
+  }
+}
+.partners #workspace .split {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.partners #workspace .split > * {min-width:0}
+.partners #workspace .shine {
+  background:linear-gradient(90deg,#031916f5,#02231cd9 53%,#06281f66),url(fo-summit-1560.webp) center/cover;
+  border-color:#3a8069;padding:clamp(18px,2vw,32px);
+}
+.partners .shine code {overflow-wrap:anywhere;white-space:normal;color:#defef1}
+.partners .shine [data-action=copy],.portal #workspace .desk-primary {
+  color:#05251b;background:linear-gradient(110deg,#adffcf,#45efc2);box-shadow:0 6px 24px #18d19930;
+}
+.partners #workspace .stats article,.portal #workspace .desk-stats .tile {
+  --accent:var(--tone,#64efb7);
+  background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 72%),var(--panel,#0d1d1b);
+  box-shadow:inset 0 1px #ffffff0d,0 12px 32px #02171410;
+  border-radius:21px;transition:transform .25s,border-color .25s;
+}
+.partners .stats article:nth-child(2) {--tone:#80caff}
+.partners .stats article:nth-child(3) {--tone:#c5abff}
+.partners .stats article:nth-child(4) {--tone:#ffcf82}
+.partners .stats svg {display:block;color:var(--accent);margin-bottom:18px}
+.partners .stats small {color:#bad0c9}
+.partners .stats strong {font-size:clamp(23px,2vw,34px);margin-bottom:0}
+@media(max-width:1120px){
+  .partners #workspace .split {grid-template-columns:1fr}
+  .partners #workspace .stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .partners #workspace .stats article {padding:15px}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes riseIn {from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .partners #workspace :is(.panel,article),.portal #overview .tile,#invitation {animation:riseIn .38s ease backwards}
+  .partners .stats article:nth-child(even),.portal .desk-stats .tile:nth-child(even) {animation-delay:.09s}
+  .partners #workspace .stats article:hover,.portal #workspace .desk-stats .tile:hover {transform:translateY(-4px);border-color:var(--accent)}
+  .partners button,.partners .btn {transition:transform .2s,background .2s}
+  .partners button:active,.partners .btn:active {transform:scale(.97)}
+}
+.portal #overview {scroll-margin-top:240px}
+.partners .tabs button {justify-content:flex-start}

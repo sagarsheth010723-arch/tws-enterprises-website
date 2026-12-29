@@ -6,7 +6,20 @@ const date=ms=>new Date(ms).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',date
 const recent=(a,b)=>b.at-a.at;
 const formData=form=>Object.fromEntries(new FormData(form));
 const rate=bps=>bps/100+'%';
-const stat=(title,value)=>'<article><small>'+title+'</small><strong>'+escapeText(value)+'</strong></article>';
+const symbols = {
+  Overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  Referrals:'M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M3 21a8 7 0 0 1 16 0 M20 6v6 M17 9h6',
+  Commissions:'M3 3v18h18 M7 16l5-6 4 2 5-7 M16 5h5v5',
+  Wallet:'M21 9H4V6l13-3v6 M4 8v12h17V9 M21 13h-6v4h6',
+  'Share kit':'M4 12h6L20 5v14l-10-4H4z M7 15l2 6h3l-2-6',
+  'Unique visits':'M2 12Q12-3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'
+};
+function symbol(title){
+  const alias={Signups:'Referrals','Paying traders':'Wallet','Net earnings':'Commissions',Partners:'Referrals',Withdrawals:'Wallet'};
+  const path=symbols[alias[title]||title];
+  return path ? '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>' : '';
+}
+const stat=(title,value)=>'<article>'+symbol(title)+'<small>'+title+'</small><strong>'+escapeText(value)+'</strong></article>';
 const action=(name,label,id='')=>'<button data-action="'+name+'" data-id="'+escapeText(id)+'">'+label+'</button>';
 let session,user,model,link,tab='Overview',revision=0,loading=false;
 let exportRows=[],noticeTimer;
@@ -174,7 +187,7 @@ function render(){
   el('workspace').innerHTML='<div class="row"><div><small>'+ (admin?'Administration':'Affiliate workspace · '+rate(p.bps))+'</small><h2>'+
     (admin?'Partner operations':escapeText(p.name))+'</h2></div>'+action('refresh','Refresh ↻')+'</div>'+
     (!admin&&!p.enabled?'<p>Account paused. Contact support before referring new traders.</p>':'')+
-    '<div class="tabs">'+tabs.map(t=>'<button aria-pressed="'+(t===tab)+'" data-tab="'+t+'">'+t+'</button>').join('')+'</div>'+
+    '<button class="rail-toggle" aria-expanded="false" aria-controls="partnerNav">☰ &nbsp; '+tab+'</button><div id="partnerNav" class="tabs" role="navigation" aria-label="Workspace">'+tabs.map(t=>'<button aria-pressed="'+(t===tab)+'" data-tab="'+t+'">'+symbol(t)+t+'</button>').join('')+'</div>'+
     (admin?adminPage():partnerPage());
   if(el('filter'))el('filter').oninput=e=>{
     for(const row of el('workspace').querySelectorAll('tbody tr'))row.hidden=!row.innerText.toLowerCase().includes(e.target.value.toLowerCase())&&!row.textContent.toLowerCase().includes(e.target.value.toLowerCase());
@@ -213,7 +226,7 @@ async function load(){
     }
     model=data;
     if(!admin){
-      link='https://twsenterprises.in/funded.html?ref='+model.partner.code;
+      link='https://twsenterprises.in/funded-signup.html?ref='+model.partner.code;
       model.clients.sort((a,b)=>b.joined-a.joined);
     }
     model.sales.sort(recent);
@@ -254,7 +267,16 @@ document.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button)return;
   const {action,id,tab:next}=button.dataset;
-  if(next){tab=next;render();return}
+  if(button.matches('.rail-toggle')){
+    button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));
+    return;
+  }
+  if(next){
+    tab=next;
+    render();
+    window.scrollTo(0,0);
+    return;
+  }
   if(!action)return;
   run(async()=>{
     if(action==='refresh')return load();
