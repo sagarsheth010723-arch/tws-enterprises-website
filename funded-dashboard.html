@@ -12,6 +12,7 @@
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js">
 <link rel="stylesheet" href="fo-dashboard.css?v=ae10cd9b0b">
+<script defer src="fo-nova.js?v=1"></script>
 <script defer src="funded-session.js?v=partners1"></script>
 <script defer src="funded-pricing.js?v=24"></script>
 <script defer src="funded-experience.js?v=22"></script>
@@ -23,12 +24,13 @@
 <script defer src="funded-currency.js?v=22"></script>
 
 <link rel="stylesheet" href="fo-studio.css?v=1">
+<link rel="stylesheet" href="fo-nova.css?v=1">
 </head>
 <body class="portal">
 <p id="loading" role="status">Opening your dashboard…</p>
 <div id="workspace" hidden>
 <div class="desk-top">
-  <div class="desk-bar">
+  <div class="desk-bar"><div class="studio-tools"></div>
     <button id="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation" data-icon="menu"></button>
     <a class="desk-brand" href="funded.html"><img src="fo-brand-720.webp" width="2048" height="364" alt="FundedOne"></a>
     <div id="navigation" role="navigation" aria-label="Workspace">

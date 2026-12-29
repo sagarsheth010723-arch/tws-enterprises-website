@@ -114,12 +114,31 @@ function report(){
   setTimeout(()=>URL.revokeObjectURL(download.href),5000);
 }
 function graph(sales){
-  const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric'});
-  const days=Array.from({length:7},(_,i)=>fmt.format(Date.now()-(6-i)*86400000));
-  const totals=days.map(day=>sales.reduce((sum,s)=>sum+(fmt.format(s.at)===day?s.reward:0),0));
-  const high=Math.max(1,...totals);
-  return '<article><small>Net commission · last 7 days</small><strong>'+money(totals.reduce((a,b)=>a+b,0))+'</strong><div class="bar">'+
-    days.map((day,i)=>'<div title="'+day+' · '+money(totals[i])+'"><i style="height:'+Math.max(2,100*totals[i]/high)+'px"></i>'+day.slice(0,6)+'</div>').join('')+'</div></article>';
+  const fmt = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric'});
+  const days = Array.from({length:7},(_,i)=>fmt.format(Date.now()-(6-i)*86400000));
+  const totals = days.map(day=>sales.reduce((sum,s)=>sum+(fmt.format(s.at)===day?s.reward:0),0));
+  const high = Math.max(1,...totals);
+  const bars = days.map((day,i)=>{
+    const amount = totals[i];
+    const label = day+' · '+money(amount);
+    return '<div class="day" tabindex="0" aria-label="'+label+'"><span>'+money(amount)+'</span>'+
+      '<div class="column"><i style="height:'+100*amount/high+'%"></i></div>'+day.slice(0,6)+'</div>';
+  });
+  return '<article class="rewards-chart"><div class="row"><h3>Net commission</h3><small>Last 7 days</small></div>'+
+    '<strong>'+money(totals.reduce((a,b)=>a+b,0))+'</strong><div class="bars">'+bars.join('')+'</div></article>';
+}
+function partnerOverview(p,paid,share,sales){
+  const ratio = p.signups ? Math.round(1000*paid/p.signups)/10 : null;
+  const ratioLabel = ratio===null ? '—' : ratio+'%';
+  return '<div class="duo"><article class="earning-card"><span>Available balance</span>'+
+    '<strong>'+money(p.balance)+'</strong><p>'+rate(p.bps)+' commission rate</p>'+
+    '<button data-tab="Wallet">Open wallet ↗</button></article>'+share+'</div>'+
+    '<div class="stats">'+stat('Unique visits',p.clicks)+stat('Signups',p.signups)+
+    stat('Paying traders',paid)+stat('Net earnings',money(p.earned))+'</div>'+
+    '<div class="duo insights">'+graph(sales)+'<article class="conversion"><h3>Signup to purchase</h3>'+
+    '<div class="row"><div class="donut" style="--percent:'+Math.min(100,ratio||0)+'%"><b>'+ratioLabel+'</b></div>'+
+    '<div><strong>'+paid+' / '+p.signups+'</strong><p>Paying traders / signups</p>'+
+    '<button data-tab="Referrals">View referrals →</button></div></div></article></div>';
 }
 function ledger(sales,admin){
   return table([...(admin?['Partner']:[]),'Client','Purchase · IST','Account size','Fee paid','Refund','Rate','Commission'],
@@ -140,11 +159,10 @@ function partnerPage(){
   const paid=new Set(sales.map(s=>s.client)).size;
   const pending=requests.find(r=>r.id===p.pending);
   const status=p.bank?(p.verified?'Verified':'Awaiting verification'):'Bank details needed';
-  const share='<div class="panel shine"><small>Your personal referral link</small><h3>'+p.code+'</h3><code>'+link+'</code><br><div class="row">'+action('copy','Copy link')+
-    '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Explore FundedOne. I may earn a commission if you purchase through my link. '+link)+'">Share on WhatsApp ↗</a></div></div>';
-  if(tab==='Overview')return '<div class="stats">'+stat('Unique visits',p.clicks)+stat('Signups',p.signups)+stat('Paying traders',paid)+stat('Net earnings',money(p.earned))+'</div>'+
-    '<div class="split"><div>'+share+'<p>Signup to purchase · '+(clients.length?(100*paid/clients.length).toFixed(1)+'%':'—')+' · '+sales.length+' paid accounts</p></div>'+graph(sales)+'</div>'+
-    '<div class="panel"><h3>Latest activity</h3>'+
+  const share='<div class="panel shine"><small>Your referral link</small><h3>'+p.code+'</h3><code>'+link+'</code><br><div class="row">'+action('copy','Copy link')+
+    '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Explore FundedOne. I may earn a commission if you purchase through my link. '+link)+'">WhatsApp ↗</a></div></div>';
+  if(tab==='Overview')return partnerOverview(p,paid,share,sales)+
+    '<div class="panel timeline"><h3>Latest activity</h3>'+
     [...requests.map(r=>({at:r.updated||r.at,text:'Withdrawal · '+r.state+' · '+money(r.amount)})),
       ...sales.map(s=>({at:s.at,text:'Purchase · '+s.client+' · '+money(s.reward)+' net commission'})),
       ...clients.map(c=>({at:c.joined,text:'Signup · '+c.name}))].sort(recent).slice(0,6)
@@ -184,11 +202,18 @@ function render(){
   const tabs=admin?['Partners','Withdrawals','Commissions']:['Overview','Referrals','Commissions','Wallet','Share kit'];
   if(!tabs.includes(tab))tab=tabs[0];
   const p=model.partner;
-  el('workspace').innerHTML='<div class="row"><div><small>'+ (admin?'Administration':'Affiliate workspace · '+rate(p.bps))+'</small><h2>'+
+  el('workspace').innerHTML='<div class="row"><div><small>'+ (admin?'Administration':'Partner · '+rate(p.bps)+' commission')+'</small><h2>'+
     (admin?'Partner operations':escapeText(p.name))+'</h2></div>'+action('refresh','Refresh ↻')+'</div>'+
     (!admin&&!p.enabled?'<p>Account paused. Contact support before referring new traders.</p>':'')+
-    '<button class="rail-toggle" aria-expanded="false" aria-controls="partnerNav">☰ &nbsp; '+tab+'</button><div id="partnerNav" class="tabs" role="navigation" aria-label="Workspace">'+tabs.map(t=>'<button aria-pressed="'+(t===tab)+'" data-tab="'+t+'">'+symbol(t)+t+'</button>').join('')+'</div>'+
+    '<div id="partnerNav" class="tabs" role="navigation" aria-label="Workspace">'+tabs.map(t=>'<button aria-pressed="'+(t===tab)+'" data-tab="'+t+'">'+symbol(t)+t+'</button>').join('')+'</div>'+
     (admin?adminPage():partnerPage());
+  for(const button of el('partnerNav').querySelectorAll('button')){
+    button.title=button.dataset.tab;
+    const labels={Commissions:'Earnings',Referrals:'Traders',Overview:'Home',Withdrawals:'Payouts'};
+    button.dataset.short=labels[button.title]||button.title;
+    button.setAttribute('aria-label',button.dataset.tab);
+  }
+  document.querySelector('.studio-label').textContent=admin?'Administration':'Partner / '+tab;
   if(el('filter'))el('filter').oninput=e=>{
     for(const row of el('workspace').querySelectorAll('tbody tr'))row.hidden=!row.innerText.toLowerCase().includes(e.target.value.toLowerCase())&&!row.textContent.toLowerCase().includes(e.target.value.toLowerCase());
   };
@@ -279,10 +304,6 @@ document.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button)return;
   const {action,id,tab:next}=button.dataset;
-  if(button.matches('.rail-toggle')){
-    button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));
-    return;
-  }
   if(next){
     tab=next;
     render();

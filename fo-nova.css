@@ -1,0 +1,259 @@
+/* Shared workspace frame */
+body {--rail:234px;--space:18px}
+body.portal.night:not(:is([data-view=checkout],[data-view=review],[data-view=payment])),
+body.partners:has(#partnerNav) {
+  --base:#080e11;--panel:#111a1e;--line:#223137;--muted:#9babaf;
+  --green:#72f4bf;--soft:#15392e;--ink:#f2faf8;
+  background:radial-gradient(ellipse at 45% 0,#13332c69,transparent 48%),var(--base);
+}
+body.partners:has(#partnerNav) {
+  --base:#0a0e13;--panel:#141b23;--line:#26313c;--muted:#a4afc2;
+  background:radial-gradient(ellipse at 78% 0,#133c3e60,transparent 55%),var(--base);
+}
+body.portal {--gap:var(--space);--desk-bar:68px}
+.studio-tools,.portal .desk-bar::before {display:none}
+.partners:has(#partnerNav) header {min-height:68px}
+.portal .desk-top {background:var(--base)}
+.portal #workspace #navigation,.partners #partnerNav {
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+  background:var(--panel);padding:12px;
+}
+.portal #workspace #navigation .nav-title,.partners .tabs::before {font-size:10px;font-weight:640;letter-spacing:.16em}
+.portal #workspace #navigation :is(a,button)[aria-current],.partners #partnerNav button[aria-pressed=true] {
+  background:linear-gradient(106deg,#99fbd4,#53eab9);color:#052e22;
+  box-shadow:0 5px 22px #1ace8a20,inset 0 1px #ffffff70;
+}
+.portal #workspace #navigation .nav-pop :is(a,button),.portal #workspace #navigation > a,
+.partners #partnerNav button{border-radius:12px;font-size:13px;min-height:40px;gap:12px;font-weight:560}
+.portal #workspace #navigation .nav-pop :is(a,button):hover,.partners .tabs button:hover {transform:translateX(2px)}
+.portal #workspace #navigation svg,.partners #partnerNav svg {flex:none;width:19px;height:19px}
+@media(min-width:961px){
+  body.portal,.partners:has(#partnerNav){transition:padding-left .25s}
+  .portal .studio-tools,.partners:has(#partnerNav) .studio-tools{
+    display:flex;gap:12px;align-items:center;font-size:14px;font-weight:620;margin-right:auto
+  }
+  #workspace .studio-tools button,.partners .studio-tools button{
+    background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:11px;
+    display:grid;place-items:center;width:36px;height:36px;padding:0;
+  }
+  .portal #workspace #navigation,.partners #partnerNav{top:68px}
+  .portal .desk-brand,.partners:has(#partnerNav) .logo {height:68px;background:var(--panel)}
+  .portal #workspace .desk-bar .finder-trigger span {display:inline}
+  .portal #workspace .desk-bar .finder-trigger {width:auto;padding:0 15px;gap:9px;border-radius:12px}
+  body.compact-rail {--rail:80px}
+  .compact-rail .studio-tools svg {transform:scaleX(-1)}
+  .compact-rail :is(.desk-brand,.logo) img,.compact-rail #navigation .nav-title,
+  .compact-rail #partnerNav::before {display:none}
+  .compact-rail :is(.desk-brand,.logo)::after {
+    content:'FO';color:var(--green);font-size:25px;font-weight:820;font-style:italic;letter-spacing:-2px
+  }
+  .compact-rail #workspace #navigation :is(a,button:not([aria-controls])),
+  .compact-rail #workspace #navigation .nav-pop :is(a,button),.compact-rail #workspace #partnerNav button {
+    justify-content:center;font-size:0;gap:0;padding:11px 0;margin-bottom:4px;
+  }
+  .compact-rail #navigation .nav-group {border-top:1px solid var(--line);padding-top:7px;margin-top:7px}
+}
+/* Trader cockpit */
+.portal #workspace .desk-heading {margin:26px 0 22px}
+.portal #workspace .desk-heading h1,.partners #workspace h2 {font-size:clamp(26px,2.4vw,36px);font-weight:640;letter-spacing:-.055em}
+.portal #workspace .desk-primary,.partners #workspace .shine [data-action=copy],.partners .earning-card button {
+  border:none;color:#06291e;border-radius:13px;background:linear-gradient(115deg,#acffdc,#62eec0);
+  box-shadow:0 6px 20px #2cc48a20,inset 0 1px #ffffff77;font-weight:680
+}
+.portal #workspace #overview {grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);align-items:stretch}
+.portal #workspace #overview .desk-column{display:contents}
+.portal #workspace #overview .summit {grid-area:1/1;min-height:246px;padding:26px;isolation:isolate;background:#041713;border:1px solid #25544a;border-radius:24px}
+.portal #workspace .summit .summit-scene {
+  position:absolute;inset:0;z-index:-2;opacity:1;
+  background:radial-gradient(ellipse at left,#094030,transparent 70%),url(fo-bull-960.webp) right 42% / auto 137% no-repeat;
+  mix-blend-mode:screen;animation:nova-breathe 12s ease-in-out infinite alternate
+}
+.portal #workspace .summit::before {background:linear-gradient(90deg,#001813ed 0%,#021a16aa 42%,transparent 85%);z-index:-1}
+.portal #workspace .summit::after {background:linear-gradient(0deg,#0014109e,transparent 45%);z-index:-1}
+.portal #workspace #summitValue{font-size:clamp(32px,3.2vw,52px);letter-spacing:-.06em;color:#fff}
+.portal #workspace #summitValue.is-copy{max-width:8em;line-height:1.04}
+.portal #workspace #summitLink {background:#f1fff9;color:#052f23;font-weight:650;border-radius:12px}
+.portal #workspace #overview .date-card {grid-area:1/2;display:flex;flex-direction:column;justify-content:space-between;gap:15px}
+.portal #workspace #overview .desk-stats {grid-area:2/1/3/3;grid-template-columns:repeat(4,minmax(0,1fr))}
+.portal #workspace #overview .desk-feature {grid-area:3/1}
+.portal #workspace #overview .desk-jumps {grid-area:3/2}
+.portal #workspace #overview .activity-card {grid-area:4/1/5/3}
+.portal #workspace #overview .tile,.partners #workspace :is(.panel,article) {
+  border:1px solid var(--line);background:var(--panel);box-shadow:0 8px 22px #00141c08,inset 0 1px #ffffff05;border-radius:21px;
+  min-width:0
+}
+.portal #workspace #overview .tile-head h2,.partners #workspace h3 {font-size:19px;letter-spacing:-.04em;font-weight:630}
+.portal #workspace #overview .desk-jumps>div:last-child {display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.portal #workspace .desk-jumps a {min-height:76px;gap:10px;border:1px solid var(--line);border-radius:14px}
+.portal #workspace #overview .desk-jumps a:hover {background:var(--soft);border-color:var(--green)}
+.portal #workspace #overview .desk-jumps svg {color:var(--green)}
+.portal #workspace .desk-ring{height:32px}
+.portal #workspace #overview .desk-stats .tile,.partners #workspace .stats article {
+  position:relative;overflow:hidden;padding:19px;
+  background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 65%),var(--panel);
+  transition:transform .25s,border-color .25s
+}
+.portal #workspace .desk-stats a:first-child {--tone:var(--green)}
+.portal #workspace #overview .desk-stats .tile:hover,.partners #workspace .stats article:hover {transform:translateY(-4px);border-color:var(--accent)}
+.portal #workspace #overview .desk-stats a [data-icon],.partners #workspace .stats small {
+  display:flex;align-items:center;color:var(--muted);letter-spacing:-.01em;font-size:13px;text-transform:none;font-weight:560
+}
+.portal #workspace .desk-stats svg,.partners #workspace .stats svg {
+  box-sizing:border-box;background:color-mix(in srgb,var(--accent) 14%,transparent);
+  color:var(--accent);padding:7px;border-radius:11px;width:33px;height:33px;margin:0;flex:none
+}
+.portal #workspace #overview .desk-stats strong,.partners #workspace .stats strong {
+  font-size:clamp(21px,2vw,31px);letter-spacing:-.05em;overflow-wrap:anywhere;font-weight:630
+}
+/* Partner hub */
+.partners #workspace {margin:28px 0 44px}
+.partners #workspace h2 {margin:6px 0 0;overflow-wrap:anywhere}
+.partners #workspace>.row:first-child {margin-bottom:22px}
+.partners #workspace>.row>div {min-width:0}
+.partners #workspace .duo {display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:var(--space)}
+.partners #workspace .stats{margin:var(--space) 0;gap:var(--space)}
+.partners #workspace .stats article {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px 10px}
+.partners #workspace .stats strong {margin:0;grid-column:1/-1}
+.partners #workspace .earning-card,.partners #workspace .shine {
+  position:relative;overflow:hidden;margin:0;padding:clamp(22px,2vw,32px);
+  display:flex;align-items:start;flex-direction:column;justify-content:center;min-height:244px;
+}
+.partners #workspace .earning-card {
+  isolation:isolate;background:linear-gradient(115deg,#07362f,#07141a);border-color:#1c6553;
+}
+.earning-card::before{
+  content:'';position:absolute;inset:0;z-index:-1;background:url(fo-orbit-860.webp) right center / auto 95% no-repeat;
+  mix-blend-mode:screen;mask-image:linear-gradient(90deg,transparent 25%,black 83%);animation:nova-breathe 9s ease-in-out infinite alternate
+}
+.partners .earning-card>span {font-size:15px;font-weight:550;color:#c8f7e7}
+.partners .earning-card strong {font-size:clamp(32px,3.2vw,54px);margin:12px 0 4px;max-width:100%;text-shadow:0 2px 15px #001e18}
+.partners .earning-card p {color:#a6edd3;margin:4px 0 22px;font-size:13px}
+.partners #workspace .shine {background:radial-gradient(ellipse at top right,#32335a,transparent 80%),var(--panel);border-color:#373855;gap:12px}
+.partners #workspace .shine small {color:#bfbaff}
+.partners #workspace .shine h3 {font-size:24px;margin:0;overflow-wrap:anywhere;max-width:100%}
+.partners #workspace .shine code {border:1px dashed #595d77;background:#0a0d1c75;border-radius:10px;padding:10px 13px;color:#dee4fc;width:100%;font-size:13px}
+.partners .shine br {display:none}
+.partners .shine .row {gap:10px;margin-top:3px}
+.partners #workspace .shine .btn,.partners #workspace button:not(.tabs button){font-size:13px;padding:11px 15px;min-height:42px}
+.partners #workspace .shine .btn {background:#ffffff09;border-color:#ffffff35}
+.partners #workspace .insights h3,.partners #workspace .timeline h3 {margin:0}
+.partners #workspace .insights {grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.partners #workspace .insights article {padding:22px}
+.partners .bars {height:124px;display:flex;gap:3%;margin-top:26px}
+.partners .day {flex:1;text-align:center;font-size:11px;color:var(--muted);position:relative}
+.partners .column{height:96px;margin:0 auto 8px;border-radius:7px;background:#24313a;display:flex;align-items:end;overflow:hidden;max-width:42px}
+.partners .column i{background:linear-gradient(#9cf9cc,#0a9572);border-radius:7px;width:100%;animation:nova-grow .6s ease both;transform-origin:bottom}
+.partners .day span {display:none;position:absolute;z-index:1;bottom:100%;left:50%;transform:translateX(-50%);background:#defced;color:#08211d;border-radius:7px;padding:5px 9px;font-weight:640}
+.partners .day:is(:hover,:focus) span {display:block}
+.partners .day:first-child span{left:0;transform:none}
+.partners .day:last-child span{right:0;left:auto;transform:none}
+.conversion>.row {justify-content:space-evenly;margin-top:28px}
+.conversion .donut {
+  width:clamp(108px,10vw,158px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(#79f4c4 var(--percent),#28343e 0);box-shadow:0 10px 30px #07121950;
+}
+.donut b {display:grid;place-items:center;background:var(--panel);border-radius:50%;width:82%;height:82%;font-size:23px;letter-spacing:-.04em}
+.conversion p {font-size:13px;margin:6px 0 16px}
+.conversion strong {margin:0}
+.partners .timeline p {padding:14px 0 0;border-top:1px solid var(--line);max-width:none;margin-bottom:0;font-size:14px}
+.partners #terms {margin-top:30px}
+.partners:has(#partnerNav) #terms h2 {font-size:24px}
+.partners:has(#partnerNav) #terms article {background:#10191f}
+@keyframes nova-breathe {to{transform:scale(1.055) translateX(-1%)}}
+@keyframes nova-grow {from{transform:scaleY(0)}}
+@media(min-width:961px) and (max-width:1210px){
+  body:not(.compact-rail) {--rail:210px}
+  .portal #workspace #overview .desk-stats,.partners #workspace .stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .portal #workspace #overview {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .portal #workspace #overview .date-card {padding:16px}
+  .partners #workspace .insights {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .portal #workspace .desk-jumps a {min-height:64px}
+}
+@media(max-width:960px){
+  body {--space:13px}
+  .partners #workspace .stats,.portal #workspace #overview .desk-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .partners #workspace .rail-toggle {background:var(--panel);border-radius:12px}
+  .partners #workspace #partnerNav {position:absolute;z-index:10;box-shadow:0 24px 38px #0007}
+  .partners #workspace .rail-toggle[aria-expanded=true] + #partnerNav {width:min(85vw,300px)}
+  .portal #workspace #overview {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .portal #workspace #overview .summit {padding:20px}
+  .portal #workspace .date-card {padding:15px}
+  .portal #workspace .desk-jumps a {min-height:60px}
+}
+@media(max-width:800px){
+  .partners #workspace .duo,.partners #workspace .insights,.portal #workspace #overview {grid-template-columns:minmax(0,1fr)}
+  .portal #workspace #overview :is(.summit,.date-card,.desk-feature,.activity-card,.desk-jumps,.desk-stats) {grid-area:auto;order:0}
+  .portal #workspace #overview .date-card {order:1}
+  .portal #workspace #overview .activity-card {order:3}
+  .portal #workspace #overview .desk-jumps {order:2}
+  .portal #workspace #overview .desk-jumps>div:last-child {grid-template-columns:repeat(3,1fr)}
+  .portal #workspace #overview .summit {min-height:220px}
+  .portal #workspace #overview .desk-stats .tile,.partners #workspace .stats article {padding:15px}
+  .partners #workspace .earning-card,.partners #workspace .shine {min-height:210px}
+  .partners #workspace .stats strong {font-size:20px}
+  .portal #workspace #overview .desk-stats a [data-icon],.partners #workspace .stats small {font-size:12px}
+  .partners #workspace .stats article {gap:9px 6px}
+  .portal #workspace .desk-stats svg,.partners #workspace .stats svg {width:28px;height:28px;padding:5px}
+  .portal #workspace .desk-ring {height:23px}
+  .partners #workspace .conversion>.row {justify-content:space-around}
+  .partners #workspace .insights article {padding:16px}
+  .portal #workspace #overview .tile-head h2,.partners #workspace h3 {font-size:17px}
+  .portal #workspace #overview .desk-stats strong {font-size:22px}
+}
+@media(max-width:420px){
+  .portal #workspace #overview .desk-stats .tile,.partners #workspace .stats article {padding:12px}
+  .partners #workspace .stats strong {font-size:18px}
+  .partners .day {font-size:10px}
+  .portal #workspace #overview .desk-stats a [data-icon]{gap:5px}
+  .portal #workspace .desk-ring {display:none}
+  .partners #workspace .shine .btn,.partners #workspace button:not(.tabs button){padding:10px 12px}
+  .partners #workspace .earning-card,.partners #workspace .shine {padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .partners *, .portal #workspace *, .partners *::before {animation:none!important;transition:none!important}
+}
+.partner-theme{display:none}
+.partners:has(#partnerNav) .partner-theme{display:grid;place-items:center;font-size:24px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%}
+.partners.light-partner:has(#partnerNav) {
+  --ink:#102d29;--base:#eff5f3;--panel:#fff;--line:#d8e5e1;--green:#08704f;--mint:#017554;
+  --muted:#516a62;color-scheme:light;background:var(--base)
+}
+.light-partner:has(#partnerNav) .logo img{filter:none}
+.light-partner:has(#partnerNav) :is(p,footer,label,code,.tabs button,.tabs::before){color:var(--muted)}
+.light-partner:has(#partnerNav) :is(button,.btn,input,select,th,#terms article,dialog) {
+  background:white;border-color:var(--line);color:var(--ink)
+}
+.light-partner:has(#partnerNav) :is(button,.btn):hover,.light-partner:has(#partnerNav) .column {background:#e4eee9}
+.light-partner #workspace .earning-card,.light-partner #workspace .shine,.light-partner #workspace .shine .btn {color:white}
+.light-partner #workspace .earning-card p {color:#d7fbef}
+.light-partner #workspace .shine{background:linear-gradient(135deg,#14233a,#473f74)}
+.light-partner:has(#partnerNav) .donut{background:conic-gradient(#0aab7e var(--percent),#e6eee9 0);box-shadow:none}
+.light-partner #workspace .stats article:first-child {--accent:#007354}
+.light-partner #workspace .stats article:nth-child(2){--tone:#376eb7}
+.light-partner #workspace .stats article:nth-child(3){--tone:#8059b6}
+.light-partner #workspace .stats article:nth-child(4){--tone:#975f15}
+.light-partner .day span {background:#0b412e;color:#fff}
+@media(max-width:960px){
+  .partners:has(#partnerNav) {padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+  .partners #workspace #partnerNav {
+    display:flex;position:fixed;inset:auto 0 0;flex-wrap:nowrap;justify-content:center;border-radius:0;
+    border-top:1px solid var(--line);margin:0;padding:7px 4px calc(7px + env(safe-area-inset-bottom));gap:2px;
+    box-shadow:0 -10px 35px #0001;z-index:20
+  }
+  .partners #workspace #partnerNav::before {display:none}
+  .partners #workspace #partnerNav button {
+    flex:1;justify-content:center;flex-direction:column;min-width:0;max-width:140px;
+    padding:8px 0;font-size:0;gap:0;min-height:54px
+  }
+  .partners #workspace #partnerNav button::after {content:attr(data-short);font-size:11px;margin-top:5px}
+  .partners:has(#partnerNav) header {gap:6px}
+  .partners:has(#partnerNav) nav {gap:9px;font-size:13px}
+  .partners:has(#partnerNav) #logout {padding:9px;min-height:38px;font-size:13px}
+  .partners:has(#partnerNav) .logo img {width:clamp(100px,29vw,155px)}
+}
+body.partners.light-partner:has(#partnerNav) #workspace .shine code {color:#f2eeff}
+body.partners.light-partner:has(#partnerNav) #workspace .shine .btn {background:#332d61;color:white}
+body.partners.light-partner:has(#partnerNav) #workspace .earning-card button,
+body.partners.light-partner:has(#partnerNav) #workspace .shine [data-action=copy] {background:#92ffd3;color:#053929}
+body.partners.light-partner:has(#partnerNav) #workspace .earning-card p {color:#defbf0}
+body.partners.light-partner:has(#partnerNav) #workspace #partnerNav button[aria-pressed=true] {background:#88f1c7;color:#082e20}
