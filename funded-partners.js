@@ -206,7 +206,10 @@ async function load(){
   el('admin').hidden=el('partner').hidden=true;
   el('intro').hidden=!!user;
   el('terms').hidden=false;
-  if(!user)return;
+  if(!user){
+    el('join').reset();
+    return;
+  }
   if(!user.emailVerified){notify('Verify your email, then sign in again.',true);return}
   el('workspace').hidden=false;
   el('workspace').textContent='Loading partner account…';
@@ -219,9 +222,18 @@ async function load(){
     const data=admin?await api('admin'):dashboard;
     if(current!==revision)return;
     if(!admin&&!dashboard.partner){
+      if(!document.body.hasAttribute('data-enroll')){
+        location.replace('funded-affiliate-signup.html');
+        return;
+      }
+      el('partnerEmail').textContent='Signed in as ' + user.email;
       el('intro').hidden=el('join').hidden=false;
       el('join').elements.name.value=user.displayName||'';
       el('workspace').hidden=true;
+      return;
+    }
+    if(document.body.hasAttribute('data-enroll')){
+      location.replace('funded-affiliate.html'+(admin?'#admin':''));
       return;
     }
     model=data;
@@ -330,7 +342,7 @@ document.addEventListener('submit',event=>{
 window.onhashchange=()=>load().catch(e=>notify(e.message,true));
 el('logout').onclick=()=>run(()=>session.sdk.signOut(session.auth));
 el('google').onclick=()=>run(()=>session.sdk.signInWithPopup(session.auth,new session.sdk.GoogleAuthProvider()));
-visitor.connect({authOnly:true}).then(connection=>{
+visitor.connect({authOnly:true, appName:'funded-partners'}).then(connection=>{
   session=connection;
   el('google').disabled=false;
   session.sdk.onAuthStateChanged(session.auth,signed=>{

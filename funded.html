@@ -19,11 +19,12 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 
 <script defer src="funded-pricing.js?v=24"></script>
 <script defer src="funded-plans.js?v=52a705325e"></script>
-<script defer src="funded-landing.js?v=d473062ea3"></script>
+<script defer src="funded-landing.js?v=affiliate3"></script>
 <script defer src="funded-experience.js?v=22"></script>
 <script defer src="funded-currency.js?v=22"></script>
 <script defer src="funded-popup.js?v=067539e00f"></script>
-<style>@media(min-width:1000px) and (max-width:1350px){#nav:not(.open){gap:clamp(8px,1vw,14px);font-size:13px}}</style></head>
+<style>@media(min-width:1000px) and (max-width:1350px){#nav:not(.open){gap:clamp(8px,1vw,14px);font-size:13px}}</style><link rel="stylesheet" href="fo-partner-entry.css?v=3">
+</head>
 <body class="landing">
 <a class="skip" href="#accounts">Skip to account plans</a>
 <a class="mini-offer" data-campaign data-offer href="funded-payment.html" hidden>
@@ -36,7 +37,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <header>
 <div class="wrap bar">
 <a class="brand" href="https://twsenterprises.in/" aria-label="FundedOne by TradeWithSaagar, home"><picture class="foBrand"><source type="image/webp" srcset="fo-brand-720.webp"><img alt="FundedOne | Trade • Scale • Withdraw" src="fundedone-logo.png" width="1800" height="320" decoding="async"></picture></a>
-<nav id="nav" aria-label="FundedOne"><a href="#overview" aria-current="location">Overview</a><a href="#accounts">Accounts</a><a href="#process">How it works</a><a href="#rules">Rules</a><a href="#payouts">Payouts</a><a href="#partners">Affiliates</a><a href="#faq">Help</a><a href="#policies">Policies</a></nav>
+<nav id="nav" aria-label="FundedOne"><a href="#overview" aria-current="location">Overview</a><a href="#accounts">Accounts</a><a href="#process">How it works</a><a href="#rules">Rules</a><a href="#payouts">Payouts</a><a href="funded-affiliate-signup.html">Affiliates</a><a href="#faq">Help</a><a href="#policies">Policies</a></nav>
 <div class="access"><button id="appearance" type="button" aria-label="Switch theme">☼</button><a href="funded-login.html" target="_blank" rel="noopener">Log in</a><a class="btn" href="funded-signup.html" target="_blank" rel="noopener">Sign up <span>→</span></a></div>
 <button id="menu" aria-label="Navigation menu" aria-controls="nav" aria-expanded="false"><span>Menu</span><i aria-hidden="true"></i></button>
 </div>
@@ -53,7 +54,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
       <a class="btn" href="#accounts">Explore plans <span>↓</span></a>
       <a class="quiet" href="#process">How it works <span>→</span></a>
     </div>
-    <a style="display:inline-block;margin-top:16px;font-size:14px;font-weight:650" href="funded-affiliate.html">Join Affiliate Program ↗</a>
+    <a style="display:inline-block;margin-top:16px;font-size:14px;font-weight:650" href="funded-affiliate-signup.html">Join Affiliate Program ↗</a>
   </div>
   <div class="stage" data-glass>
     <div class="scene" aria-hidden="true">
@@ -75,6 +76,17 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <div><strong>5%</strong><small>Daily Risk Limit</small></div>
 <div><strong>20%</strong><small>Overall loss limit</small></div>
 </div>
+<section class="wrap" id="partners" aria-labelledby="partnerTitle">
+  <div class="partner-banner">
+    <div>
+      <strong>FundedOne Affiliate Program</strong>
+      <h2 id="partnerTitle">Earn 20% on eligible fees.</h2>
+      <p>Share a personal signup link with your community. Track referrals, commissions and withdrawals in your partner dashboard.</p>
+      <a class="partner-join" href="funded-affiliate-signup.html">Join Affiliate Program →</a>
+      <a class="partner-login" href="funded-affiliate.html">Partner login</a>
+    </div>
+  </div>
+</section>
 <section class="wrap" id="accounts">
 <div class="kicker">Account plans</div>
 <h2>Choose your account size</h2>
@@ -136,14 +148,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <div class="row"><span>Eligible net profit</span><b>$300</b></div>
 <small>Example only. Actual settlements depend on trade review and your agreement.</small></div>
 </div></section>
-<section class="wrap" id="partners" style="scroll-margin-top:110px;padding-block:42px">
-  <div style="background:radial-gradient(ellipse at top right,#136041,transparent 60%),#071a15;border:1px solid #317257;border-radius:26px;padding:clamp(24px,5vw,66px);color:#fff">
-  <strong style="color:#83ffc5;letter-spacing:.13em;font-size:12px">FUNDEDONE PARTNERS</strong>
-  <h2 style="color:white;margin:18px 0">Share FundedOne with your community.</h2>
-  <p style="color:#c4dfd6;max-width:620px;margin-bottom:26px">Earn 20% of eligible account purchase fees with your personal referral link. Track signups, commissions and withdrawals in one place.</p>
-  <a class="btn" href="funded-affiliate.html">Join Affiliate Program →</a>
-  </div></section>
-  <section class="wrap" id="faq">
+<section class="wrap" id="faq">
 <div class="faq-tools"><div class="kicker">Help centre</div><h2>Trader FAQs</h2>
 <input type="search" id="findFaq" placeholder="Search by keyword, e.g. re-entry" aria-label="Search frequently asked questions">
 <div class="filters" role="group" aria-label="FAQ topics"><button aria-pressed="true">All</button><button aria-pressed="false">Accounts</button><button aria-pressed="false">Trading</button><button aria-pressed="false">Payouts</button><button aria-pressed="false">Refunds</button></div>
@@ -171,7 +176,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 </section>
 </main>
 <footer>
-<div class="wrap"><a href="funded-affiliate.html">Join Affiliate Program ↗</a></div>
+<div class="wrap"><a href="funded-affiliate-signup.html">Join Affiliate Program ↗</a></div>
 <div class="wrap closing"><a href="#overview" aria-label="FundedOne home"><img alt="FundedOne" src="fo-brand-720.webp" width="1800" height="320"></a><a class="btn" href="#accounts">Explore plans <span>↑</span></a></div>
 <div class="wrap"><a href="#policies">Programme policies ↑</a><a href="FundedOne-Trading-Rules-and-Terms.pdf" download>Previous deposit terms (PDF) ↓</a><a href="https://twsenterprises.in/">← TradeWithSaagar</a><a href="funded-policies.html#risk">Risk disclosure →</a><a href="https://twsenterprises.in/contact.html">Contact us →</a>
 <small>TWS Enterprises · Programme preview. Trading involves substantial risk. Leverage can magnify losses and execution prices can move beyond loss thresholds. Returns are never guaranteed. Availability depends on eligibility, applicable permissions and the final written agreement.</small></div>

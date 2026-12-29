@@ -1,0 +1,26 @@
+#partners.wrap {padding-block:24px;scroll-margin-top:100px}
+.partner-banner,.partner-story {
+  background:linear-gradient(90deg,#051912 3%,#061b16e8 41%,#06291c1a 100%),url(fo-summit-1560.webp) center/cover;
+  border:1px solid #286c58;border-radius:28px;padding:clamp(24px,4vw,60px);
+  color:white;box-shadow:0 18px 44px #001c131a
+}
+.partner-banner strong {color:#81f8bf;font-size:12px;text-transform:uppercase;letter-spacing:.12em}
+#partners .partner-banner h2,.partners .partner-story h2 {color:white;font-size:clamp(30px,3.5vw,52px);margin:16px 0;line-height:1.08}
+#partners .partner-banner p,.partners .partner-story p {color:#dbefe8;max-width:50ch;font-size:16px;line-height:1.55;margin:0 0 20px}
+#partners .partner-join,.partner-login {display:inline-block;font-weight:650;font-size:14px;padding:15px 18px;border-radius:12px}
+#partners .partner-join {background:#85ffcc;color:#062219}
+#partners .partner-login {color:#fff;text-decoration:underline;text-underline-offset:4px}
+#partners .partner-join:hover {background:#adffde}
+.partners .partner-card {background:#0e1e1be8;padding:clamp(20px,3vw,42px);border:1px solid #24463c;border-radius:24px;min-width:0;box-shadow:0 24px 80px #0002}
+.partners .partner-card h1 {font-size:clamp(32px,3.4vw,48px)}
+.partners #google {width:100%;padding:16px}
+.partners #partnerEmail {overflow-wrap:anywhere;font-size:14px}
+.partners .partner-story {align-self:stretch;display:flex;flex-direction:column;justify-content:end;background-image:linear-gradient(0deg,#041510 2%,#072b21b0 58%,transparent),url(fo-summit-1560.webp)}
+.partners .partner-card .consent {display:block;line-height:1.6}
+.partners .partner-card .consent input {vertical-align:middle;margin-right:9px}
+.partners #intro {padding-block:clamp(26px,5vw,66px)}
+@media(max-width:840px){
+  .partners #intro {gap:18px}
+  #partners .partner-banner {background-image:linear-gradient(#041a13d9,#041a13bf),url(fo-summit-1560.webp)}
+  .partners .partner-story {padding-top:75px}
+}

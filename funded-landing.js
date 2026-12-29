@@ -330,7 +330,7 @@ document.addEventListener('keydown',event => {
     byId('menu').focus();
   }
 });
-const links=Array.from(byId('nav').children);
+const links=Array.from(byId('nav').children).filter(link => link.hash);
 const sections=links.map(link=>document.querySelector(link.hash));
 let current=0;
 function highlightPage(){

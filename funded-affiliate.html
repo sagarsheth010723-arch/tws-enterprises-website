@@ -6,9 +6,10 @@
 <meta name="theme-color" content="#060e0d">
 <title>Affiliate Program | FundedOne</title>
 <link rel="stylesheet" href="funded-partners.css">
-<script defer src="funded-session.js?v=partners1"></script>
-<script defer src="funded-partners.js?v=2"></script>
+<script defer src="funded-session.js?v=partners3"></script>
+<script defer src="funded-partners.js?v=3"></script>
 <link rel="stylesheet" href="fo-studio.css?v=1">
+<link rel="stylesheet" href="fo-partner-entry.css?v=3">
 </head>
 <body class="partners">
 <header><a href="funded.html" class="logo"><img src="fo-brand-720.webp" alt="FundedOne"></a>
@@ -17,16 +18,24 @@
 <main>
 <div id="flash" role="status" hidden></div>
 <section id="intro" class="hero">
-<div><small>FundedOne Affiliate Program</small>
-<h1>Share your link.<br><em>Earn 20%.</em></h1>
-<p>Earn a share of eligible account fees when new traders join through your link and pay. No sales minimum or exclusivity.</p>
-<div id="auth"><button id="google" class="accent" disabled>Continue with Google ↗</button>
+<div class="partner-card">
+<small>FundedOne Affiliate Program</small>
+<div id="auth">
+<h1>Partner login</h1>
+<p>Sign in to track your referrals, earnings and payouts.</p>
+<button id="google" class="accent" disabled>Continue with Google ↗</button>
+<p>New partner? <a href="funded-affiliate-signup.html">Create an affiliate account →</a></p>
 <details><summary>Use an existing email account</summary><form id="emailLogin"><label>Email<input type="email" name="email" autocomplete="email" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button></form></details></div>
-<form id="join" hidden><label>Full legal name<input name="name" required maxlength="80"></label><label>Mobile<input name="phone" type="tel" placeholder="+91" required></label><label class="wide">Channel or community URL<input type="url" name="channel" required maxlength="180"></label>
-<label class="wide consent"><input name="accept" type="checkbox" required>I agree to the partner terms below and will disclose commissions when sharing links.</label>
+<form id="join" hidden>
+<div class="wide"><small>Step 2 of 2 · Partner details</small><h1>Set up your profile</h1>
+<p id="partnerEmail"></p></div><label>Full legal name<input name="name" required maxlength="80"></label><label>Mobile<input name="phone" type="tel" placeholder="+91" required></label><label class="wide">Channel or community URL<input type="url" name="channel" required maxlength="180"></label>
+<label class="wide consent"><input name="accept" type="checkbox" required>I agree to the <a href="#terms">partner terms below</a> and will disclose commissions when sharing links.</label>
 <button class="accent wide">Join Affiliate Program →</button></form>
 </div>
-<div class="art"><img src="fo-gems-850.webp" alt=""><aside><small>Example · 20% share</small><strong>₹4,000</strong>on a ₹20,000 eligible fee</aside></div>
+<div class="partner-story">
+<small>Partner rewards</small><h2>Share your link.<br><em>Earn 20%.</em></h2>
+<p>For example, a ₹20,000 eligible fee earns you ₹4,000 at the standard rate.</p>
+</div>
 </section>
 <section id="workspace" hidden></section>
 <section id="terms">
