@@ -16,11 +16,17 @@ const visitor = (() => {
     return {...session, fs, db:fs.getFirestore(session.auth.app)};
   }
   async function onboarding(user, answers) {
+    let affiliateCode;
+    try {
+      const saved=JSON.parse(localStorage.getItem('fo:partner'));
+      if(saved?.expires>Date.now()) affiliateCode=saved.code;
+      else localStorage.removeItem('fo:partner');
+    } catch {}
     const path = answers ? 'onboarding' : 'onboarding/status';
     const response = await fetch('https://fundedone-payment-backend.onrender.com/' + path, {
       method:'POST',
       headers:{Authorization:'Bearer ' + await user.getIdToken(), 'Content-Type':'application/json'},
-      body:JSON.stringify(answers || {})
+      body:JSON.stringify({...answers,affiliateCode})
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Unable to load profile');

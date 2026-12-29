@@ -1,0 +1,290 @@
+'use strict';
+const el=id=>document.getElementById(id);
+const escapeText=value=>String(value??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const money=value=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2}).format(value/100);
+const date=ms=>new Date(ms).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'});
+const recent=(a,b)=>b.at-a.at;
+const formData=form=>Object.fromEntries(new FormData(form));
+const rate=bps=>bps/100+'%';
+const stat=(title,value)=>'<article><small>'+title+'</small><strong>'+escapeText(value)+'</strong></article>';
+const action=(name,label,id='')=>'<button data-action="'+name+'" data-id="'+escapeText(id)+'">'+label+'</button>';
+let session,user,model,link,tab='Overview',revision=0,loading=false;
+let exportRows=[],noticeTimer;
+function notify(text,error=false){
+  const box=el('flash');
+  box.hidden=false;
+  box.textContent=text;
+  box.classList.toggle('error',error);
+  clearTimeout(noticeTimer);
+  noticeTimer=setTimeout(()=>box.hidden=true,8000);
+}
+function dialog(html){
+  el('detail').innerHTML=html;
+  if(!el('modal').open)el('modal').showModal();
+}
+el('close').onclick=()=>el('modal').close();
+el('modal').onclose=()=>{if(!el('modal').open)el('detail').replaceChildren()};
+async function api(action,payload={}){
+  const signed=user;
+  const response=await fetch('https://fundedone-payment-backend.onrender.com/partners',{
+    method:'POST',headers:{Authorization:'Bearer '+await signed.getIdToken(),'Content-Type':'application/json'},
+    body:JSON.stringify({...payload,action}),signal:AbortSignal.timeout(90000)
+  });
+  const result=await response.json();
+  if(signed!==user)throw Error('Account changed. Refresh the page.');
+  if(!response.ok)throw Error(result.error||'Please try again.');
+  return result;
+}
+async function run(fn){
+  if(loading)return;
+  loading=true;
+  const buttons=[...document.querySelectorAll('button:enabled')];
+  buttons.forEach(b=>b.disabled=true);
+  try{await fn()}catch(e){
+    const message=e.code?.startsWith('auth/')?'Sign-in failed. Check your account or retry Google sign-in.':e.message;
+    if(el('modal').open){
+      const warn=document.createElement('p');
+      warn.textContent=message;
+      warn.setAttribute('role','alert');
+      el('detail').querySelector('[role=alert]')?.remove();
+      el('detail').append(warn);
+    }else notify(message,true);
+  }finally{buttons.forEach(b=>b.disabled=false);loading=false}
+}
+function table(headers,rows,empty,controls){
+  exportRows=[headers,...rows];
+  if(!rows.length)return '<p>'+empty+'</p>';
+  return '<div class="row"><label>Filter records<input id="filter" type="search" placeholder="Search this list"></label>'+action('export','Download CSV')+'</div>'+
+    '<div class="scroll"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+(controls?'<th>Actions</th>':'')+
+    '</tr></thead><tbody>'+rows.map((r,i)=>'<tr>'+r.map(v=>'<td>'+escapeText(v)+'</td>').join('')+
+    (controls?'<td>'+controls(i)+'</td>':'')+'</tr>').join('')+'</tbody></table></div>';
+}
+function report(){
+  const quote=value=>{
+    const text=String(value??'');
+    return '"'+(/^[\s]*[=+@-]/.test(text)?"'":'')+text.replaceAll('"','""')+'"';
+  };
+  const csv=exportRows.filter((r,i)=>!i||!document.querySelectorAll('#workspace tbody tr')[i-1]?.hidden)
+    .map(r=>r.map(quote).join(',')).join('\r\n');
+  const download=document.createElement('a');
+  download.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  download.download='FundedOne-'+tab+'.csv';
+  download.click();
+  setTimeout(()=>URL.revokeObjectURL(download.href),5000);
+}
+function graph(sales){
+  const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric'});
+  const days=Array.from({length:7},(_,i)=>fmt.format(Date.now()-(6-i)*86400000));
+  const totals=days.map(day=>sales.reduce((sum,s)=>sum+(fmt.format(s.at)===day?s.reward:0),0));
+  const high=Math.max(1,...totals);
+  return '<article><small>Net commission · last 7 days</small><strong>'+money(totals.reduce((a,b)=>a+b,0))+'</strong><div class="bar">'+
+    days.map((day,i)=>'<div title="'+day+' · '+money(totals[i])+'"><i style="height:'+Math.max(2,100*totals[i]/high)+'px"></i>'+day.slice(0,6)+'</div>').join('')+'</div></article>';
+}
+function ledger(sales,admin){
+  return table([...(admin?['Partner']:[]),'Client','Purchase · IST','Account size','Fee paid','Refund','Rate','Commission'],
+    sales.map(s=>[...(admin?[partnerName(s.owner)]:[]),s.client,date(s.at),money(s.size),money(s.fee),money(s.refunded),rate(s.bps),money(s.reward)]),
+    'Verified purchases will appear here.');
+}
+function partnerName(id){
+  const p=model.accounts.find(p=>p.id===id);
+  return p?p.name+' · '+p.code:id;
+}
+function payouts(rows,admin){
+  return table([...(admin?['Partner']:[]),'Requested · IST','Amount','Bank','Status','UTR / reason','Request ID'],
+    rows.map(r=>[...(admin?[partnerName(r.owner)]:[]),date(r.at),money(r.amount),'•••• '+r.last,r.state,r.note||'—',r.id]),
+    'No withdrawals requested.',admin?i=>['Processing','Requested'].includes(rows[i].state)?action('payout','Review',rows[i].id):'Closed':null);
+}
+function partnerPage(){
+  const {partner:p,clients,sales,payouts:requests}=model;
+  const paid=new Set(sales.map(s=>s.client)).size;
+  const pending=requests.find(r=>r.id===p.pending);
+  const status=p.bank?(p.verified?'Verified':'Awaiting verification'):'Bank details needed';
+  const share='<div class="panel shine"><small>Your personal referral link</small><h3>'+p.code+'</h3><code>'+link+'</code><br><div class="row">'+action('copy','Copy link')+
+    '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Explore FundedOne. I may earn a commission if you purchase through my link. '+link)+'">Share on WhatsApp ↗</a></div></div>';
+  if(tab==='Overview')return '<div class="stats">'+stat('Unique visits',p.clicks)+stat('Signups',p.signups)+stat('Paying traders',paid)+stat('Net earnings',money(p.earned))+'</div>'+
+    '<div class="split"><div>'+share+'<p>Signup to purchase · '+(clients.length?(100*paid/clients.length).toFixed(1)+'%':'—')+' · '+sales.length+' paid accounts</p></div>'+graph(sales)+'</div>'+
+    '<div class="panel"><h3>Latest activity</h3>'+
+    [...requests.map(r=>({at:r.updated||r.at,text:'Withdrawal · '+r.state+' · '+money(r.amount)})),
+      ...sales.map(s=>({at:s.at,text:'Purchase · '+s.client+' · '+money(s.reward)+' net commission'})),
+      ...clients.map(c=>({at:c.joined,text:'Signup · '+c.name}))].sort(recent).slice(0,6)
+      .map(a=>'<p>'+date(a.at)+' · '+escapeText(a.text)+'</p>').join('')+
+    (!clients.length?'<p>Share your link to track your first referred signup.</p>':'')+'</div>';
+  if(tab==='Referrals')return '<article><h3>Your referred traders</h3><p>Contact details are masked. Account fees are separate from refundable security deposits.</p>'+
+    table(['Client','Joined · IST','Name','Mobile','Email','City / state','Purchases','Latest size','Fees paid','Deposit','Net commission'],
+      clients.map(c=>{
+        const orders=sales.filter(s=>s.client===c.client);
+        return [c.client,date(c.joined),c.name,c.phone||'—',c.email,c.address||'—',orders.length,orders.length?money(orders[0].size):'—',
+          money(orders.reduce((a,s)=>a+s.fee,0)),'N/A · fee plans',money(orders.reduce((a,s)=>a+s.reward,0))];
+      }),'No referred traders yet.')+'</article>';
+  if(tab==='Commissions')return '<article><h3>Commission history</h3>'+ledger(sales,false)+'</article>';
+  if(tab==='Share kit')return share+'<div class="panel"><h3>Community caption</h3><p id="caption">Explore FundedOne account sizes, rules and weekly settlement terms before joining. Trading involves risk. I may earn a commission if you purchase through this link. '+link+'</p>'+action('caption','Copy caption')+' <a class="btn" href="fo-brand-720.webp" download>Download logo</a></div>';
+  return '<div class="stats">'+stat('Available',money(p.balance))+stat('Reserved',money(pending?.amount||0))+stat('Paid out',money(p.paid))+stat('Bank',status)+'</div>'+
+    '<div class="split"><article><h3>Bank account</h3><p>'+(p.bank?escapeText(p.bank.bank)+' · •••• '+p.bank.last+' · '+escapeText(p.bank.ifsc):'Add an Indian account in your own name.')+'</p>'+
+    (pending?'Bank details locked during withdrawal.':action('bank',p.bank?'Update details':'Add bank'))+
+    '<p>Contact support for identity and bank verification. A change requires fresh verification.</p></article>'+
+    '<article><h3>Withdraw earnings</h3><p>₹500 minimum · One open request at a time.</p>'+
+    (pending?'Request '+pending.state:p.verified&&p.enabled&&p.balance>=50000?
+    '<form id="withdraw"><label>Amount in INR<input name="amount" type="number" min="500" max="'+p.balance/100+'" step=".01" required></label><button class="accent">Send email OTP</button></form>':
+    'Requires active membership, a verified bank and sufficient balance.')+'</article></div><div class="panel"><h3>Withdrawal history</h3>'+payouts(requests,false)+'</div>';
+}
+function adminPage(){
+  const {accounts,sales,payouts:requests}=model;
+  const queue=requests.filter(r=>['Processing','Requested'].includes(r.state));
+  const summary='<div class="stats">'+stat('Partners',accounts.length)+stat('Bank reviews',accounts.filter(p=>p.bank&&!p.verified).length)+stat('Open withdrawals',queue.length)+stat('Reserved',money(queue.reduce((sum,r)=>sum+r.amount,0)))+'</div>';
+  let content;
+  if(tab==='Partners')content=table(['Name','Code','Email','Phone','Channel','Status','KYC & bank','Rate','Signups','Balance','Paid'],
+    accounts.map(p=>[p.name,p.code,p.email,p.phone,p.channel,p.enabled?'Active':'Paused',p.verified?'Verified':p.bank?'Review':'Missing',rate(p.bps),p.signups,money(p.balance),money(p.paid)]),
+    'No partner accounts yet.',i=>action('edit','Manage',accounts[i].id));
+  else content=tab==='Withdrawals'?payouts(requests,true):ledger(sales,true);
+  return summary+'<article>'+content+'</article>';
+}
+function render(){
+  const admin=!!model.accounts;
+  const tabs=admin?['Partners','Withdrawals','Commissions']:['Overview','Referrals','Commissions','Wallet','Share kit'];
+  if(!tabs.includes(tab))tab=tabs[0];
+  const p=model.partner;
+  el('workspace').innerHTML='<div class="row"><div><small>'+ (admin?'Administration':'Affiliate workspace · '+rate(p.bps))+'</small><h2>'+
+    (admin?'Partner operations':escapeText(p.name))+'</h2></div>'+action('refresh','Refresh ↻')+'</div>'+
+    (!admin&&!p.enabled?'<p>Account paused. Contact support before referring new traders.</p>':'')+
+    '<div class="tabs">'+tabs.map(t=>'<button aria-pressed="'+(t===tab)+'" data-tab="'+t+'">'+t+'</button>').join('')+'</div>'+
+    (admin?adminPage():partnerPage());
+  if(el('filter'))el('filter').oninput=e=>{
+    for(const row of el('workspace').querySelectorAll('tbody tr'))row.hidden=!row.innerText.toLowerCase().includes(e.target.value.toLowerCase())&&!row.textContent.toLowerCase().includes(e.target.value.toLowerCase());
+  };
+}
+async function load(){
+  const current=++revision;
+  el('modal').close();
+  el('workspace').hidden=true;
+  el('workspace').replaceChildren();
+  model=null;
+  el('auth').hidden=!!user;
+  el('join').hidden=true;
+  el('logout').hidden=!user;
+  el('admin').hidden=el('partner').hidden=true;
+  el('intro').hidden=!!user;
+  el('terms').hidden=false;
+  if(!user)return;
+  if(!user.emailVerified){notify('Verify your email, then sign in again.',true);return}
+  el('workspace').hidden=false;
+  el('workspace').textContent='Loading partner account…';
+  try{
+    const dashboard=await api('dashboard');
+    if(current!==revision)return;
+    el('admin').hidden=!dashboard.isAdmin;
+    const admin=location.hash==='#admin'&&dashboard.isAdmin;
+    el('partner').hidden=!admin;
+    const data=admin?await api('admin'):dashboard;
+    if(current!==revision)return;
+    if(!admin&&!dashboard.partner){
+      el('intro').hidden=el('join').hidden=false;
+      el('join').elements.name.value=user.displayName||'';
+      el('workspace').hidden=true;
+      return;
+    }
+    model=data;
+    if(!admin){
+      link='https://twsenterprises.in/funded.html?ref='+model.partner.code;
+      model.clients.sort((a,b)=>b.joined-a.joined);
+    }
+    model.sales.sort(recent);
+    model.payouts.sort(recent);
+    el('terms').hidden=admin;
+    render();
+  }catch(error){
+    if(current===revision)el('workspace').innerHTML='<p>Could not load the partner account.</p>'+action('refresh','Retry');
+    throw error;
+  }
+}
+function bankForm(){
+  dialog('<h2>Bank details</h2><p>Use your own account. Sign in again if your session is older than ten minutes.</p><form id="bank">'+
+    [['holder','Account holder'],['bank','Bank name'],['number','Account number'],['confirm','Repeat account number'],['ifsc','IFSC']].map(([key,title])=>'<label>'+title+'<input name="'+key+'" autocomplete="off" required></label>').join('')+
+    '<button class="wide accent">Submit for verification</button></form>');
+}
+async function manage(uid,id){
+  const p=model.accounts.find(a=>a.id===uid);
+  const {bank,version}=await api('adminBank',{uid});
+  if(version!==p.version)throw Error('Partner updated. Refresh to continue.');
+  const info='<h3>'+escapeText(p.name)+'</h3><p>'+escapeText(p.email)+' · '+p.code+'</p><p>'+
+    (bank?[bank.holder,bank.bank,bank.number,bank.ifsc].map(escapeText).join(' · '):'Bank details not submitted')+'</p>';
+  if(!id){
+    dialog(info+'<form id="edit" data-uid="'+escapeText(uid)+'"><label>Commission %<input type="number" name="percent" value="'+p.bps/100+'" min="0" max="100" step=".01" required></label>'+
+      '<label class="consent"><input type="checkbox" name="enabled" '+(p.enabled?'checked':'')+'>Active partner</label>'+
+      '<label class="wide consent"><input type="checkbox" name="verified" '+(p.verified?'checked':'')+' '+(!bank?'disabled':'')+'>I verified identity and ownership of this bank account</label>'+
+      '<button class="accent wide">Save partner settings</button></form>');
+    return;
+  }
+  const r=model.payouts.find(row=>row.id===id);
+  const processing=r.state==='Processing';
+  dialog(info+'<strong>'+money(r.amount)+'</strong><p>'+id+' · '+r.state+'</p><p>'+
+    (processing?'Check the bank ledger before transferring. Enter the UTR only after transfer. Reject only if unpaid.':'Claim the request before making a manual bank transfer. Reopen it to record the UTR.')+
+    '</p><form id="payout" data-id="'+id+'"><label class="wide">UTR if paid or rejection reason<input name="note" maxlength="120"></label>'+
+    '<button class="accent" value="'+(processing?'Paid':'Processing')+'">'+(processing?'Record paid':'Start processing')+'</button><button value="Rejected">Reject and release</button></form>');
+}
+document.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button)return;
+  const {action,id,tab:next}=button.dataset;
+  if(next){tab=next;render();return}
+  if(!action)return;
+  run(async()=>{
+    if(action==='refresh')return load();
+    if(action==='export')return report();
+    if(action==='bank')return bankForm();
+    if(action==='edit')return manage(id);
+    if(action==='payout')return manage(model.payouts.find(r=>r.id===id).owner,id);
+    if(['copy','caption'].includes(action)){
+      await navigator.clipboard.writeText(action==='copy'?link:el('caption').textContent);
+      notify('Copied to clipboard.');
+    }
+  });
+});
+document.addEventListener('submit',event=>{
+  event.preventDefault();
+  const form=event.target;
+  const data=formData(form);
+  const state=event.submitter?.value;
+  run(async()=>{
+    if(form.id==='emailLogin'){
+      await session.sdk.signInWithEmailAndPassword(session.auth,data.email,data.password);
+      form.reset();
+      return;
+    }
+    if(form.id==='join')await api('join',{...data,accept:data.accept==='on'});
+    if(form.id==='bank')await api('bank',data);
+    if(form.id==='withdraw'){
+      const amount=Math.round(Number(data.amount)*100);
+      await api('otp',{amount});
+      dialog('<h2>Confirm withdrawal</h2><p>Enter the code sent to your email for '+money(amount)+'. Expires in five minutes.</p><form id="otp" data-amount="'+amount+'"><input aria-label="OTP" name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required><button class="accent">Confirm request</button></form>');
+      return;
+    }
+    if(form.id==='otp'){
+      const amount=Number(form.dataset.amount);
+      const receipt=await api('withdraw',{amount,otp:data.otp});
+      await load().catch(()=>notify('Request received. Refresh to update your wallet.'));
+      dialog('<small>Withdrawal requested</small><h2>'+money(amount)+'</h2><p>We aim to credit your verified bank account within 24 hours of approval. Bank or review delays are possible.</p><code>'+receipt.id+'</code>');
+      return;
+    }
+    if(form.id==='edit'||form.id==='payout'){
+      const id=form.dataset.id;
+      const uid=form.dataset.uid||model.payouts.find(r=>r.id===id).owner;
+      const version=model.accounts.find(a=>a.id===uid).version;
+      if(form.id==='edit')await api('adminEdit',{uid,version,bps:Math.round(Number(data.percent)*100),verified:data.verified==='on',enabled:data.enabled==='on'});
+      else await api('adminPayout',{uid,id,version,state,note:data.note});
+    }
+    await load();
+    notify('Changes saved.');
+  });
+});
+window.onhashchange=()=>load().catch(e=>notify(e.message,true));
+el('logout').onclick=()=>run(()=>session.sdk.signOut(session.auth));
+el('google').onclick=()=>run(()=>session.sdk.signInWithPopup(session.auth,new session.sdk.GoogleAuthProvider()));
+visitor.connect({authOnly:true}).then(connection=>{
+  session=connection;
+  el('google').disabled=false;
+  session.sdk.onAuthStateChanged(session.auth,signed=>{
+    user=signed;
+    tab='Overview';
+    load().catch(e=>notify(e.message,true));
+  });
+}).catch(()=>notify('Sign-in unavailable. Check your connection and reload.',true));
