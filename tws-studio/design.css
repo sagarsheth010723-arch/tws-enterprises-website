@@ -522,3 +522,42 @@ dialog p a{text-decoration:underline}
   #results :is(td,th){padding:8px 2px}
 }
 
+
+/* FundedOne access in the masthead */
+.mast .menuAsk { display:none }
+.mast .fundedButton {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  font-size:14px; font-weight:800; letter-spacing:-.025em; white-space:nowrap;
+  min-height:43px; padding:0 17px; border-radius:99px;
+  color:#effff7; background:linear-gradient(115deg,#042f25,#006347);
+  border:1px solid #16ac79; box-shadow:inset 0 1px #ffffff2e,0 5px 14px #006a461c;
+}
+.mast .fundedButton i {color:#92ffbf;display:flex}
+.mast .fundedButton .icon {width:16px;height:16px}
+.mast .fundedButton:focus-visible {outline:3px solid var(--green);outline-offset:3px}
+.mast .fundedButton:hover {background:#07523d;box-shadow:0 6px 20px #00aa6940}
+@media(prefers-reduced-motion:no-preference) {
+  .fundedButton,.fundedButton i {transition:transform .22s ease,box-shadow .22s ease}
+  .fundedButton:hover {transform:translateY(-2px)}
+  .fundedButton:hover i {transform:translate(2px,-2px)}
+}
+@media(max-width:620px) {
+  .mast .contactBtn {display:none}
+  .mast .fundedButton {font-size:13px;min-height:37px;padding:0 12px;gap:5px}
+  .mast .utilities {gap:8px}
+}
+@media(max-width:455px) {
+  .mast .oneLink {display:none}
+  .mast .menuAsk {display:block;padding:15px 5px;font-weight:700;color:var(--green)}
+}
+@media(max-width:354px) {
+  .mast .fundedButton i {display:none}
+  .mast .fundedButton {padding-inline:9px}
+  .mast .utilities {gap:4px}
+}
+
+@media (min-width:1081px) and (max-width:1280px) {
+  .wrap.mast {width:95%}
+  .mast .utilities,.mast .mainNav {gap:11px}
+  .mast .fundedButton,.mast .contactBtn {padding-inline:13px}
+}
