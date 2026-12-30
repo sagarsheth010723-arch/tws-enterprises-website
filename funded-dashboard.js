@@ -991,7 +991,9 @@ async function start() {
     await session.auth.authStateReady();
     if (!session.auth.currentUser) return login();
     if(!session.auth.currentUser.emailVerified)return login();
-    if (!await visitor.ready(session.auth.currentUser, selected)) return;
+    const signed = session.auth.currentUser;
+    if (!await visitor.ready(signed, selected)) return;
+    if (signed.uid !== session.auth.currentUser?.uid) return location.reload();
     live=session; uid=session.auth.currentUser.uid;
     FundedOffer.refresh(session.auth.currentUser);
     const [p,b]=await Promise.all([live.fs.getDoc(ref('users')),live.fs.getDoc(ref('bankDetails'))]);
@@ -1651,13 +1653,13 @@ function renderScreen(){
       `<form id="cash"><label>Withdrawal in USD<input type="number" step=".01" min=".01" max="${available}" required></label>
       <button class="action">Simulate Saturday request</button></form>`:'<p>No eligible profit above allocation.</p>'}
       ${link('bank','Payout details')}</article>`,
-    deposit:()=>`<article><h2>Security deposit · 10%</h2><strong>${money(a.capital/10)}</strong>
-      <p>${eligible?'No trades recorded. A request within seven calendar days qualifies for a full deposit refund. After seven days the refund is '+money(a.capital*.05)+' (5% of capital).':'Non-refundable because trading has started.'}</p>
-      <p>Eligible requests must be sent from the registered email address.</p><div class="buttons">${eligible?'<a href="mailto:director@twsenterprises.in?subject=FundedOne%20refund%20enquiry">Email support ↗</a>':''}<a href="funded-policies.html#refunds" target="_blank">Refund terms ↗</a></div></article>`,
+    deposit:()=>`<article><h2>One-time fees &amp; refunds</h2>
+      <p>Request cancellation by day seven (payment date is day one, IST). All accounts in the order must be unused. Report duplicate charges or service issues separately.</p>
+      <a href="funded-policies.html#refunds" target="_blank" rel="noopener">Refund terms ↗</a></article>`,
     transactions:()=>'<article><h2>Transaction history</h2>'+table(['Type','Amount','Status'],events)+'<p>Preview ledger · No funds transferred.</p><button onclick="window.print()">Print / Save PDF</button></article>',
     docs:()=>`<article><h2>Programme documents</h2><p>Draft for review</p>
       <a class="action" href="${rulesFile}" target="_blank">View rules & terms ↗</a>
-      ${Object.entries({terms:'Account terms',rules:'Trading rules',payouts:'Profit retention & payouts',refunds:'Refund policy',privacy:'Privacy policy',risk:'Risk disclosure'}).map(([id,label])=>`<a class="line" href="funded-policies.html#${id}" target="_blank">${label} ↗</a>`).join('')}
+      ${Object.entries({terms:'Account terms',rules:'Trading rules',payouts:'Simulation results',refunds:'Refund policy',privacy:'Privacy policy',risk:'Risk disclosure'}).map(([id,label])=>`<a class="line" href="funded-policies.html#${id}" target="_blank">${label} ↗</a>`).join('')}
       <p>Signed trader and profit-sharing agreements are pending issuance.</p>
       <div class="buttons">${link('transactions','Transactions')}${link('settlement','Statements')}${link('cert','Certificates')}</div></article>`,
     cert:()=>'<article><h2>Payout certificates</h2><p>No completed payouts. Certificates become available after a verified payout.</p>'+link('withdraw','Check withdrawals')+'</article>',
@@ -1668,7 +1670,7 @@ function renderScreen(){
     help:()=>`<article><h2>Help centre</h2>
       <details><summary>When can I withdraw?</summary>Submit a request on Saturday. Approved withdrawals are scheduled within 24–48 hours of the request.</details>
       <details><summary>Why is trading disabled?</summary>A daily breach pauses trading for the day. An overall breach locks the account. Review your rule monitor.</details>
-      <details><summary>Can I get a refund?</summary>Only unused accounts qualify. See the refund terms in Documents.</details>
+      <details><summary>Can I get a refund?</summary>For voluntary cancellation, request by day seven with no trades across the order. See Refund policy in Documents.</details>
       <p><a href="https://wa.me/919833344392" target="_blank" rel="noopener">Contact relationship manager on WhatsApp ↗</a></p></article>
       <form id="ticket"><h2>Raise a ticket</h2><label>Topic<select>${['Account','Payment','Trading rules','Reset','Upgrade','Downgrade','Other'].map(v=>'<option>'+v+'</option>').join('')}</select></label>
       <label>Message<textarea required maxlength="900" placeholder="Use sample details only"></textarea></label>
@@ -1774,5 +1776,11 @@ function renderScreen(){
   }
 }
 start().catch(error => {
-  byId('loading').textContent = 'Unable to open dashboard. Reload or contact support. '+(error.code||'');
+  const status = byId('loading');
+  status.textContent = 'Could not open your dashboard. ';
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.textContent = 'Retry';
+  retry.onclick = () => location.reload();
+  status.append(retry);
 });

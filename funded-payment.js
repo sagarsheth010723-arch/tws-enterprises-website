@@ -147,6 +147,11 @@
     const link = el('continue');
     const payable = gateway.eligible(current);
     const review = orders.find(row=>row.paymentReview && row.amount===selected);
+    if (el('retryProfile').hidden === false) {
+      form.hidden = el('gateway').hidden = el('next').hidden = el('requestLink').hidden = true;
+      note.textContent = 'Unable to load your profile or orders.';
+      return;
+    }
     if (!current && (!FundedOffer.enabled() || review)) {
       form.hidden=el('gateway').hidden=el('next').hidden=el('requestLink').hidden=true;
       el('reviewCost').textContent=el('total').textContent=el('deposit').textContent='—';
@@ -247,15 +252,23 @@
       let stop;
       sdk.onAuthStateChanged(auth, async user => {
         stop?.();
+        el('retryProfile').hidden = true;
+        profileReady = false;
+        orders = [];
+        loading = true;
+        render();
         if (!user?.emailVerified) return guest();
         try {
           if (!await visitor.ready(user, selected) || auth.currentUser?.uid !== user.uid) return;
         } catch {
-          guest();
-          el('paymentNote').textContent = 'Could not check your profile. Reload to retry.';
+          if (auth.currentUser?.uid !== user.uid) return;
+          el('retryProfile').hidden = false;
+          el('retryProfile').onclick = () => location.reload();
+          render();
           return;
         }
         await FundedOffer.refresh(user);
+        if (auth.currentUser?.uid !== user.uid) return;
         const uid = user.uid;
         orders = [];
         signedIn = true;
@@ -279,8 +292,11 @@
           loading = false;
           render();
         }, () => {
-          guest();
-          el('paymentNote').textContent = 'Could not load purchase requests. Sign in again to retry.';
+          if (auth.currentUser?.uid !== uid) return;
+          profileReady = false;
+          el('retryProfile').hidden = false;
+          el('retryProfile').onclick = () => location.reload();
+          render();
         });
       });
     } catch {

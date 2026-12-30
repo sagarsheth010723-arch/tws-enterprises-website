@@ -37,44 +37,24 @@ function dialog(html){
 }
 el('close').onclick=()=>el('modal').close();
 el('modal').onclose=()=>{if(!el('modal').open)el('detail').replaceChildren()};
-const backendURL='https://fundedone-payment-backend.onrender.com';
-async function health(){
-  const response=await fetch(backendURL+'/health',{cache:'no-store',signal:AbortSignal.timeout(70000)});
-  if(!response.ok)throw Error('Backend health HTTP '+response.status);
-  const state=await response.json();
-  if(!state.ok)throw Error('Backend unavailable');
-  return state;
-}
-const warmup=health().catch(()=>null);
-async function api(action,payload={}){
-  const signed=user;
-  const canRetry=action==='dashboard'||action==='admin';
-  const generation=revision;
-  let response;
-  for(let attempt=0;attempt<2;attempt++){
-    if(signed!==user||generation!==revision)throw Error('Session changed. Refresh the page.');
-    const token=await signed.getIdToken();
-    try{
-      response=await fetch(backendURL+'/partners',{
-        method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-        body:JSON.stringify({...payload,action}),signal:AbortSignal.timeout(90000)
-      });
-      if(!canRetry||attempt||![502,503,504].includes(response.status))break;
-    }catch(error){
-      if(!canRetry)throw Error('Connection lost. Refresh and check the latest status before submitting again.');
-      if(attempt)throw Error('Health check passed, but the browser could not reach /partners. Check the network or CORS error.');
+async function api(action, payload = {}) {
+  const signed = user;
+  const generation = revision;
+  const token = await signed.getIdToken();
+  const current = () => signed === user && generation === revision;
+  if (!current()) throw Error('Session changed. Refresh the page.');
+  const {response, data} = await FundedConnection.request('partners', {
+    method: 'POST',
+    headers: {Authorization:'Bearer ' + token, 'Content-Type':'application/json'},
+    body: JSON.stringify({...payload, action})
+  }, () => {
+    if (current() && ['dashboard', 'admin'].includes(action)) {
+      el('workspace').textContent = 'Connecting to FundedOne… Startup may take about a minute.';
     }
-    if(generation!==revision||signed!==user)throw Error('Session changed.');
-    el('workspace').textContent='Reconnecting to FundedOne. Server startup can take about a minute…';
-    const state=await warmup || await health().catch(()=>null);
-    if(!state)throw Error('Unable to reach /health. Check the Render service and retry.');
-    if(state.mode!=='live')throw Error('The partner service requires live mode. Contact support.');
-    await new Promise(resolve=>setTimeout(resolve,1500));
-  }
-  if(signed!==user)throw Error('Account changed. Refresh the page.');
-  const result=await response.json().catch(()=>null);
-  if(!response.ok||!result)throw Error('Partner API HTTP '+response.status+' · '+(result?.error||'Unexpected server response'));
-  return result;
+  });
+  if (!current()) throw Error('Account changed. Refresh the page.');
+  if (!response.ok || data.mode !== 'live') throw Error(data.error || 'Partner service unavailable.');
+  return data;
 }
 async function run(fn){
   if(loading)return;

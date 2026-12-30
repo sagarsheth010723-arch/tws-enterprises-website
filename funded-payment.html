@@ -13,13 +13,14 @@
   <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fo-payment.css?v=cards2">
 
-  <script defer src="funded-session.js?v=private1"></script>
-  <script defer src="funded-pricing.js?v=final31"></script>
+  <script defer src="funded-connection.js?v=release31"></script>
+<script defer src="funded-session.js?v=release31"></script>
+  <script defer src="funded-pricing.js?v=release31"></script>
   <script defer src="funded-experience.js?v=series26b"></script>
   <script defer src="funded-plans.js?v=private1"></script>
-  <script defer src="funded-gateway.js?v=private1"></script>
-  <script defer src="funded-payment.js?v=final31"></script>
-<script defer src="funded-currency.js?v=cards2"></script>
+  <script defer src="funded-gateway.js?v=release31"></script>
+  <script defer src="funded-payment.js?v=release31"></script>
+<script defer src="funded-currency.js?v=release31"></script>
 <link rel="stylesheet" href="fo-founding.css?v=private1">
   <link rel="stylesheet" href="fo-checkout.css?v=cards2">
 </head>
@@ -108,6 +109,7 @@
       </div>
       <p class="simulation">You’re paying for simulation access. Virtual balances and profits have no cash value.</p>
       <p id="paymentNote" role="status"></p>
+      <button id="retryProfile" type="button" hidden>Retry checkout</button>
       <form id="directPay" hidden style="margin:16px 0">
         <label style="display:block;font-size:14px;line-height:1.6;margin-bottom:16px">
           <input type="checkbox" required style="width:18px;height:18px;vertical-align:middle;accent-color:#0c995e">

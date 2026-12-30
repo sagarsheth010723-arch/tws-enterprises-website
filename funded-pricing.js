@@ -1,7 +1,6 @@
 'use strict';
 
 const FundedOffer = (() => {
-  const api = 'https://fundedone-payment-backend.onrender.com/';
   const catalog = [
     ['Ignite',10000,99,99], ['Prime',25000,149,149], ['Elite',50000,249,299],
     ['Apex',100000,349,499], ['Pro',250000,599,799], ['Titan',500000,799,1099]
@@ -65,14 +64,13 @@ const FundedOffer = (() => {
       row.depositStatus!=='received' && row.accepted && ['approved','pending'].includes(row.status));
   }
   async function call(path,identity,body) {
-    const options = {cache:'no-store',signal:AbortSignal.timeout(90000)};
+    const options = {};
     if (identity) {
       options.method='POST';
       options.headers={Authorization:'Bearer '+await identity.getIdToken(),'Content-Type':'application/json'};
       options.body=JSON.stringify(body || {});
     }
-    const response = await fetch(api+path,options);
-    const result = await response.json();
+    const {response, data:result} = await FundedConnection.request(path, options);
     if (!response.ok || result.mode!=='live') throw new Error(result.error || 'Pricing unavailable. Please retry.');
     return result;
   }

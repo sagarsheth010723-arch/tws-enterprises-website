@@ -60,9 +60,7 @@
     loading=true;
     update();
     try {
-      const response=await fetch('https://fundedone-payment-backend.onrender.com/rate',
-        {signal:AbortSignal.timeout(90000),cache:'no-store'});
-      const fx=await response.json();
+      const {response, data:fx} = await FundedConnection.request('rate');
       if (!response.ok || fx.mode!=='live' || !Number.isFinite(fx.usdInr) || fx.usdInr<=0) throw Error();
       reference=fx;
     } catch { reference=null; }

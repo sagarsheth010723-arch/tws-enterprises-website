@@ -7,11 +7,11 @@ function createFundedGateway({session, currentOrder}) {
   async function paymentAPI(path, orderId, extra = {}) {
     const user = session()?.auth.currentUser;
     if (!user || !user.emailVerified) throw new Error('Sign-in required');
-    const response = await fetch('https://fundedone-payment-backend.onrender.com/'+path, {
+    const {response, data:result} = await FundedConnection.request(path, {
       method:'POST', headers:{Authorization:'Bearer '+await user.getIdToken(), 'Content-Type':'application/json'},
-      body:JSON.stringify({...extra,orderId}), signal:AbortSignal.timeout(90000)
+      body:JSON.stringify({...extra,orderId})
     });
-    const result = await response.json();
+    if (session()?.auth.currentUser?.uid !== user.uid) throw Error("Sign in again to check payment.");
     if (!response.ok || result.mode !== 'live') throw new Error(result.error || 'Payment service unavailable');
     return result;
   }
@@ -81,7 +81,16 @@ function createFundedGateway({session, currentOrder}) {
     state.message = path === 'verify' ? 'Waiting for server confirmation.' : 'Connecting to the payment service…';
     if (eligible(currentOrder()) && currentOrder().id === order.id) drawTest(order);
     try {
-      let result = await paymentAPI(path, order.id, response);
+      let result;
+      try {
+        result = await paymentAPI(path, order.id, response);
+      } catch (error) {
+        if (path !== 'verify' || error.code !== 'connection-unavailable') throw error;
+        if (!eligible(currentOrder()) || currentOrder().id !== order.id) return;
+        state.message = 'Checking payment status. Please do not pay again.';
+        drawTest(order);
+        result = await paymentAPI('status', order.id);
+      }
       // A lost verification response can be retried without opening a second checkout.
       if (path === 'status' && result.status === 'created' && state.pendingResponse &&
           state.quote?.order_id === result.order_id && eligible(currentOrder()) && currentOrder().id === order.id) {

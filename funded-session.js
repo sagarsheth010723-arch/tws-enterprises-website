@@ -23,12 +23,14 @@ const visitor = (() => {
       else localStorage.removeItem('fo:partner');
     } catch {}
     const path = answers ? 'onboarding' : 'onboarding/status';
-    const response = await fetch('https://fundedone-payment-backend.onrender.com/' + path, {
+    const {response, data:result} = await FundedConnection.request(path, {
       method:'POST',
       headers:{Authorization:'Bearer ' + await user.getIdToken(), 'Content-Type':'application/json'},
       body:JSON.stringify({...answers,affiliateCode})
+    }, answers ? undefined : () => {
+      const status = document.querySelector('#loading, #paymentNote, #status');
+      if (status && !status.hidden) status.textContent = 'Connecting to FundedOne… Startup may take about a minute.';
     });
-    const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Unable to load profile');
     return result;
   }
