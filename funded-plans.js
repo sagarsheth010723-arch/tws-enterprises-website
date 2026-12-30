@@ -41,26 +41,40 @@ const FundedPlans = (() => {
     const signature=[amount,t.fee,t.loss].join('/');
     if (host.dataset.signature===signature) return;
     host.dataset.signature=signature;
-    const title=element('div','rule-title',t.name+' · '+money(amount));
-    title.append(element('span','',t.series+' Series'));
+    const top=element('div','rule-top');
+    const title=element('strong','rule-name',t.name+' · '+money(amount));
     title.setAttribute('aria-live','polite');
-    const table=element('table','');
-    table.append(element('caption','','Trading rules'));
-    const rows=[
-      ['Trading style',t.pro?'Intraday and swing':'Intraday only'],
-      ['Maximum loss', (t.loss===null?'Fee paid':money(t.loss))+(t.pro?' · 5% of allocation':' · Purchase fee')],
-      ['Account locks at', t.floor===null?'Allocation less fee paid':money(t.floor)+' equity or below'],
-      ['Minimum hold',t.hold+' on winning and losing trades'],
-      ['Open positions',t.pro?'Up to 10':'1 at a time'],
-      ['Daily trades',t.pro?'Unlimited':'Up to 10'],
-      ['After 3 consecutive losses',t.cooldown+' without new entries'],
-      ['NSE options', 'Wait 15 minutes after fully closing the same contract before re-entry, in either direction.'],
-      ['COMEX','No re-entry wait. The loss cooldown still applies.'],
-      ['High-impact news',t.pro?'Trading allowed within risk limits.':'No new entries from 15 minutes before until 15 minutes after a scheduled release.'],
-      ['Overnight & weekends', t.pro?'Allowed through the monthly contract’s last trading cutoff, subject to market hours.':'Close at least 15 minutes before the market closes.'],
-      ['Reactivation',money(t.reset)+' · Regular fee'],
-      ['Profit share & settlement','100% of eligible net profits · Weekly review']
+    top.append(title,element('span','rule-series',t.series+' Series'));
+    const stats=element('dl','rule-stats');
+    const items=[
+      ['session','Trading style',t.pro?'Intraday + swing':'Intraday only'],
+      ['time','Minimum hold',t.pro?'5 min':'15 min'],
+      ['stack','Open positions',t.pro?'Up to 10':'1 at a time'],
+      ['bars','Daily trades',t.pro?'Unlimited':'Up to 10']
     ];
+    for (const [icon,label,value] of items) {
+      const card=element('div','rule-stat');
+      const term=element('dt','',label);
+      const mark=element('i','rule-symbol rs-'+icon);
+      mark.setAttribute('aria-hidden','true');
+      term.append(mark);
+      card.append(term,element('dd','',value));
+      stats.append(card);
+    }
+    const pause=element('div','rule-pause');
+    pause.append(element('span','','After 3 consecutive losses'),element('strong','',t.cooldown+' cooldown'));
+    const extra=element('details','rule-more');
+    extra.append(element('summary','','Re-entry, news & account rules'));
+    const rows=[
+      ['NSE options','Wait 15 minutes after a full exit before trading the same contract in either direction.'],
+      ['COMEX','No re-entry delay. The loss cooldown still applies.'],
+      ['High-impact news',t.pro?'Trading allowed within risk limits.':'No fresh entries from 15 minutes before to 15 minutes after a scheduled release.'],
+      ['Holding period',t.pro?'Overnight and weekend holds allowed until the monthly contract cutoff.':'Close at least 15 minutes before the market closes.'],
+      ['Risk exits','Minimum hold applies to gains and losses. A forced risk exit takes priority.'],
+      ['Loss cooldown','Manage or close existing positions during the pause. New entries resume once all restrictions clear.'],
+      ['Reactivation',money(t.reset)+' at the regular fee.']
+    ];
+    const table=element('table','');
     const body=element('tbody','');
     for (const [label,value] of rows) {
       const row=element('tr','');
@@ -70,12 +84,19 @@ const FundedPlans = (() => {
       body.append(row);
     }
     table.append(body);
-    const note=element('p','rule-note','Realised and floating P&L and charges count toward equity throughout the hold. At the limit, trading locks and all positions are submitted for closure, even during the minimum hold. Gaps or illiquidity can delay execution and increase losses.');
-    const link=element('a','','Full trading rules ↗');
+    extra.append(table);
+    const link=element('a','','Full rules ↗');
     link.href='funded-policies.html#rules';
     link.target='_blank';
     link.rel='noopener';
-    host.replaceChildren(title,table,note,link);
+    const footer=element('div','rule-bottom');
+    footer.append(extra,link);
+    const basis=t.pro?'5% of the starting balance':'the purchase fee';
+    const limits=host.id==='selectedTerms' && t.loss!==null
+      ? 'Max loss '+money(t.loss)+' · Lock equity '+money(t.floor)+'. '
+      : '';
+    const note=element('p','rule-disclosure',limits+'The virtual loss limit equals '+basis+'. Open and closed P&L and charges count toward equity. When equity reaches or falls below the lock level, trading locks and all open positions are submitted for closure.');
+    host.replaceChildren(top,stats,pause,footer,note);
   }
 
   function element(tag, name, text) {
