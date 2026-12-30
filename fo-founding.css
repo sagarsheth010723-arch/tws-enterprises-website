@@ -214,3 +214,6 @@ body:not(.night) #cards+.plan-terms,.day .plan-terms,.day #selectedTerms{--rule-
   .landing .bar .brand{max-width:33vw}
   .landing .bar .brand img{max-width:100%}
 }
+
+.pack-note{font-size:14px;line-height:1.6;margin:18px auto;max-width:820px;padding:14px 18px;border:1px solid #41c89448;border-radius:14px;background:#39c2900c}
+.pack-note a{text-decoration:underline;text-underline-offset:3px}

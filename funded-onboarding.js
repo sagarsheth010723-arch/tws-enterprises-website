@@ -226,6 +226,11 @@ function populate(q) {
   question(3,'consent','Confirm each statement to continue',q.consent);
 }
 function dashboard(plan) {
+  const params=new URLSearchParams(location.search);
+  if (plan && plan===visitor.plan && params.get('from')==='offer') {
+    const pack='&qty='+(Number(params.get('qty')) || 1)+'&resets='+(Number(params.get('resets')) || 0);
+    return location.replace(FundedOffer.linkFor(plan)+pack);
+  }
   location.replace('funded-dashboard.html' + (plan ? '?plan='+plan : '') + '#overview');
 }
 const country = $('#residence');
@@ -295,6 +300,11 @@ form.onsubmit = async event => {
     const result = await visitor.onboarding(user,answers);
     if (!result.complete) throw new Error('Please retry.');
     $('main').hidden = $('header').hidden = true;
+    if (new URLSearchParams(location.search).get('from')==='offer' && result.plan===visitor.plan) {
+      $('#success').childNodes.forEach(node=>{
+        if (node.nodeType===3 && node.textContent.includes('Redirecting')) node.textContent='Returning to checkout…';
+      });
+    }
     $('#success').hidden = false;
     setTimeout(()=>dashboard(result.plan),matchMedia('(prefers-reduced-motion: reduce)').matches ? 550 : 1550);
   } catch (error) {

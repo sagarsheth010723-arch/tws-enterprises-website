@@ -577,10 +577,11 @@ function updateOverview() {
     row.append(thumbnail);
     const details = add(row, 'div', '');
     add(details, 'small', eligible(order) ? 'Payment due' : order.depositStatus === 'received' ? 'Paid' : String(order.status || 'pending'));
-    add(details, 'strong', money(order.amount) + ' account');
+    add(details, 'strong', (order.quantity || 1)+' × '+money(order.amount)+' practice account');
+    if (order.resets) add(details,'span','Protection · '+order.resets+' prepaid reset(s) per account');
     if (order.paidPaise) {
       const inr=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'});
-      add(details,'span','Allocation '+inr.format(order.amount*order.usdInr)+' · Paid '+inr.format(order.paidPaise/100));
+      add(details,'span','Allocation '+inr.format(order.amount*(order.quantity || 1)*order.usdInr)+' · Paid '+inr.format(order.paidPaise/100));
     }
     const deposit = order.depositStatus === 'received' ? 'Received' : 'Unconfirmed';
     const date = liveDate(order.createdAt);
@@ -589,8 +590,8 @@ function updateOverview() {
     const price = money(FundedOffer.price(order.amount, applied, order).total) + ' fee' + (applied ? (order.founding ? ' · Founding 100' : ' · 30% off') : '');
     add(details, 'span', invalid ? 'Offer expired' : price + ' · ' + deposit + ' · ' + date);
     if (order.depositStatus === 'received') {
-      const assigned = liveAccounts.some(account => account.orderId === order.id);
-      add(details,'p',assigned ? 'MT5 account assigned.' : 'MT5 credentials will appear here when assigned.');
+      const assigned = liveAccounts.filter(account => account.orderId === order.id).length;
+      add(details,'p',assigned+' of '+(order.quantity || 1)+' MT5 accounts assigned.');
     }
     const link = add(row, 'a', eligible(order) ? 'Pay fee →' : 'View payment →');
     link.className = 'action';
@@ -726,6 +727,12 @@ function summary(amount, order) {
   byId('netUsd').textContent = money(total);
   byId('priceNote').textContent = order ? (order.founding ? 'Founding 100' : 'Previous offer') :
     'First 100 members · 31 Dec 2026, 11:59 PM IST';
+  if (order?.pack) {
+    byId('appliedPrice').hidden=false;
+    byId('savedUsd').previousElementSibling.textContent='Total savings';
+    byId('priceNote').textContent=order.quantity+' × '+money(amount)+' · '+order.pack.accountFees.map(money).join(' + ')+
+      (order.resets?' · Protection '+money(order.pack.protection)+' ('+order.resets+' resets each)':'');
+  }
   byId('changePlan').href = applied ? FundedOffer.linkFor(amount) : '#plans';
   if (chosen.dataset.amount !== String(amount)) {
     chosen.dataset.amount = amount;
@@ -937,7 +944,7 @@ byId('accept').onsubmit = async event => {
   if (button.disabled || !reviewReady || !selected) return;
   if (reviewedOffer !== FundedOffer.active()) return refreshOffer();
   const amount = selected;
-  const open = FundedOffer.openRequest(sortedOrders(), amount);
+  const open = FundedOffer.openRequest(sortedOrders(), amount, 1, 0);
   if (open) {
     autoPayId = open.id;
     location.replace(paymentLink(open.id));
@@ -1355,7 +1362,7 @@ function accounts(a){
   return `<article><div class="row"><h2>${a.account} · MT5</h2><b>${a.locked?'Locked':'Active'}</b></div>
   <p>Sample account · One account per trader · No fixed expiry</p>
   ${table(['Milestone','Details'],[['Allocation',money(a.capital)],['Fee',money(a.capital/10)],['Purchased & activated',a.fresh?'22 Dec 2026':'01 Dec 2026'],['First trade',a.fresh?'Awaiting trade':'01 Dec 2026'],['Account status',a.locked?'Locked on 22 Dec · Overall drawdown reached':'Active'],['KYC','Simulated approval'],['Profit share','100% of eligible net profit']])}
-  <p>${a.locked?'Trading is suspended. Review the breach before requesting a reset.':'Only one trading account is allowed. Review eligibility before requesting any change.'}</p>
+  <p>${a.locked?'Trading is suspended. Review the breach before requesting a reset.':'Only one verified profile is allowed. Review eligibility before requesting any change.'}</p>
   <div class="buttons">${link('rules','Rule monitor')}<a href="funded-policies.html#changes" target="_blank">Reset, upgrade & downgrade rules ↗</a></div></article>
   <article><h2>Account changes</h2><p>Requests require team review. The preview creates a local ticket.</p><div class="buttons">
   ${(a.locked?['Reset','Downgrade']:['Upgrade','Reset',...(a.balance<a.capital?['Downgrade']:[])]).map(action=>`<button data-change="${action}">Request ${action.toLowerCase()} →</button>`).join('')}</div></article>`+health(a);
@@ -1382,6 +1389,7 @@ function liveDate(value) {
     timeZone:'Asia/Kolkata', day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit'
   }) + ' IST';
 }
+let resetAccount;
 function liveRequestForm(type) {
   const form=add(screenContent,'form','');form.id='live-request';form.dataset.type=type;
   add(form,'h2',type==='withdrawal'?'Request a withdrawal':type==='refund'?'Request a refund':'Open a support ticket');
@@ -1396,6 +1404,10 @@ function liveRequestForm(type) {
   }
   if(type!=='withdrawal'){
     const input=portalField(form,type==='support'?'Your message':'Refund reason','message','textarea');input.maxLength=2000;input.rows=4;
+    if (type==='support' && resetAccount) {
+      input.value='Please check the overall drawdown lock and apply one prepaid reset to account '+resetAccount+'.';
+      resetAccount=null;
+    }
   }
   const submit=add(form,'button',type==='support'?'Submit ticket':'Submit request');submit.className='action';submit.type='submit';
   const feedback=add(form,'p','');feedback.setAttribute('role','status');
@@ -1544,9 +1556,17 @@ function renderAccounts() {
     const card = add(root,'article','');
     card.className = 'desk-mt';
     const order = orders.find(o => o.id === account.orderId);
-    const head = panelHeading(card,order ? money(order.amount) + ' · MT5' : 'MT5 account');
+    const head = panelHeading(card,order ? money(order.amount) + ' · MT5 '+(account.slot || 1)+' of '+(order.quantity || 1) : 'MT5 account');
     add(head,'span',account.status || 'Pending');
     add(card,'p','Account ID · ' + account.id);
+    if (order?.resets) {
+      const remaining = Math.max(0,order.resets-(account.resetsUsed || 0));
+      add(card,'p','Account Protection · '+remaining+' of '+order.resets+' resets left');
+      if (remaining) {
+        const request = namedLink(card,'#help','Request a reset →');
+        request.onclick = () => { resetAccount = account.id; };
+      }
+    }
     if (account.status !== 'active' || !account.login || !account.server || !account.password) {
       add(card,'p','Awaiting account activation or credentials.');
       continue;

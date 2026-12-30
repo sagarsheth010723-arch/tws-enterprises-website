@@ -6,6 +6,22 @@
   const params = new URLSearchParams(location.search);
   let resume = params.get('resume') === '1' && !!visitor.plan;
   let selected = visitor.plan || amounts[0];
+  const quantities = [1,2,3];
+  let quantity = quantities.includes(+params.get('qty')) ? +params.get('qty') : 1;
+  let resets = quantities.includes(+params.get('resets')) ? +params.get('resets') : 0;
+  function selectionQuery() {
+    return '?plan='+selected+'&qty='+quantity+'&resets='+resets;
+  }
+  function choosePack(count, protection) {
+    if (placing) return;
+    quantity=count;
+    resets=protection;
+    form.reset();
+    resume=false;
+    render();
+  }
+  for (const count of quantities) el('pack'+count).onclick=()=>choosePack(count,resets);
+  el('resets').onchange=event=>choosePack(quantity,Number(event.target.value));
   let session;
   let signedIn = false;
   let loading = true;
@@ -42,11 +58,32 @@
     const received = orders.find(row => row.id === current?.id && row.depositStatus === 'received');
     if (received && received.id!==paid?.id) { paid=received; FundedOffer.refresh(); }
     if (paid && !orders.some(row => row.id === paid.id)) paid = null;
-    const complete = paid?.amount === selected;
-    current = complete ? paid : FundedOffer.openRequest(orders, selected);
+    const complete = paid?.amount === selected && (paid.quantity ?? 1)===quantity && (paid.resets ?? 0)===resets;
+    current = complete ? paid : FundedOffer.openRequest(orders, selected, quantity, resets);
     if (!current) window.dispatchEvent(new Event('clear-quote'));
     const applied = current ? FundedOffer.forOrder(current) : active;
-    const price = FundedOffer.price(selected, applied,current);
+    const plan = FundedOffer.plans.get(selected);
+    const price = FundedOffer.bundle(plan,applied,quantity,resets);
+    const ready = FundedOffer.enabled() || !!current;
+    el('resets').value=String(resets);
+    el('packPicker').disabled = placing;
+    el('packHelp').textContent = plan.name+' · '+money(selected)+' per account. Separate logins and risk limits. '+
+      (applied?'Founding prices apply to all accounts. ':'')+'Pack prices exclude optional protection.';
+    for (const count of quantities) {
+      const base = FundedOffer.bundle(plan,applied,count);
+      const cover = FundedOffer.bundle(plan,applied,quantity,count);
+      el('pack'+count).setAttribute('aria-pressed',String(quantity===count));
+      el('cost'+count).textContent=ready?money(base.total):'—';
+      el('reset'+count).textContent=count+(count===1?' reset':' resets')+' each · +'+cover.protectionPercent+'%'+(ready?' ('+money(cover.protection)+')':'');
+    }
+    el('comboLine').hidden=!ready || !price.comboSavings;
+    el('comboLabel').textContent=quantity===2?'2nd account · 30% off':'2nd −30% · 3rd −50%';
+    el('splitLine').hidden=!ready || quantity===1;
+    el('splitFees').textContent=price.accountFees.map(value=>money(value)).join(' + ');
+    el('comboDiscount').textContent='−'+money(price.comboSavings);
+    el('coverLine').hidden=!ready || !resets;
+    el('coverLabel').textContent='Protection · '+resets+(resets===1?' reset':' resets')+' each';
+    el('coverPrice').textContent='+'+money(price.protection);
     FundedPlans.rules(el('selectedTerms'),selected,current);
     const previous = el('allocation').textContent;
     for (const {button, label, amount} of options) {
@@ -57,14 +94,14 @@
       label.textContent = FundedOffer.enabled() || complete ? due + ' fee' : '—';
     }
     // Keep the current selection on reload and when switching between auth pages.
-    if (location.protocol !== 'file:') history.replaceState(null,'',FundedOffer.linkFor(selected));
+    if (location.protocol !== 'file:') history.replaceState(null,'','funded-payment.html'+selectionQuery());
     el('back').href = 'funded.html?plan=' + selected + '#accounts';
     el('ticket').hidden = el('savingLine').hidden = !applied;
     el('deadline').textContent = complete ? 'Paid' : current?.expiresAt ? 'Reserved until '+new Date(current.expiresAt).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})+' IST' : '10 min hold · Ends 31 Dec 2026, 11:59 PM IST';
     el('allocation').textContent = money(selected);
-    el('feeLabel').textContent = FundedOffer.plans.get(selected).name + (applied ? ' · Regular fee' : ' · One-time fee');
+    el('feeLabel').textContent = plan.name+' · '+quantity+' × '+money(plan.regular);
     el('deposit').textContent = money(price.deposit);
-    el('discount').textContent = '−' + money(price.discount);
+    el('discount').textContent = '−' + money(price.foundingSavings);
     el('total').textContent = money(price.total);
     if (previous !== money(selected) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       el('total').animate([{opacity:.35,transform:'translateY(8px)'},{opacity:1,transform:'none'}],
@@ -104,7 +141,7 @@
       return;
     }
 
-    const query = '?plan=' + selected;
+    const query = selectionQuery();
     const checkout = 'funded-dashboard.html' + query + '#checkout';
     link.href = signedIn ? checkout : 'funded-login.html' + query + '&from=offer';
     link.textContent = signedIn ? 'Complete your details →' : 'Get Started →';
@@ -124,15 +161,19 @@
     if (!user?.emailVerified) return guest();
     const amount = selected;
     placing = true;
+    el('packPicker').disabled=true;
     for (const {button} of options) button.disabled = true;
     el('makePayment').disabled = true;
     el('makePayment').textContent = 'Preparing checkout…';
     try {
-      const {id} = await FundedOffer.create(session,amount);
+      const {id} = await FundedOffer.create(session,amount,quantity,resets);
       const ref=fs.doc(db,'orders',id);
       const snapshot = await fs.getDoc(ref);
       if (auth.currentUser?.uid !== user.uid || selected !== amount) return;
       const order = {...snapshot.data(),id};
+      if ((order.quantity ?? 1)!==quantity || (order.resets ?? 0)!==resets || order.amount!==amount) {
+        throw new Error('Check your order details before paying.');
+      }
       if (!gateway.eligible(order)) throw Error();
       orders = [order,...orders.filter(row => row.id !== id)];
       render();
@@ -141,13 +182,14 @@
     } catch (error) {
       el('paymentNote').textContent = error.message || 'Unable to prepare checkout. Check your orders before trying again.';
       const held=orders.find(row=>row.founding && row.depositStatus!=='received' && FundedOffer.valid(row));
-      if (held && held.amount!==selected) {
-        el('requestLink').href=FundedOffer.linkFor(held.amount);
+      if (held) {
+        el('requestLink').href=FundedOffer.linkFor(held.amount)+'&qty='+(held.quantity || 1)+'&resets='+(held.resets || 0);
         el('requestLink').textContent='Resume '+FundedOffer.plans.get(held.amount).name+' checkout →';
         el('requestLink').hidden=false;
       }
     } finally {
       placing = false;
+      el('packPicker').disabled=false;
       for (const {button} of options) button.disabled = false;
       el('makePayment').disabled = false;
       el('makePayment').textContent = 'Make Payment →';

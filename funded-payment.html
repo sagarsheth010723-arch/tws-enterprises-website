@@ -11,16 +11,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fo-payment.css?v=series26b">
+  <link rel="stylesheet" href="fo-payment.css?v=packs31">
 
-  <script defer src="funded-session.js?v=series26b"></script>
-  <script defer src="funded-pricing.js?v=series26b"></script>
+  <script defer src="funded-session.js?v=packs31"></script>
+  <script defer src="funded-pricing.js?v=packs31"></script>
   <script defer src="funded-experience.js?v=series26b"></script>
-  <script defer src="funded-plans.js?v=entry30"></script>
-  <script defer src="funded-gateway.js?v=series26b"></script>
-  <script defer src="funded-payment.js?v=entry30"></script>
+  <script defer src="funded-plans.js?v=packs31"></script>
+  <script defer src="funded-gateway.js?v=packs31"></script>
+  <script defer src="funded-payment.js?v=packs31"></script>
 <script defer src="funded-currency.js?v=series26b"></script>
-<link rel="stylesheet" href="fo-founding.css?v=entry30">
+<link rel="stylesheet" href="fo-founding.css?v=packs31">
 </head>
 <body>
   <header>
@@ -37,6 +37,23 @@
       <span class="caption">FundedOne &nbsp; / &nbsp; Payment</span>
       <h1 id="prompt">Choose your plan</h1>
       <p data-availability role="status">Checking plan availability…</p><div id="options" role="group" aria-label="Select an account size"></div>
+      <fieldset class="pack-picker" id="packPicker">
+        <legend>Choose a pack</legend>
+        <p id="packHelp">Each account has its own login and risk limits.</p>
+        <div class="packs">
+          <button type="button" id="pack1" aria-pressed="true"><span>1 account</span><strong id="cost1"></strong><small>Single plan</small></button>
+          <button type="button" id="pack2" aria-pressed="false"><span>2 accounts</span><strong id="cost2"></strong><small>30% off the 2nd</small></button>
+          <button type="button" id="pack3" aria-pressed="false"><span>3 accounts</span><strong id="cost3"></strong><small>30% off 2nd + 50% off 3rd</small></button>
+        </div>
+        <label for="resets">Account Protection <span>Optional</span></label>
+        <select id="resets">
+          <option value="0" selected>No protection · $0</option>
+          <option value="1" id="reset1">1 reset each · +15%</option>
+          <option value="2" id="reset2">2 resets each · +25%</option>
+          <option value="3" id="reset3">3 resets each · +35%</option>
+        </select>
+        <p>Calculated on the discounted pack total. Prepaid resets for each account after an overall drawdown lock. Request a reset through support. Daily pauses clear free. <a href="funded-policies.html#packs" target="_blank" rel="noopener">Pack terms ↗</a></p>
+      </fieldset>
       <div id="selectedTerms" class="plan-terms"></div>
     </section>
     <section class="summary" data-glass aria-label="Payment summary">
@@ -46,9 +63,12 @@
         <span class="check" aria-hidden="true">✓</span>
       </div>
       <div aria-live="polite" aria-atomic="true" id="bill">
-        <div><span>Account size</span><strong id="allocation"></strong></div>
+        <div><span>Size per account</span><strong id="allocation"></strong></div>
         <div><span id="feeLabel">One-time fee</span><strong id="deposit"></strong></div>
         <div class="saving" id="savingLine"><span>Founding savings</span><strong id="discount"></strong></div>
+        <div class="saving" id="comboLine" hidden><span id="comboLabel"></span><strong id="comboDiscount"></strong></div>
+        <div id="splitLine" hidden><span>Per-account fees</span><span id="splitFees"></span></div>
+        <div id="coverLine" hidden><span id="coverLabel"></span><strong id="coverPrice"></strong></div>
         <div class="total"><span>Amount due</span><strong id="total"></strong></div>
       </div>
       <p id="paymentNote" role="status"></p>

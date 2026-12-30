@@ -97,23 +97,30 @@ function orderActions(parent,row) {
     });
   }
   if(row.status==='approved' && row.depositStatus==='received') {
-    const linked=records.tradingAccounts.find(a=>a.orderId===row.id);
-    if(linked) node(action,'span','MT5 assigned','muted');
-    else if(loaded.has('tradingAccounts') && !records.tradingAccounts.some(a=>a.uid===row.uid)) button(action,'Assign MT5',()=>assign(row),'primary');
-    else node(action,'span','Review existing account','muted');
+    if (!loaded.has('tradingAccounts')) return;
+    const accounts = records.tradingAccounts.filter(account=>account.orderId===row.id);
+    for (let slot=1; slot<=(row.quantity || 1); slot++) {
+      const linked = accounts.find(account=>(account.slot || 1)===slot);
+      if (linked) node(action,'span','MT5 '+slot+' assigned','muted');
+      else button(action,'Assign MT5 '+slot,()=>assign(row,slot),'primary');
+    }
   }
 }
 function drawOrders(parent,limit) {
   const rows=sortDate(records.orders).filter(matches).slice(0,limit || records.orders.length);
   grid(parent,['Trader / order','Allocation','Fee','Status','Submitted','Actions'],rows,(row,cell)=>{
     const t=cell(); traderCell(t,row.uid); node(t,'small',row.id,'muted');
-    node(cell(),'div',currency(row.amount));
+    node(cell(),'div',(row.quantity || 1)+' × '+currency(row.amount));
     const dep = cell();
     const applied = FundedOffer.forOrder(row);
     const invalid = FundedOffer.promotional(row.id) && !applied;
     node(dep,'div',invalid ? 'Offer expired' : currency(FundedOffer.price(row.amount, applied, row).total));
     if (applied) node(dep,'small',row.founding ? 'Founding 100' : '30% off applied','muted');
     if (row.paidPaise) node(dep,'small','₹'+(row.paidPaise/100).toLocaleString('en-IN'),'muted');
+    if (row.pack) {
+      node(dep,'small','Accounts: '+row.pack.accountFees.map(money).join(' + '),'muted');
+      if (row.resets) node(dep,'small','Protection: '+currency(row.pack.protection)+' · '+row.resets+' per account','muted');
+    }
     badge(dep,row.depositStatus||'unconfirmed');
     badge(cell(),/^(?:F3(?:NY)?|F4F?)_/.test(row.id) && row.status !== 'rejected' ?
       (row.depositStatus === 'received' ? 'paid' : 'unpaid') : row.status);
@@ -146,17 +153,27 @@ function mtFields(parent,account={}) {
   field(parent,'MT5 password','password','',{type:'password',max:200,required:!account.id});
   node(parent,'p',account.id?'Leave password blank to keep the existing password.':'The assigned trader can view these credentials in their portal. Enter actual broker credentials.','note');
 }
-function assign(order) {
-  openEditor('Assign MT5 · '+traderLabel(order.uid),parent=>mtFields(parent),async values=>{
+function assign(order,slot) {
+  openEditor('Assign MT5 '+slot+' · '+traderLabel(order.uid),parent=>mtFields(parent),async values=>{
     if(!values.login || !values.server || !values.password) throw new Error('Complete all three MT5 fields.');
-    const existing=await session.fs.getDocs(session.fs.query(session.fs.collection(session.db,'tradingAccounts'),session.fs.where('uid','==',order.uid)));
-    if(!existing.empty) throw new Error('This trader already has an account. Review it in Trading accounts.');
+    if (records.tradingAccounts.some(a=>a.login===values.login && a.server===values.server)) {
+      throw new Error('Use separate MT5 credentials for each account.');
+    }
     await session.fs.runTransaction(session.db,async tx=>{
-      const orderRef=doc('orders',order.id), accountRef=doc('tradingAccounts',order.uid);
-      const [purchase,account]=await Promise.all([tx.get(orderRef),tx.get(accountRef)]);
-      if(!purchase.exists() || purchase.data().uid!==order.uid || purchase.data().status!=='approved' || purchase.data().depositStatus!=='received') throw new Error('Approve the order and verify the deposit first.');
-      if(account.exists()) throw new Error('Account already assigned.');
-      tx.set(accountRef,{uid:order.uid,orderId:order.id,status:'active',...values,...stamp()});
+      const orderRef=doc('orders',order.id);
+      const accountRef=doc('tradingAccounts',order.id+'_'+slot);
+      const [purchase,account,legacy,...others]=await Promise.all([
+        tx.get(orderRef),tx.get(accountRef),tx.get(doc('tradingAccounts',order.uid)),
+        ...[1,2,3].filter(i=>i!==slot && i<=order.quantity).map(i=>tx.get(doc('tradingAccounts',order.id+'_'+i)))
+      ]);
+      if (others.some(s=>s.data()?.login===values.login && s.data()?.server===values.server)) {
+        throw new Error('This login is assigned to a different slot.');
+      }
+      const paid=purchase.data();
+      if (!paid || paid.uid!==order.uid || paid.status!=='approved' || paid.depositStatus!=='received' ||
+          paid.paymentReview || slot>(paid.quantity || 1)) throw new Error('Check this paid order and account number.');
+      if (account.exists() || (slot===1 && legacy.data()?.orderId===order.id)) throw new Error('Account already assigned.');
+      tx.set(accountRef,{uid:order.uid,orderId:order.id,slot,status:'active',...values,...stamp()});
     });
     announce('MT5 credentials assigned to the trader.');
   },'Assign account');
@@ -168,10 +185,33 @@ function editAccount(row) {
     await update('tradingAccounts',row,values,d=>d.uid===row.uid);
   });
 }
+async function recordReset(account) {
+  const used = account.resetsUsed || 0;
+  if (!confirm('Confirm MT5 reset completed for '+account.login+' after an overall lock. This uses one prepaid reset.')) return;
+  await session.fs.runTransaction(session.db, async tx=>{
+    const ref = doc('tradingAccounts',account.id);
+    const current = (await tx.get(ref)).data();
+    const order = (await tx.get(doc('orders',account.orderId))).data();
+    if (!current || current.orderId!==account.orderId || order?.uid!==current.uid ||
+        order.status!=='approved' || order.depositStatus!=='received' || order.paymentReview ||
+        current.status!=='suspended' || (current.resetsUsed || 0)!==used || used>=(order.resets || 0) ||
+        current.login!==account.login || current.slot>order.quantity) {
+      throw new Error('Check account status and remaining resets before recording a reset.');
+    }
+    tx.update(ref,{status:'active',resetsUsed:used+1,['resetLog.'+used]:stamp(),...stamp()});
+  });
+  announce('Reset recorded. Portal access restored.');
+}
 function drawAccounts(parent) {
   grid(parent,['Trader','MT5 login','Server','Status','Actions'],records.tradingAccounts.filter(matches),(row,cell)=>{
     traderCell(cell(),row.uid); node(cell(),'div',String(row.login||'—')); node(cell(),'div',row.server||'—'); badge(cell(),row.status);
     const a=node(cell(),'div','','actions');button(a,'Edit MT5',()=>editAccount(row));
+    const order=records.orders.find(o=>o.id===row.orderId);
+    if (order?.resets) {
+      const left=order.resets-(row.resetsUsed || 0);
+      node(a,'small',left+' of '+order.resets+' resets left','muted');
+      if (left>0 && row.status==='suspended') button(a,'Record completed reset',()=>recordReset(row));
+    }
     if(row.status==='active') button(a,'Suspend',el=>update('tradingAccounts',row,{status:'suspended'},d=>d.status==='active',el),'reject');
     else actionTick(a,'Restore portal access',el=>update('tradingAccounts',row,{status:'active'},d=>d.status===row.status,el));
   },'tradingAccounts');

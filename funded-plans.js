@@ -90,7 +90,7 @@ const FundedPlans = (() => {
       ['Order types','Market entries only. Stop-loss and take-profit orders are allowed on open trades.'],
       ['Trading conduct','No scalping, automated trading, copying, account sharing or hedging the same instrument.'],
       ['Loss cooldown','Manage or close existing positions during the pause. New entries resume once all restrictions clear.'],
-      ['Reactivation','After an overall lock, contact support to reactivate at the regular fee of '+money(t.reset)+'.']
+      ['Reactivation','After an overall lock, use a prepaid reset or contact support to reactivate for '+money(t.reset)+'.']
     ];
     const table=element('table','');
     const body=element('tbody','');
@@ -109,7 +109,7 @@ const FundedPlans = (() => {
     link.rel='noopener';
     const footer=element('div','rule-bottom');
     footer.append(extra,link);
-    const note=element('p','rule-disclosure','Virtual equity includes open and closed P&L and charges. An overall lock overrides a daily pause. Reactivation costs '+money(t.reset)+' after an overall lock.');
+    const note=element('p','rule-disclosure','Virtual equity includes open and closed P&L and charges. An overall lock overrides a daily pause. Without a prepaid reset, reactivation costs '+money(t.reset)+' after an overall lock.');
     host.replaceChildren(top,risk,stats,pause,footer,note);
   }
 

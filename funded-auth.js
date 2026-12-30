@@ -25,11 +25,14 @@ async function route(user) {
   statusText.textContent = 'Opening your profile…';
   const profile = await visitor.onboarding(user);
   if (auth.currentUser?.uid !== user.uid) return;
-  const query = plan ? '?plan=' + plan : '';
+  const params = new URLSearchParams(location.search);
+  const checkout = plan && params.get('from')==='offer';
+  const pack = '&qty='+(Number(params.get('qty')) || 1)+'&resets='+(Number(params.get('resets')) || 0);
+  const query = plan ? '?plan='+plan+(checkout?'&from=offer'+pack:'') : '';
   if (!profile.complete) {
     location.replace('funded-onboarding.html' + query);
-  } else if (plan && new URLSearchParams(location.search).get('from') === 'offer') {
-    location.replace(FundedOffer.linkFor(plan) + '&resume=1');
+  } else if (checkout) {
+    location.replace(FundedOffer.linkFor(plan) + pack + '&resume=1');
   } else {
     location.replace('funded-dashboard.html' + query);
   }

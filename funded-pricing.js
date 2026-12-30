@@ -24,9 +24,29 @@ const FundedOffer = (() => {
     const time = order.createdAt?.toMillis?.() ?? order.createdAt?.seconds * 1000;
     return promotional(order.id) && Number.isFinite(time) && time < oldEnd;
   }
+  function bundle(plan, founding, quantity = 1, resets = 0) {
+    if (![1,2,3].includes(quantity) || ![0,1,2,3].includes(resets)) {
+      throw new RangeError('Choose a valid pack and reset option.');
+    }
+    const regular = plan.regular * 100;
+    const first = (founding ? plan.offer : plan.regular) * 100;
+    const accountFees = [first, Math.round(first * 70 / 100), Math.round(first * 50 / 100)].slice(0,quantity);
+    const protectionPercent = [0,15,25,35][resets];
+    const subtotal = accountFees.reduce((sum,cents)=>sum+cents,0);
+    const combo = first * quantity - subtotal;
+    const protection = Math.round(subtotal * protectionPercent / 100);
+    return {
+      quantity, resets, accountFees:accountFees.map(cents=>cents/100), protectionPercent,
+      deposit: regular * quantity / 100, foundingSavings: (regular-first)*quantity / 100,
+      comboSavings: combo / 100, subtotal: subtotal / 100, protection: protection / 100,
+      discount: ((regular-first)*quantity+combo) / 100, total: (subtotal+protection) / 100
+    };
+  }
+
   function price(amount, applied=active(), order) {
     if (!order || revised(order.id)) {
       const plan = plans.get(amount);
+      if (order?.pack) return {...order.pack,total:order.feeUsd};
       const total = order?.feeUsd ?? (applied ? plan.offer : plan.regular);
       return {deposit:plan.regular,discount:plan.regular-total,total};
     }
@@ -39,8 +59,9 @@ const FundedOffer = (() => {
   function valid(row) {
     return revised(row?.id) && !row.paymentReview && (!row.expiresAt || row.expiresAt>now());
   }
-  function openRequest(orders, amount) {
-    return orders.find(row=>row.amount===amount && valid(row) && row.founding===active() &&
+  function openRequest(orders, amount, quantity=1, resets=0) {
+    return orders.find(row=>row.amount===amount && (row.quantity ?? 1)===quantity &&
+      (row.resets ?? 0)===resets && valid(row) && row.founding===active() &&
       row.depositStatus!=='received' && row.accepted && ['approved','pending'].includes(row.status));
   }
   async function call(path,identity,body) {
@@ -95,12 +116,14 @@ const FundedOffer = (() => {
     listeners.add(render);
     render(active());
   }
-  async function create(session,amount) {
+  async function create(session,amount,quantity=1,resets=0) {
     if (!enabled()) throw Error('Check plan availability before paying.');
     const {fs,db,auth}=session;
     const nonce=fs.doc(fs.collection(db,'orders')).id;
     try {
-      return await call('purchase',auth.currentUser,{nonce,amount,accepted:true,founding:active(),feeUsd:price(amount).total});
+      const founding=active();
+      const pack=bundle(plans.get(amount),founding,quantity,resets);
+      return await call('purchase',auth.currentUser,{nonce,amount,quantity,resets,accepted:true,founding,feeUsd:pack.total});
     } catch(error) {
       refresh(auth.currentUser);
       throw error;
@@ -110,5 +133,5 @@ const FundedOffer = (() => {
     refresh();
     document.addEventListener('visibilitychange',()=>{if (!document.hidden) refresh();});
   }
-  return {plans,end,now,active,enabled,valid,price,forOrder,promotional,legacy,openRequest,linkFor,bindExpiry,refresh,create};
+  return {plans,bundle,end,now,active,enabled,valid,price,forOrder,promotional,legacy,openRequest,linkFor,bindExpiry,refresh,create};
 })();

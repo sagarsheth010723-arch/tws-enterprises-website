@@ -35,7 +35,11 @@ const visitor = (() => {
   async function ready(user, plan) {
     const result = await onboarding(user);
     if (result.complete) return true;
-    location.replace('funded-onboarding.html' + (plan ? '?plan=' + plan : ''));
+    const fromPayment=location.pathname.endsWith('funded-payment.html');
+    const query=plan ? '?plan='+plan : '';
+    const params=new URLSearchParams(location.search);
+    const pack=fromPayment?'&from=offer&qty='+(Number(params.get('qty')) || 1)+'&resets='+(Number(params.get('resets')) || 0):'';
+    location.replace('funded-onboarding.html'+query+pack);
     return false;
   }
   return {onboarding, ready, amounts, money, plan: amounts.includes(requested) ? requested : null, configured, connect};

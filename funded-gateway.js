@@ -57,7 +57,7 @@ function createFundedGateway({session, currentOrder}) {
     const busy = !!state.busy || gatewayOpen;
     byId('quote').hidden = !quote;
     byId('inr').textContent = quote ? inr.format(quote.amount / 100) : '';
-    byId('rate').textContent = quote ? 'Account ' + inr.format(order.amount * quote.usdInr) +
+    byId('rate').textContent = quote ? 'Account ' + inr.format(order.amount * (order.quantity || 1) * quote.usdInr) +
       ' · $1 = ' + inr.format(quote.usdInr) + ' · Frankfurter ' + quote.rateDate : '';
     if (quote) window.dispatchEvent(new CustomEvent('locked-rate',{detail:quote}));
     else window.dispatchEvent(new Event('clear-quote'));
@@ -93,6 +93,8 @@ function createFundedGateway({session, currentOrder}) {
           !/^order_[a-zA-Z0-9]+$/.test(result.order_id) ||
           !Number.isSafeInteger(result.amount) || result.amount <= 0 ||
           result.currency !== 'INR' || !Number.isFinite(result.usdInr) ||
+          (result.quantity ?? 1) !== (order.quantity ?? 1) ||
+          (result.resets ?? 0) !== (order.resets ?? 0) ||
           result.feeUsd !== expected || result.founding !== applied ||
           result.amount !== Math.round(Math.round(expected * 100) * Math.round(result.usdInr * 100) / 100) ||
           (state.quote && (state.quote.order_id !== result.order_id || state.quote.amount !== result.amount))) {
@@ -163,7 +165,8 @@ function createFundedGateway({session, currentOrder}) {
       const gateway = new window.Razorpay({
         key: quote.key, order_id: quote.order_id, amount: quote.amount, currency: 'INR',
         name: 'FundedOne',
-        description: (quote.founding ? 'Founding 100 · ' : '') + FundedOffer.plans.get(order.amount).name + ' · One-time fee',
+        description: (quote.founding ? 'Founding 100 · ' : '') + (order.quantity || 1)+' × '+FundedOffer.plans.get(order.amount).name +
+          (order.resets ? ' · '+order.resets+' resets each' : ''),
         ...(quote.expiresAt ? {timeout:Math.ceil((quote.expiresAt-FundedOffer.now())/1000)} : {}),
         theme: {color: '#066643'},
         handler(response) {
