@@ -2,7 +2,7 @@
 
 (() => {
   // Keep USD values intact. Render a second line for INR without rewriting the source text.
-  const targets = '#summitValue,.fo-amount,.fo-limit:first-child .fo-value,.plan-price,#quickDeposit,#selection,#comparison td:nth-child(-n+2),#bill strong,#netUsd,#savedUsd';
+  const targets = '.localPrice,#receiptAmount,#summitValue,.fo-amount,.fo-limit:first-child .fo-value,.plan-price,#quickDeposit,#selection,#comparison td:nth-child(-n+2),#bill strong,#netUsd,#savedUsd';
   const preferred=document.getElementById('preferredPlan');
   const hosts = document.querySelectorAll('#wallet,#options,#cards,#selection,#chosen,#preferredPlan');
   const format = new Intl.NumberFormat('en-IN',{maximumFractionDigits:2});

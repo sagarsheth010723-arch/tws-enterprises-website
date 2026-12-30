@@ -11,16 +11,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fo-payment.css?v=private1">
+  <link rel="stylesheet" href="fo-payment.css?v=cards2">
 
   <script defer src="funded-session.js?v=private1"></script>
   <script defer src="funded-pricing.js?v=private1"></script>
   <script defer src="funded-experience.js?v=series26b"></script>
   <script defer src="funded-plans.js?v=private1"></script>
   <script defer src="funded-gateway.js?v=private1"></script>
-  <script defer src="funded-payment.js?v=private1"></script>
-<script defer src="funded-currency.js?v=series26b"></script>
+  <script defer src="funded-payment.js?v=cards2"></script>
+<script defer src="funded-currency.js?v=cards2"></script>
 <link rel="stylesheet" href="fo-founding.css?v=private1">
+  <link rel="stylesheet" href="fo-checkout.css?v=cards2">
 </head>
 <body>
   <header>
@@ -34,43 +35,78 @@
   </header>
   <main class="wrap">
     <section aria-labelledby="prompt">
-      <span class="caption">FundedOne &nbsp; / &nbsp; Payment</span>
-      <h1 id="prompt">Choose your plan</h1>
-      <p data-availability role="status">Checking plan availability…</p><div id="options" role="group" aria-label="Select an account size"></div>
+      <div class="intro">
+        <div><span class="caption">Checkout</span><h1 id="prompt">Choose your account</h1></div>
+        <a href="#selectedTerms" class="rulesLink">Trading rules ↓</a>
+      </div>
+      <p data-availability role="status">Checking plan availability…</p>
+      <div id="options" role="group" aria-label="Select an account size"></div>
       <fieldset class="pack-picker" id="packPicker">
-        <legend>Choose a pack</legend>
+        <legend>Account pack</legend>
         <p id="packHelp">Each account has its own login and risk limits.</p>
         <div class="packs">
-          <button type="button" id="pack1" aria-pressed="true"><span>1 account</span><strong id="cost1"></strong><small>Single plan</small></button>
-          <button type="button" id="pack2" aria-pressed="false"><span>2 accounts</span><strong id="cost2"></strong><small>30% off the 2nd</small></button>
-          <button type="button" id="pack3" aria-pressed="false"><span>3 accounts</span><strong id="cost3"></strong><small>30% off 2nd + 50% off 3rd</small></button>
+          <button type="button" id="pack1" aria-pressed="false">
+            <span class="pack-title"><i aria-hidden="true"><b></b></i>Single</span>
+            <strong id="cost1" class="localPrice"></strong>
+            <small>One account</small>
+          </button>
+          <button type="button" id="pack2" aria-pressed="false">
+            <span class="pack-title"><i aria-hidden="true"><b></b><b></b></i>Duo</span>
+            <strong id="cost2" class="localPrice"></strong>
+            <small>30% off account 2</small>
+          </button>
+          <button type="button" id="pack3" aria-pressed="false">
+            <span class="pack-title"><i aria-hidden="true"><b></b><b></b><b></b></i>Trio</span>
+            <strong id="cost3" class="localPrice"></strong>
+            <small>30% off account 2 + 50% off account 3</small>
+          </button>
         </div>
-        <label for="resets">Account Protection <span>Optional</span></label>
-        <select id="resets">
-          <option value="0" selected>No protection · $0</option>
-          <option value="1" id="reset1">1 reset each · +15%</option>
-          <option value="2" id="reset2">2 resets each · +25%</option>
-          <option value="3" id="reset3">3 resets each · +35%</option>
-        </select>
-        <p>Calculated on the discounted pack total. Prepaid resets for each account after an overall drawdown lock. Request a reset through support. Daily pauses clear free. <a href="funded-policies.html#packs" target="_blank" rel="noopener">Pack terms ↗</a></p>
+        <h2 id="coverTitle">Account protection <small>Optional</small></h2>
+        <p>Choose how many resets to include for <b>each account</b> after a drawdown lock.</p>
+        <div class="coverage" role="group" aria-labelledby="coverTitle">
+          <button type="button" id="cover0" aria-pressed="false">
+            <span>None</span><strong id="extra0" class="localPrice"></strong>
+            <small>No extra fee</small>
+          </button>
+          <button type="button" id="cover1" aria-pressed="false">
+            <span>1 reset</span><strong id="extra1" class="localPrice"></strong>
+            <small>15% of pack</small>
+          </button>
+          <button type="button" id="cover2" aria-pressed="false">
+            <span>2 resets</span><strong id="extra2" class="localPrice"></strong>
+            <small>25% of pack</small>
+          </button>
+          <button type="button" id="cover3" aria-pressed="false">
+            <span>3 resets</span><strong id="extra3" class="localPrice"></strong>
+            <small>35% of pack</small>
+          </button>
+        </div>
+        <p class="packFine">Request a reset through support. Daily pauses clear for free. <a href="funded-policies.html#packs" target="_blank" rel="noopener">Pack terms ↗</a></p>
       </fieldset>
+      <h2 class="rulesTitle">Trading rules</h2>
       <div id="selectedTerms" class="plan-terms"></div>
     </section>
-    <section class="summary" data-glass aria-label="Payment summary">
-      <h2>Payment summary</h2><p>The fee buys access to a trading simulation. Virtual balances and profits have no cash value.</p>
+    <section class="summary" id="review" data-glass aria-label="Order summary" tabindex="-1">
+      <h2>Order summary</h2>
+      <div class="receiptArt">
+        <span id="receiptPlan"></span>
+        <strong id="receiptAmount"></strong>
+        <span id="receiptPack"></span>
+      </div>
       <div class="ticket" id="ticket" hidden>
         <div><strong>Founding 100</strong><span id="deadline">Ends 31 Dec 2026 · IST</span></div>
         <span class="check" aria-hidden="true">✓</span>
       </div>
       <div aria-live="polite" aria-atomic="true" id="bill">
-        <div><span>Size per account</span><strong id="allocation"></strong></div>
         <div><span id="feeLabel">One-time fee</span><strong id="deposit"></strong></div>
         <div class="saving" id="savingLine"><span>Founding savings</span><strong id="discount"></strong></div>
         <div class="saving" id="comboLine" hidden><span id="comboLabel"></span><strong id="comboDiscount"></strong></div>
         <div id="splitLine" hidden><span>Per-account fees</span><span id="splitFees"></span></div>
         <div id="coverLine" hidden><span id="coverLabel"></span><strong id="coverPrice"></strong></div>
+        <div id="saveTotal" hidden><span>Total savings</span><strong id="savedFee"></strong></div>
         <div class="total"><span>Amount due</span><strong id="total"></strong></div>
       </div>
+      <p class="simulation">You’re paying for simulation access. Virtual balances and profits have no cash value.</p>
       <p id="paymentNote" role="status"></p>
       <form id="directPay" hidden style="margin:16px 0">
         <label style="display:block;font-size:14px;line-height:1.6;margin-bottom:16px">
@@ -97,9 +133,11 @@
         <button class="action" id="payTest" type="button">Make Payment</button>
         <button id="checkTest" type="button">Check payment status</button>
       </div>
+      <div class="processor"><i aria-hidden="true"></i>Payments via Razorpay</div>
       <a id="requestLink" hidden>View purchase request →</a>
     </section>
   </main>
+  <a class="reviewBar" id="reviewBar" href="#review" hidden><span><small id="reviewChoice"></small><b id="reviewCost" class="localPrice"></b></span><strong>Review order ↓</strong></a>
   <footer class="wrap">
     <span>FundedOne · TWS Enterprises</span>
     <a href="funded-policies.html#terms">Terms</a>

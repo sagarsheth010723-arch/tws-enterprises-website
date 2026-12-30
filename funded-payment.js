@@ -21,7 +21,20 @@
     render();
   }
   for (const count of quantities) el('pack'+count).onclick=()=>choosePack(count,resets);
-  el('resets').onchange=event=>choosePack(quantity,Number(event.target.value));
+  for (const level of [0,...quantities]) el('cover'+level).onclick=()=>choosePack(quantity,level);
+  if ('ResizeObserver' in window) {
+    const receipt=el('review');
+    new ResizeObserver(()=>{
+      receipt.style.setProperty('--receipt-height',receipt.offsetHeight+'px');
+    }).observe(receipt);
+  }
+  if ('IntersectionObserver' in window) {
+    const bar=el('reviewBar');
+    const observer=new IntersectionObserver(([entry])=>{
+      bar.hidden=entry.isIntersecting || entry.boundingClientRect.top<0;
+    });
+    observer.observe(el('review'));
+  }
   let session;
   let signedIn = false;
   let loading = true;
@@ -42,7 +55,15 @@
     const tick = document.createElement('span');
     tick.className = 'tick';
     tick.setAttribute('aria-hidden','true');
-    button.append(FundedPlans.front(amount), label, tick);
+    const face=FundedPlans.front(amount);
+    const series=document.createElement('span');
+    series.className='card-series';
+    series.textContent=amount>=250000?'Professional':'Starter';
+    const tier=document.createElement('span');
+    tier.className='tier';
+    tier.textContent=FundedOffer.plans.get(amount).name;
+    face.append(tier,series);
+    button.append(face,label,tick);
     button.onclick = () => {
       resume = false;
       if (selected !== amount) form.reset();
@@ -65,16 +86,27 @@
     const plan = FundedOffer.plans.get(selected);
     const price = FundedOffer.bundle(plan,applied,quantity,resets);
     const ready = FundedOffer.enabled() || !!current;
-    el('resets').value=String(resets);
-    el('packPicker').disabled = placing;
-    el('packHelp').textContent = plan.name+' · '+money(selected)+' per account. Separate logins and risk limits. '+
-      (applied?'Founding prices apply to all accounts. ':'')+'Pack prices exclude optional protection.';
+    el('packPicker').disabled=placing;
+    el('packHelp').textContent='Each '+plan.name+' account has a separate login and risk limits.';
+    const packName=['','Single','Duo','Trio'][quantity];
+    const accountLabel=quantity+(quantity===1?' account':' accounts');
+    el('receiptPlan').textContent=plan.name+' / '+packName;
+    el('receiptAmount').textContent=money(selected);
+    el('receiptPack').textContent=accountLabel+' · '+(resets?resets+(resets===1?' reset':' resets')+' each':'No protection');
+    el('saveTotal').hidden=!ready || !price.discount;
+    el('savedFee').textContent=money(price.discount);
+    el('reviewChoice').textContent=plan.name+' · '+accountLabel;
+    el('reviewCost').textContent=complete?'Paid':ready?money(price.total):'—';
+    for (const level of [0,...quantities]) {
+      const cover=FundedOffer.bundle(plan,applied,quantity,level);
+      el('cover'+level).setAttribute('aria-pressed',String(resets===level));
+      el('extra'+level).textContent=ready?(level?'+':'')+money(cover.protection):'—';
+    }
     for (const count of quantities) {
-      const base = FundedOffer.bundle(plan,applied,count);
-      const cover = FundedOffer.bundle(plan,applied,quantity,count);
+      const base=FundedOffer.bundle(plan,applied,count);
       el('pack'+count).setAttribute('aria-pressed',String(quantity===count));
+      el('pack'+count).setAttribute('aria-label',count+(count===1?' account':' accounts')+(ready?', '+money(base.total):''));
       el('cost'+count).textContent=ready?money(base.total):'—';
-      el('reset'+count).textContent=count+(count===1?' reset':' resets')+' each · +'+cover.protectionPercent+'%'+(ready?' ('+money(cover.protection)+')':'');
     }
     el('comboLine').hidden=!ready || !price.comboSavings;
     el('comboLabel').textContent=quantity===2?'2nd account · 30% off':'2nd −30% · 3rd −50%';
@@ -85,25 +117,26 @@
     el('coverLabel').textContent='Protection · '+resets+(resets===1?' reset':' resets')+' each';
     el('coverPrice').textContent='+'+money(price.protection);
     FundedPlans.rules(el('selectedTerms'),selected,current);
-    const previous = el('allocation').textContent;
+    const previous = el('total').textContent;
     for (const {button, label, amount} of options) {
       const discounted = amount === selected ? applied : active;
       const due = money(FundedOffer.price(amount, discounted).total);
       button.setAttribute('aria-pressed', String(amount === selected));
-      button.setAttribute('aria-label', money(amount) + ' account, ' + due + ' fee');
+      button.setAttribute('aria-label', FundedOffer.plans.get(amount).name+', '+money(amount)+' account'+(ready?', '+due+' fee':''));
       label.textContent = FundedOffer.enabled() || complete ? due + ' fee' : '—';
     }
     // Keep the current selection on reload and when switching between auth pages.
     if (location.protocol !== 'file:') history.replaceState(null,'','funded-payment.html'+selectionQuery());
-    el('back').href = 'funded.html?plan=' + selected + '#accounts';
+    el('back').href = signedIn ? 'funded-dashboard.html#overview' : 'funded.html?plan=' + selected + '#accounts';
+    el('back').textContent = signedIn ? '← Dashboard' : '← Back to plans';
     el('ticket').hidden = el('savingLine').hidden = !applied;
     el('deadline').textContent = complete ? 'Paid' : current?.expiresAt ? 'Reserved until '+new Date(current.expiresAt).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})+' IST' : '10 min hold · Ends 31 Dec 2026, 11:59 PM IST';
-    el('allocation').textContent = money(selected);
+
     el('feeLabel').textContent = plan.name+' · '+quantity+' × '+money(plan.regular);
     el('deposit').textContent = money(price.deposit);
     el('discount').textContent = '−' + money(price.foundingSavings);
     el('total').textContent = money(price.total);
-    if (previous !== money(selected) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (previous !== money(price.total) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       el('total').animate([{opacity:.35,transform:'translateY(8px)'},{opacity:1,transform:'none'}],
         {duration:300,easing:'ease-out'});
     }
@@ -114,7 +147,7 @@
     const review = orders.find(row=>row.paymentReview && row.amount===selected);
     if (!current && (!FundedOffer.enabled() || review)) {
       form.hidden=el('gateway').hidden=el('next').hidden=el('requestLink').hidden=true;
-      el('total').textContent=el('deposit').textContent='—';
+      el('reviewCost').textContent=el('total').textContent=el('deposit').textContent='—';
       note.textContent=review ? 'Payment under review. Contact support before paying again.' : 'Waiting for available checkout pricing…';
       return;
     }
