@@ -577,7 +577,7 @@ function updateOverview() {
     row.append(thumbnail);
     const details = add(row, 'div', '');
     add(details, 'small', eligible(order) ? 'Payment due' : order.depositStatus === 'received' ? 'Paid' : String(order.status || 'pending'));
-    add(details, 'strong', (order.quantity || 1)+' × '+money(order.amount)+' practice account');
+    add(details, 'strong', (order.quantity || 1)+' × '+money(order.amount)+' live account');
     if (order.privateId) add(details,'p','Private offer · '+describeRisk(order.riskTerms));
     if (order.resets) add(details,'span','Protection · '+order.resets+' prepaid reset(s) per account');
     if (order.paidPaise) {
@@ -1509,7 +1509,7 @@ function renderLiveScreen() {
       ['Trading conduct','Order types, holding times and account rules','funded-policies.html#rules']
     ]);
     renderShortcuts('Account policies',[
-      ['Simulation results','Weekly performance and virtual balances','funded-policies.html#payouts'],
+      ['Profit share and payouts','Saturday settlement and bank transfers','funded-policies.html#payouts'],
       ['Account changes','Resets, upgrades and downgrades','funded-policies.html#changes'],
       ['Fees and refunds','Eligibility and cancellation terms','funded-policies.html#refunds']
     ]);
@@ -1523,11 +1523,12 @@ function renderLiveScreen() {
     return;
   }
   if (page === 'settlement') {
+    add(screenContent,'p','Saturday settlement · 100% of eligible net profits. Request your bank transfer in Withdrawals.');
     const weeks = weeklyResults();
     if (weeks.length) renderWeeklyStats(weeks);
   }
   if (page === 'withdraw') {
-    add(screenContent,'p','Practice balances and trading results are virtual and cannot be withdrawn. For access fees, see Fees & refunds.');
+    add(screenContent,'p','You receive 100% of eligible net profits. We settle every Saturday and transfer verified withdrawals to your bank within 24–48 hours of settlement.');
     liveRequestForm('withdrawal');
   }
   if (page === 'deposit') liveRequestForm('refund');
@@ -1659,7 +1660,7 @@ function renderScreen(){
     transactions:()=>'<article><h2>Transaction history</h2>'+table(['Type','Amount','Status'],events)+'<p>Preview ledger · No funds transferred.</p><button onclick="window.print()">Print / Save PDF</button></article>',
     docs:()=>`<article><h2>Programme documents</h2><p>Draft for review</p>
       <a class="action" href="${rulesFile}" target="_blank">View rules & terms ↗</a>
-      ${Object.entries({terms:'Account terms',rules:'Trading rules',payouts:'Simulation results',refunds:'Refund policy',privacy:'Privacy policy',risk:'Risk disclosure'}).map(([id,label])=>`<a class="line" href="funded-policies.html#${id}" target="_blank">${label} ↗</a>`).join('')}
+      ${Object.entries({terms:'Account terms',rules:'Trading rules',payouts:'Profit share and payouts',refunds:'Refund policy',privacy:'Privacy policy',risk:'Risk disclosure'}).map(([id,label])=>`<a class="line" href="funded-policies.html#${id}" target="_blank">${label} ↗</a>`).join('')}
       <p>Signed trader and profit-sharing agreements are pending issuance.</p>
       <div class="buttons">${link('transactions','Transactions')}${link('settlement','Statements')}${link('cert','Certificates')}</div></article>`,
     cert:()=>'<article><h2>Payout certificates</h2><p>No completed payouts. Certificates become available after a verified payout.</p>'+link('withdraw','Check withdrawals')+'</article>',

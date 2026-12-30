@@ -7,7 +7,7 @@ if (plan) {
   el('selection').hidden = false;
   FundedOffer.bindExpiry(() => {
     const fee = FundedOffer.enabled() ? visitor.money(FundedOffer.price(plan).total) : 'Checking price…';
-    el('selection').textContent = visitor.money(plan) + ' practice account · ' + fee;
+    el('selection').textContent = visitor.money(plan) + ' live account · ' + fee;
   });
 }
 

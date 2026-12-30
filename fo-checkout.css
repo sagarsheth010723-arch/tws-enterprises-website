@@ -104,7 +104,7 @@ h2,legend {font-size:clamp(21px,1.7vw,26px);line-height:1.2;font-weight:640;lett
 #bill .total {border-top:1px dashed var(--stroke);margin-top:12px;padding:12px 0 0}
 #bill #total {font-size:clamp(26px,2.25vw,34px);line-height:1.25;letter-spacing:-.055em}
 #bill #total::after {font-size:16px}
-.simulation,#paymentNote {font-size:12.5px;margin:9px 0}
+.account-terms,#paymentNote {font-size:12.5px;margin:9px 0}
 #paymentNote {color:var(--ink)}
 .summary #directPay label {font-size:13px!important}
 .summary .action {background:linear-gradient(112deg,#a2ffbf,#48e7be);color:#05271e;border-radius:13px;font-size:16px}

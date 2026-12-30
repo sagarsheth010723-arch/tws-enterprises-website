@@ -16,7 +16,7 @@ function privatePanel(identity) {
   form.id='privateForm';
   form.innerHTML=`
     <label>Offer type<select name="kind"><option>Personal</option><option>Group</option><option>VIP</option></select></label>
-    <label>Practice plan<select name="amount"></select></label>
+    <label>Trading plan<select name="amount"></select></label>
     <label class="inv-wide"><span id="recipientHint">Email, optional name</span><textarea name="recipients" required rows="2" placeholder="client@example.com, Client name"></textarea></label>
     <label>Final package fee (USD)<input name="feeUsd" required type="number" min="1" step="0.01"></label>
     <label>Free additional accounts<select name="extra"><option>0</option><option>1</option><option>2</option></select></label>
