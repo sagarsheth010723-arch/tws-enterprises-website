@@ -1,52 +1,111 @@
 'use strict';
 
 const FundedOffer = (() => {
-  const end = Date.parse('2027-01-02T00:00:00+05:30');
-  const active = () => Date.now() < end;
-  const prefix = 'F3NY_';
-  const promotional = id => /^(NY27_|F2NY_|F3NY_)/.test(id);
-  const legacy = order => order && !/^(F2_|F2NY_|F3_|F3NY_)/.test(order.id);
-  const percent = amount => ({5000:5,10000:3.75,25000:3,40000:2})[amount];
+  const api = 'https://fundedone-payment-backend.onrender.com/';
+  const catalog = [
+    ['Ignite',10000,49,99], ['Prime',25000,99,149], ['Elite',50000,199,299],
+    ['Apex',100000,299,499], ['Pro',250000,449,799], ['Titan',500000,799,1099]
+  ];
+  const plans = new Map(catalog.map(([name,size,offer,regular])=>[size,{name,offer,regular}]));
+  const end = Date.parse('2027-01-01T00:00:00+05:30');
+  const oldEnd = Date.parse('2027-01-02T00:00:00+05:30');
+  const revised = id => /^F4F?_/.test(id);
+  const promotional = id => /^(NY27_|F2NY_|F3NY_|F4F_)/.test(id);
+  const legacy = order => order && !/^(F2_|F2NY_|F3_|F3NY_|F4F?_)/.test(order.id);
+  const linkFor = plan => 'funded-payment.html?plan=' + plan;
+  let info, offset = 0, user, revision = 0, timer;
+  const now = () => Date.now()+offset;
+  const active = () => !!info?.active && now()<end;
+  const enabled = () => !!info?.enabled && (!info.active || active());
+  const listeners = new Set();
 
-  // Keep the existing Firestore schema. A request's server timestamp determines
-  // its eligibility, independent of when an administrator reviews the request.
   function forOrder(order) {
-    if (!promotional(order.id)) return false;
+    if (revised(order.id)) return order.id.startsWith('F4F_');
     const time = order.createdAt?.toMillis?.() ?? order.createdAt?.seconds * 1000;
-    return Number.isFinite(time) && time < end;
+    return promotional(order.id) && Number.isFinite(time) && time < oldEnd;
   }
-
-  function price(amount, applied = active(), order) {
-    const oldFees = {5000:175,10000:300,25000:500,40000:400};
-    let deposit = amount * percent(amount) / 100;
+  function price(amount, applied=active(), order) {
+    if (!order || revised(order.id)) {
+      const plan = plans.get(amount);
+      const total = order?.feeUsd ?? (applied ? plan.offer : plan.regular);
+      return {deposit:plan.regular,discount:plan.regular-total,total};
+    }
+    let deposit = {5000:250,10000:375,25000:750,40000:800}[amount];
     if (legacy(order)) deposit = amount / 10;
-    else if (order?.id.startsWith('F2')) deposit = oldFees[amount];
-    const discount = applied ? deposit * 30 / 100 : 0;
-    return {deposit, discount, total:deposit - discount};
+    else if (order.id.startsWith('F2')) deposit = {5000:175,10000:300,25000:500,40000:400}[amount];
+    const discount = applied ? deposit * 0.3 : 0;
+    return {deposit,discount,total:deposit-discount};
   }
-
-  function linkFor(plan) {
-    return 'funded-payment.html?plan=' + plan;
+  function valid(row) {
+    return revised(row?.id) && !row.paymentReview && (!row.expiresAt || row.expiresAt>now());
   }
-
   function openRequest(orders, amount) {
-    return orders.find(row => row.amount === amount && (row.id.startsWith(prefix) ? forOrder(row) : row.id.startsWith("F3_")) &&
-      row.depositStatus !== 'received' && row.accepted === true &&
-      (row.status === 'approved' || row.status === 'pending'));
+    return orders.find(row=>row.amount===amount && valid(row) && row.founding===active() &&
+      row.depositStatus!=='received' && row.accepted && ['approved','pending'].includes(row.status));
   }
-
+  async function call(path,identity,body) {
+    const options = {cache:'no-store',signal:AbortSignal.timeout(90000)};
+    if (identity) {
+      options.method='POST';
+      options.headers={Authorization:'Bearer '+await identity.getIdToken(),'Content-Type':'application/json'};
+      options.body=JSON.stringify(body || {});
+    }
+    const response = await fetch(api+path,options);
+    const result = await response.json();
+    if (!response.ok || result.mode!=='live') throw new Error(result.error || 'Pricing unavailable. Please retry.');
+    return result;
+  }
+  let previousState;
+  function notify() {
+    const text = !info ? 'Checking plan availability…' : active()
+      ? 'Founding 100 · '+info.claimed+' paid · '+info.reserved+' reserved · '+info.available+' available'
+      : info.waiting ? 'All remaining places are temporarily reserved.'
+      : enabled() ? 'Standard fees' : 'Founding offer closed · Sales paused';
+    for (const el of document.querySelectorAll('[data-availability]')) el.textContent=text;
+    const state=[active(),enabled(),info?.used,info?.reserved,info?.claimed].join('/');
+    if (previousState!==state || document.querySelector('#options')) {
+      previousState=state;
+      for (const render of listeners) render(active());
+    }
+  }
+  async function refresh(identity=user) {
+    user=identity;
+    const version=++revision;
+    clearTimeout(timer);
+    try {
+      const data=await call('offer',identity);
+      if (version!==revision) return;
+      if (data.end!==end || !data.plans.every(p=>plans.get(p.size)?.offer===p.offer &&
+        plans.get(p.size)?.regular===p.regular) || data.plans.length!==plans.size) throw Error();
+      offset=data.now-Date.now();
+      info=data;
+    } catch {
+      if (version!==revision) return;
+      info=null;
+    }
+    timer=setTimeout(()=>refresh(),info ? Math.min(30000,end>now()?end-now()+1:30000) : 12000);
+    notify();
+    if (!info) for (const el of document.querySelectorAll('[data-availability]'))
+      el.textContent='Pricing unavailable. Retrying…';
+  }
   function bindExpiry(render) {
-    let timer;
-    const refresh = () => {
-      clearTimeout(timer);
-      render(active());
-      const remaining = end - Date.now();
-      if (remaining > 0) timer = setTimeout(refresh, Math.min(remaining, 2147483647));
-    };
-    addEventListener('pageshow', refresh);
-    document.addEventListener('visibilitychange', refresh);
-    refresh();
+    listeners.add(render);
+    render(active());
   }
-
-  return {percent, legacy, promotional, end, active, prefix, price, forOrder, openRequest, linkFor, bindExpiry};
+  async function create(session,amount) {
+    if (!enabled()) throw Error('Check plan availability before paying.');
+    const {fs,db,auth}=session;
+    const nonce=fs.doc(fs.collection(db,'orders')).id;
+    try {
+      return await call('purchase',auth.currentUser,{nonce,amount,accepted:true,founding:active(),feeUsd:price(amount).total});
+    } catch(error) {
+      refresh(auth.currentUser);
+      throw error;
+    }
+  }
+  if (!location.pathname.endsWith('funded-admin.html')) {
+    refresh();
+    document.addEventListener('visibilitychange',()=>{if (!document.hidden) refresh();});
+  }
+  return {plans,end,now,active,enabled,valid,price,forOrder,promotional,legacy,openRequest,linkFor,bindExpiry,refresh,create};
 })();

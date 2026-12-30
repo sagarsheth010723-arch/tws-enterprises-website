@@ -3,14 +3,14 @@ const byId = id => document.getElementById(id);
 const usd = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
 const wholeUSD = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
 const money = n => Number.isInteger(n) ? wholeUSD.format(n) : usd.format(n);
-const plans = [5000,10000,25000,40000];
+const plans = [...FundedOffer.plans.keys()];
 const requestedPlan = Number(new URLSearchParams(location.search).get('plan'));
 let selected;
 byId('planRange').textContent = money(plans[0]) + ' to ' + money(plans.at(-1));
 for (const amount of plans) {
   const row = byId('comparison').insertRow();
   row.dataset.amount = amount;
-  row.insertCell().textContent = money(amount);
+  row.insertCell().textContent = FundedOffer.plans.get(amount).name + ' · ' + money(amount);
   for (const [, , value] of FundedPlans.figures(amount)) row.insertCell().textContent = money(value);
   const buy = document.createElement('a');
   buy.href = FundedOffer.linkFor(amount);
@@ -23,7 +23,7 @@ for (const amount of plans) {
 for (const amount of plans) {
   const option = document.createElement('button');
   option.type = 'button';
-  option.textContent = money(amount);
+  option.textContent = '$'+amount/1000+'K';
   option.value = amount;
   option.onclick = () => selectPlan(amount);
   byId('quickSizes').append(option);
@@ -39,7 +39,7 @@ const selectPlan = FundedPlans.create(byId('wallet'), {
       option.setAttribute('aria-pressed', Number(option.value) === amount);
     }
     const [deposit, daily, overall] = FundedPlans.figures(amount);
-    byId('quickDeposit').textContent = money(deposit[2]);
+    byId('quickDeposit').textContent = FundedOffer.enabled() ? money(deposit[2]) : '—';
     byId('ruleSize').textContent = money(amount);
     byId('riskDaily').textContent = money(daily[2]);
     byId('riskOverall').textContent = money(overall[2]);
@@ -49,6 +49,12 @@ const selectPlan = FundedPlans.create(byId('wallet'), {
       row.toggleAttribute('data-selected', Number(row.dataset.amount) === amount);
     }
   }
+});
+FundedOffer.bindExpiry(()=>{
+  for (const row of byId('comparison').rows) {
+    row.cells[1].textContent = FundedOffer.enabled() ? money(FundedOffer.price(+row.dataset.amount).total) : '—';
+  }
+  byId('quickDeposit').textContent = FundedOffer.enabled() ? money(FundedOffer.price(selected).total) : '—';
 });
 const root = document.documentElement;
 const motion = byId('motion');

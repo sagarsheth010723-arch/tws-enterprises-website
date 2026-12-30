@@ -7,7 +7,7 @@
   let timer;
 
   function countdown() {
-    const seconds = Math.ceil((FundedOffer.end - Date.now()) / 1000);
+    const seconds = Math.ceil((FundedOffer.end - FundedOffer.now()) / 1000);
     if (seconds <= 0 || document.hidden) return;
     const units = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24,
       Math.floor(seconds / 60) % 60, seconds % 60];

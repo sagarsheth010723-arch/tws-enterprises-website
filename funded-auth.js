@@ -14,8 +14,8 @@ if (plan) {
   el('selection').hidden = false;
   FundedOffer.bindExpiry(active => {
     const {total} = FundedOffer.price(plan, active);
-    el('selection').textContent = visitor.money(plan) + ' account · ' + visitor.money(total) +
-      ' one-time fee' + (active ? ' · 30% off applied' : '');
+    el('selection').textContent = visitor.money(plan) + ' account · ' + (FundedOffer.enabled() ? visitor.money(total) : 'Checking') +
+      ' one-time fee' + (active ? ' · Founding 100' : '');
   });
   document.querySelector('#access .switch a').search = '?plan=' + plan + offerQuery;
 }

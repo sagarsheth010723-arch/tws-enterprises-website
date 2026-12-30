@@ -578,11 +578,15 @@ function updateOverview() {
     const details = add(row, 'div', '');
     add(details, 'small', eligible(order) ? 'Payment due' : order.depositStatus === 'received' ? 'Paid' : String(order.status || 'pending'));
     add(details, 'strong', money(order.amount) + ' account');
+    if (order.paidPaise) {
+      const inr=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'});
+      add(details,'span','Allocation '+inr.format(order.amount*order.usdInr)+' · Paid '+inr.format(order.paidPaise/100));
+    }
     const deposit = order.depositStatus === 'received' ? 'Received' : 'Unconfirmed';
     const date = liveDate(order.createdAt);
     const applied = FundedOffer.forOrder(order);
     const invalid = FundedOffer.promotional(order.id) && !applied;
-    const price = money(FundedOffer.price(order.amount, applied, order).total) + ' fee' + (applied ? ' · 30% off' : '');
+    const price = money(FundedOffer.price(order.amount, applied, order).total) + ' fee' + (applied ? (order.founding ? ' · Founding 100' : ' · 30% off') : '');
     add(details, 'span', invalid ? 'Offer expired' : price + ' · ' + deposit + ' · ' + date);
     if (order.depositStatus === 'received') {
       const assigned = liveAccounts.some(account => account.orderId === order.id);
@@ -606,6 +610,10 @@ function paymentLink(id) {
 }
 
 function purchaseState(order) {
+  if (order.founding && !order.paymentReview && order.depositStatus!=='received' && !FundedOffer.valid(order)) {
+    return ['expired','Reservation expired','Choose a plan to check current pricing.'];
+  }
+  if (order.paymentReview) return ['pending','Payment under review','Contact support before retrying.'];
   if (FundedOffer.promotional(order.id) && !FundedOffer.forOrder(order)) {
     return ['expired', 'Offer unavailable', 'This request missed the offer deadline. Choose a new plan to review current pricing.'];
   }
@@ -713,16 +721,17 @@ function summary(amount, order) {
   const applied = order ? FundedOffer.forOrder(order) : FundedOffer.active();
   const {discount, total} = FundedOffer.price(amount, applied, order);
   byId('appliedPrice').hidden = !applied;
+  byId('savedUsd').previousElementSibling.textContent=order && !order.founding ? 'Previous discount' : 'Founding 100 savings';
   byId('savedUsd').textContent = '−' + money(discount);
   byId('netUsd').textContent = money(total);
-  byId('priceNote').textContent = order ? 'New Year offer · Applied at submission' :
-    'Submit by 1 Jan 2027, 11:59 PM IST to keep the discount.';
+  byId('priceNote').textContent = order ? (order.founding ? 'Founding 100' : 'Previous offer') :
+    'First 100 members · 31 Dec 2026, 11:59 PM IST';
   byId('changePlan').href = applied ? FundedOffer.linkFor(amount) : '#plans';
   if (chosen.dataset.amount !== String(amount)) {
     chosen.dataset.amount = amount;
     chosen.replaceChildren(FundedPlans.front(amount));
-    byId('limits').replaceChildren(FundedPlans.metrics(amount, order));
   }
+  byId('limits').replaceChildren(FundedPlans.metrics(amount, order));
   byId('changePlan').hidden = page === 'payment';
 }
 
@@ -938,12 +947,7 @@ byId('accept').onsubmit = async event => {
   button.setAttribute('aria-busy', 'true');
   button.textContent = 'Preparing checkout…';
   try {
-    const collection = live.fs.collection(live.db, 'orders');
-    const prefix = reviewedOffer ? FundedOffer.prefix : 'F3_';
-    const order = ref('orders', prefix + live.fs.doc(collection).id);
-    await live.fs.setDoc(order, {
-      uid, amount, status: 'pending', accepted: true, createdAt: live.fs.serverTimestamp()
-    });
+    const order = await FundedOffer.create(live,amount);
     if (page === 'review' && amount === selected) {
       reviewReady = false;
       selected = null;
@@ -951,7 +955,7 @@ byId('accept').onsubmit = async event => {
       location.replace(paymentLink(order.id));
     }
   } catch (error) {
-    notify('Request failed: ' + error.code);
+    notify(error.message || 'Request failed.');
   } finally {
     button.disabled = false;
     button.removeAttribute('aria-busy');
@@ -980,6 +984,7 @@ async function start() {
     if(!session.auth.currentUser.emailVerified)return login();
     if (!await visitor.ready(session.auth.currentUser, selected)) return;
     live=session; uid=session.auth.currentUser.uid;
+    FundedOffer.refresh(session.auth.currentUser);
     const [p,b]=await Promise.all([live.fs.getDoc(ref('users')),live.fs.getDoc(ref('bankDetails'))]);
     profile=p.data()||{};bank=b.data()||{};
     // Several collections can publish initial snapshots during the same frame.

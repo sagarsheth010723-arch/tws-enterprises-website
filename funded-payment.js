@@ -40,28 +40,28 @@
   function render() {
     const active = FundedOffer.active();
     const received = orders.find(row => row.id === current?.id && row.depositStatus === 'received');
-    if (received) paid = received;
+    if (received && received.id!==paid?.id) { paid=received; FundedOffer.refresh(); }
     if (paid && !orders.some(row => row.id === paid.id)) paid = null;
     const complete = paid?.amount === selected;
     current = complete ? paid : FundedOffer.openRequest(orders, selected);
     if (!current) window.dispatchEvent(new Event('clear-quote'));
     const applied = current ? FundedOffer.forOrder(current) : active;
-    const price = FundedOffer.price(selected, applied);
+    const price = FundedOffer.price(selected, applied,current);
     const previous = el('allocation').textContent;
     for (const {button, label, amount} of options) {
-      const discounted = amount === selected ? applied : active || !!FundedOffer.openRequest(orders, amount);
+      const discounted = amount === selected ? applied : active;
       const due = money(FundedOffer.price(amount, discounted).total);
       button.setAttribute('aria-pressed', String(amount === selected));
       button.setAttribute('aria-label', money(amount) + ' account, ' + due + ' fee');
-      label.textContent = due + ' fee';
+      label.textContent = FundedOffer.enabled() || complete ? due + ' fee' : '—';
     }
     // Keep the current selection on reload and when switching between auth pages.
     if (location.protocol !== 'file:') history.replaceState(null,'',FundedOffer.linkFor(selected));
     el('back').href = 'funded.html?plan=' + selected + '#accounts';
     el('ticket').hidden = el('savingLine').hidden = !applied;
-    el('deadline').textContent = current ? 'Applied at submission' : 'Through 1 Jan 2027 · IST';
+    el('deadline').textContent = complete ? 'Paid' : current?.expiresAt ? 'Reserved until '+new Date(current.expiresAt).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})+' IST' : '10 min hold · Ends 31 Dec 2026, 11:59 PM IST';
     el('allocation').textContent = money(selected);
-    el('feeLabel').textContent = 'One-time fee (' + FundedOffer.percent(selected) + '%)';
+    el('feeLabel').textContent = FundedOffer.plans.get(selected).name + (applied ? ' · Regular fee' : ' · One-time fee');
     el('deposit').textContent = money(price.deposit);
     el('discount').textContent = '−' + money(price.discount);
     el('total').textContent = money(price.total);
@@ -73,6 +73,13 @@
     const note = el('paymentNote');
     const link = el('continue');
     const payable = gateway.eligible(current);
+    const review = orders.find(row=>row.paymentReview && row.amount===selected);
+    if (!current && (!FundedOffer.enabled() || review)) {
+      form.hidden=el('gateway').hidden=el('next').hidden=el('requestLink').hidden=true;
+      el('total').textContent=el('deposit').textContent='—';
+      note.textContent=review ? 'Payment under review. Contact support before paying again.' : 'Waiting for available checkout pricing…';
+      return;
+    }
     const direct = !loading && signedIn && profileReady && !current;
     form.hidden = !direct;
     el('continue').hidden = loading;
@@ -83,6 +90,7 @@
     el('newTrader').hidden = signedIn || loading;
     if (current) {
       resume = false;
+      el('requestLink').textContent='View purchase request →';
       el('requestLink').href = 'funded-dashboard.html#payment/' + encodeURIComponent(current.id);
       if (complete) {
         note.textContent = 'Payment received. View your purchase request for details.';
@@ -116,16 +124,13 @@
     const user = auth.currentUser;
     if (!user?.emailVerified) return guest();
     const amount = selected;
-    const promo = FundedOffer.active();
-    const collection = fs.collection(db,'orders');
-    const id = (promo ? FundedOffer.prefix : 'F3_') + fs.doc(collection).id;
-    const ref = fs.doc(db,'orders',id);
     placing = true;
     for (const {button} of options) button.disabled = true;
     el('makePayment').disabled = true;
     el('makePayment').textContent = 'Preparing checkout…';
     try {
-      await fs.setDoc(ref,{uid:user.uid,amount,status:'pending',accepted:true,createdAt:fs.serverTimestamp()});
+      const {id} = await FundedOffer.create(session,amount);
+      const ref=fs.doc(db,'orders',id);
       const snapshot = await fs.getDoc(ref);
       if (auth.currentUser?.uid !== user.uid || selected !== amount) return;
       const order = {...snapshot.data(),id};
@@ -133,8 +138,15 @@
       orders = [order,...orders.filter(row => row.id !== id)];
       render();
       if (current?.id === id) await gateway.pay();
-    } catch {
-      el('paymentNote').textContent = 'Unable to prepare checkout. Check your orders before trying again.';
+      FundedOffer.refresh();
+    } catch (error) {
+      el('paymentNote').textContent = error.message || 'Unable to prepare checkout. Check your orders before trying again.';
+      const held=orders.find(row=>row.founding && row.depositStatus!=='received' && FundedOffer.valid(row));
+      if (held && held.amount!==selected) {
+        el('requestLink').href=FundedOffer.linkFor(held.amount);
+        el('requestLink').textContent='Resume '+FundedOffer.plans.get(held.amount).name+' checkout →';
+        el('requestLink').hidden=false;
+      }
     } finally {
       placing = false;
       for (const {button} of options) button.disabled = false;
@@ -167,6 +179,7 @@
           el('paymentNote').textContent = 'Could not check your profile. Reload to retry.';
           return;
         }
+        await FundedOffer.refresh(user);
         const uid = user.uid;
         orders = [];
         signedIn = true;
@@ -199,7 +212,13 @@
     }
   }
 
-  FundedOffer.bindExpiry(render);
+  let previousFee;
+  FundedOffer.bindExpiry(()=>{
+    const fee=FundedOffer.price(selected).total;
+    if (previousFee!==fee) form.reset();
+    previousFee=fee;
+    render();
+  });
   addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
   connect();
 })();

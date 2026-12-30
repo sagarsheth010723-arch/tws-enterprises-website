@@ -15,22 +15,23 @@ if (/^FO[A-F0-9]{12}$/i.test(new URLSearchParams(location.search).get('ref'))) {
 <script>
 try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-theme')==='light') } catch {}
 </script>
-<link rel="stylesheet" href="fo-landing.css?v=eec765e282">
+<link rel="stylesheet" href="fo-landing.css?v=founding100a">
 
-<script defer src="funded-pricing.js?v=24"></script>
-<script defer src="funded-plans.js?v=52a705325e"></script>
-<script defer src="funded-landing.js?v=affiliate3"></script>
-<script defer src="funded-experience.js?v=22"></script>
-<script defer src="funded-currency.js?v=22"></script>
-<script defer src="funded-popup.js?v=067539e00f"></script>
-<style>@media(min-width:1000px) and (max-width:1350px){#nav:not(.open){gap:clamp(8px,1vw,14px);font-size:13px}}</style><link rel="stylesheet" href="fo-partner-entry.css?v=3">
+<script defer src="funded-pricing.js?v=founding100a"></script>
+<script defer src="funded-plans.js?v=founding100a"></script>
+<script defer src="funded-landing.js?v=founding100a"></script>
+<script defer src="funded-experience.js?v=founding100a"></script>
+<script defer src="funded-currency.js?v=founding100a"></script>
+<script defer src="funded-popup.js?v=founding100a"></script>
+<style>@media(min-width:1000px) and (max-width:1350px){#nav:not(.open){gap:clamp(8px,1vw,14px);font-size:13px}}</style><link rel="stylesheet" href="fo-partner-entry.css?v=founding100a">
+<link rel="stylesheet" href="fo-founding.css?v=100">
 </head>
 <body class="landing">
 <a class="skip" href="#accounts">Skip to account plans</a>
 <a class="mini-offer" data-campaign data-offer href="funded-payment.html" hidden>
   <span class="present" aria-hidden="true"></span>
-  <span><b>30% off</b> on all purchases</span>
-  <span class="deadline">Through 1 Jan 2027</span>
+  <span><b>Founding 100</b> · From $49</span>
+  <span class="deadline">Ends 31 Dec 2026</span>
   <span id="ribbonTime" aria-hidden="true"></span>
   <span class="offerArrow" aria-hidden="true">→</span>
 </a>
@@ -49,7 +50,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
   <div class="intro">
     <div class="kicker">FundedOne <span> / </span> Programme preview</div>
     <h1>Direct funding.<br><em>No challenge.</em></h1>
-    <p>Choose an MT5 account from <span id="planRange">$5,000 to $40,000</span>. Keep 100% of eligible net profits after weekly review.</p>
+    <p>Choose an MT5 account from <span id="planRange">$10,000 to $500,000</span>. Keep 100% of eligible net profits after weekly review.</p>
     <div class="actions">
       <a class="btn" href="#accounts">Explore plans <span>↓</span></a>
       <a class="quiet" href="#process">How it works <span>→</span></a>
@@ -90,11 +91,11 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <section class="wrap" id="accounts">
 <div class="kicker">Account plans</div>
 <h2>Choose your account size</h2>
-<div id="wallet"></div>
+<p data-availability role="status">Checking plan availability…</p><div id="wallet"></div>
 <div class="plan-tools">
   <p class="fo-risk">Daily risk is 5% of your start-of-day balance. The example uses the selected account size.</p>
   <div class="plan-links">
-    <a id="offer" data-campaign data-offer href="funded-payment.html" hidden>Get 30% off →</a>
+    <a id="offer" data-campaign data-offer href="funded-payment.html" hidden>View founding fees →</a>
     <button id="sharePlan" type="button">Copy plan link</button>
     <a href="#rules">Read the trading rules →</a>
   </div>
@@ -153,11 +154,11 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <input type="search" id="findFaq" placeholder="Search by keyword, e.g. re-entry" aria-label="Search frequently asked questions">
 <div class="filters" role="group" aria-label="FAQ topics"><button aria-pressed="true">All</button><button aria-pressed="false">Accounts</button><button aria-pressed="false">Trading</button><button aria-pressed="false">Payouts</button><button aria-pressed="false">Refunds</button></div>
 </div><div class="faq-list"><p id="noMatches" hidden>No matches in this topic. Try All or <a href="https://twsenterprises.in/contact.html">contact TWS →</a>.</p>
-<details data-group="Accounts"><summary>Which account sizes can I choose?</summary><p>Choose $5,000, $10,000, $25,000 or $40,000. The respective one-time fees are $250, $375, $750 and $800 before discounts. <a href="#accounts">Compare plans →</a></p></details>
+<details data-group="Accounts"><summary>Which account sizes can I choose?</summary><p>Choose from six instant accounts from $10,000 to $500,000. <a href="#accounts">Compare plans →</a></p></details>
 <details data-group="Accounts"><summary>Is there a challenge or profit target?</summary><p>There is no evaluation phase or profit target. Eligibility checks and acceptance of the written agreement come before activation.</p></details>
 <details data-group="Accounts"><summary>Does signing up give me MT5 access?</summary><p>Signup creates a website profile when enabled. TWS confirms trading access separately. Ask for the server, available instruments and session times at activation.</p></details>
 <details data-group="Accounts"><summary>Can I upgrade or reset my account?</summary><p>Ask support for an itemised quote. Earlier losses carry forward on upgrade. A reset or downgrade is available after overall lock. Both require a new fee and reset prior losses.</p></details>
-<details data-group="Accounts"><summary>How do I use an offer?</summary><p>Open the <a data-offer href="funded-payment.html">payment page</a> and choose your account size. During a promotion, the discount is applied to the one-time fee automatically. Start checkout before the deadline to lock in the discount.</p></details>
+<details data-group="Accounts"><summary>How do I use an offer?</summary><p>Open the <a data-offer href="funded-payment.html">payment page</a> and choose your account size. During a promotion, the discount is applied to the one-time fee automatically. One offer per verified account across all six sizes. Complete payment within 10 minutes of reserving and by 31 Dec 2026, 11:59 PM IST. Standard fees apply after 100 paid members or the deadline, whichever comes first.</p></details>
 <details data-group="Trading"><summary>How is daily risk calculated?</summary><p>Use 5% of the start-of-day balance including the effect of realised and floating losses on equity. A $9,800 opening balance gives $490 of daily risk.</p></details>
 <details data-group="Trading"><summary>Can I trade during news releases?</summary><p>Yes, within the holding, session and risk limits. Spreads and slippage can increase during news.</p></details>
 <details data-group="Trading"><summary>Can I scalp or re-enter a trade?</summary><p>Scalping is prohibited. Hold the first trade for at least five minutes and hold any re-entry in the same instrument for at least 15 minutes. Early exits void profits, including automatic exits.</p></details>

@@ -82,8 +82,8 @@ async function update(name,row,changes,guard,el) {
 function actionTick(parent,tip,action) { return button(parent,'✓',action,'tick',tip); }
 function orderActions(parent,row) {
   const action=node(parent,'div','','actions');
-  if (/^F3(NY)?_/.test(row.id) && row.depositStatus !== 'received') {
-    node(action,'span',row.status === 'rejected' ? 'Declined' : 'Awaiting Razorpay payment','muted');
+  if (/^(?:F3(?:NY)?|F4F?)_/.test(row.id) && row.depositStatus !== 'received') {
+    node(action,'span',row.paymentReview ? 'Review payment '+row.reviewPaymentId : row.status === 'rejected' ? 'Declined' : 'Awaiting Razorpay payment','muted');
     return;
   }
   if(row.status==='pending') {
@@ -112,9 +112,10 @@ function drawOrders(parent,limit) {
     const applied = FundedOffer.forOrder(row);
     const invalid = FundedOffer.promotional(row.id) && !applied;
     node(dep,'div',invalid ? 'Offer expired' : currency(FundedOffer.price(row.amount, applied, row).total));
-    if (applied) node(dep,'small','30% off applied','muted');
+    if (applied) node(dep,'small',row.founding ? 'Founding 100' : '30% off applied','muted');
+    if (row.paidPaise) node(dep,'small','₹'+(row.paidPaise/100).toLocaleString('en-IN'),'muted');
     badge(dep,row.depositStatus||'unconfirmed');
-    badge(cell(),/^F3(NY)?_/.test(row.id) && row.status !== 'rejected' ?
+    badge(cell(),/^(?:F3(?:NY)?|F4F?)_/.test(row.id) && row.status !== 'rejected' ?
       (row.depositStatus === 'received' ? 'paid' : 'unpaid') : row.status);
     node(cell(),'div',date(row.createdAt));
     const actions = cell();

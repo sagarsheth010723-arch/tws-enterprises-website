@@ -189,7 +189,7 @@ function populate(q) {
   if (cutoff.getUTCMonth() !== month) cutoff.setUTCDate(0);
   fields.dob.max = cutoff.toISOString().slice(0,10);
   setupBirthPicker(fields.dob);
-  for (const plan of visitor.amounts) fields.plan.add(new Option(visitor.money(plan),plan));
+  for (const plan of visitor.amounts) fields.plan.add(new Option(FundedOffer.plans.get(plan).name+' · '+visitor.money(plan),plan));
   fields.plan.value = visitor.plan || '';
   const regions = new Intl.DisplayNames(['en'],{type:'region'});
   for (const code of 'IN AE AU BD CA DE FR GB ID JP LK MY NP NZ PK QA SA SG US ZA'.split(' ')) {

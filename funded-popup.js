@@ -1,5 +1,5 @@
 (() => {
-  if (!FundedOffer.active()) return;
+  let shown = false;
 
   const offer = document.createElement('dialog');
   offer.id = 'newYear';
@@ -11,10 +11,10 @@
       <div class="promo-art">
         <img class="promo-bull" src="fo-bull-960.webp" alt="" fetchpriority="high">
         <img class="promo-logo" src="fo-brand-720.webp" alt="FundedOne">
-        <div class="promo-event">New Year Offer · 2027</div>
-        <h2 id="offerTitle">30% <span>OFF</span></h2>
-        <p id="offerDetails">On all one-time plan fees</p>
-        <p class="promo-plans">MT5 accounts from <strong>$5,000 to $40,000</strong></p>
+        <div class="promo-event">Founding 100</div>
+        <h2 id="offerTitle"><span>$49</span></h2>
+        <p id="offerDetails">Starting fee · First 100 members</p>
+        <p class="promo-plans">MT5 accounts from <strong>$10,000 to $500,000</strong></p>
       </div>
       <ul class="promo-perks">
         <li>
@@ -36,10 +36,10 @@
       </ul>
       <div class="promo-action">
         <div class="promo-deadline">
-          <div>Ends 1 Jan 2027 · 11:59 PM IST</div>
+          <div>Ends 31 Dec 2026 · 11:59 PM IST</div>
           <div class="promo-clock" aria-hidden="true"></div>
         </div>
-        <a data-offer href="funded-payment.html">Choose plan &amp; save 30% <span aria-hidden="true">→</span></a>
+        <a data-offer href="funded-payment.html">Choose your plan <span aria-hidden="true">→</span></a>
       </div>
       <div class="promo-note">Discount applied automatically at checkout.</div>
     </div>`;
@@ -48,7 +48,7 @@
   const clock = offer.querySelector('.promo-clock');
   let timer;
   function tick() {
-    const seconds = Math.ceil((FundedOffer.end - Date.now()) / 1000);
+    const seconds = Math.ceil((FundedOffer.end - FundedOffer.now()) / 1000);
     if (seconds <= 0) return offer.close();
     const values = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24,
       Math.floor(seconds / 60) % 60, seconds % 60];
@@ -71,7 +71,6 @@
     clearInterval(timer);
     document.dispatchEvent(new Event('funded-offer-visibility'));
   };
-  FundedOffer.bindExpiry(active => { if (!active) offer.close(); });
+  FundedOffer.bindExpiry(active => { if (!active) offer.close(); else if (!shown) { shown=true; show(); } });
   addEventListener('pageshow', event => { if (event.persisted) show(); });
-  show();
 })();

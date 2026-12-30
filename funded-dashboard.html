@@ -11,20 +11,21 @@
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js">
-<link rel="stylesheet" href="fo-dashboard.css?v=ae10cd9b0b">
-<script defer src="fo-nova.js?v=1"></script>
-<script defer src="funded-session.js?v=partners1"></script>
-<script defer src="funded-pricing.js?v=24"></script>
-<script defer src="funded-experience.js?v=22"></script>
-<script defer src="funded-plans.js?v=52a705325e"></script>
-<script defer src="funded-gateway.js?v=24"></script>
-<script defer src="funded-dashboard.js?v=2cef401c00"></script>
+<link rel="stylesheet" href="fo-dashboard.css?v=founding100a">
+<script defer src="fo-nova.js?v=founding100a"></script>
+<script defer src="funded-session.js?v=founding100a"></script>
+<script defer src="funded-pricing.js?v=founding100a"></script>
+<script defer src="funded-experience.js?v=founding100a"></script>
+<script defer src="funded-plans.js?v=founding100a"></script>
+<script defer src="funded-gateway.js?v=founding100a"></script>
+<script defer src="funded-dashboard.js?v=founding100a"></script>
 
-<script defer src="funded-finder.js?v=22"></script>
-<script defer src="funded-currency.js?v=22"></script>
+<script defer src="funded-finder.js?v=founding100a"></script>
+<script defer src="funded-currency.js?v=founding100a"></script>
 
-<link rel="stylesheet" href="fo-studio.css?v=1">
-<link rel="stylesheet" href="fo-nova.css?v=1">
+<link rel="stylesheet" href="fo-studio.css?v=founding100a">
+<link rel="stylesheet" href="fo-nova.css?v=founding100a">
+<link rel="stylesheet" href="fo-founding.css?v=100">
 </head>
 <body class="portal">
 <p id="loading" role="status">Opening your dashboard…</p>
@@ -184,9 +185,9 @@
 </section>
 <section id="plans">
   <h2>Choose your account size</h2>
-  <div id="cards"></div>
+  <p data-availability role="status">Checking plan availability…</p><div id="cards"></div>
   <a class="season-ticket" data-campaign data-offer href="funded-payment.html" hidden>
-    <span><b>30% off on all purchases</b><small>Through 1 Jan 2027 · IST</small></span>
+    <span><b>Founding 100</b><small>Ends 31 Dec 2026 · IST</small></span>
     <span class="ticket-cta">Choose plan &amp; pay →</span>
   </a>
   <p class="fo-risk">Daily risk is 5% of your start-of-day balance. The example uses the selected account size.</p>
@@ -217,7 +218,7 @@
     <div id="limits"></div>
     <a class="summary-terms" href="funded-policies.html#refunds" target="_blank" rel="noopener">Refund conditions →</a>
     <div id="appliedPrice" aria-live="polite" hidden>
-      <div><span>30% off applied</span><b id="savedUsd"></b></div>
+      <div><span>Founding 100</span><b id="savedUsd"></b></div>
       <div><span>Fee due</span><b id="netUsd"></b></div>
       <p id="priceNote"></p>
     </div>

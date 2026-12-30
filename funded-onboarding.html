@@ -9,10 +9,13 @@
 <link rel="preconnect" href="https://fundedone-payment-backend.onrender.com" crossorigin>
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js">
-<link rel="stylesheet" href="fo-onboarding.css?v=0e920b1726">
-<script defer src="funded-session.js?v=partners1"></script>
-<script defer src="funded-onboarding.js?v=c5ae8e3d07"></script>
+<link rel="stylesheet" href="fo-onboarding.css?v=founding100a">
+<script defer src="funded-session.js?v=founding100a"></script>
+<script defer src="funded-pricing.js?v=founding100a"></script>
+<script defer src="funded-onboarding.js?v=founding100a"></script>
 
+<link rel="stylesheet" href="fo-founding.css?v=100">
+<script defer src="funded-currency.js?v=founding100a"></script>
 </head>
 <body class="trader-setup">
 <header><img src="fo-brand-720.webp" alt="FundedOne" width="162"><button id="logout" disabled>Sign out</button></header>
@@ -47,7 +50,7 @@
 <label>Postal code<input name="zip" required autocomplete="postal-code" maxlength="12"></label>
 <label class="wide">Full address as on PAN / Aadhaar<input name="address" required maxlength="190" autocomplete="street-address"></label>
 <label>GSTIN (optional)<input name="gst" maxlength="15" pattern="[a-zA-Z0-9]{15}" placeholder="For GST invoices"></label>
-<label>Preferred plan<select name="plan" required><option value="">Choose account size</option></select></label>
+<label>Preferred plan<select name="plan" id="preferredPlan" required><option value="">Choose account size</option></select></label>
 </section>
 <section hidden></section>
 <section hidden></section>

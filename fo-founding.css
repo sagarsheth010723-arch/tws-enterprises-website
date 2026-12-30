@@ -1,0 +1,52 @@
+[data-availability], .fo-rate {
+  display:block;
+  font: 550 13px/1.55 Inter, sans-serif;
+  text-align:center;
+  margin:10px auto;
+  grid-column:1/-1;
+}
+[data-availability] {
+  width:fit-content;
+  padding:9px 15px;
+  background:rgba(47,211,158,.105);
+  border:1px solid rgba(47,211,158,.3);
+  border-radius:16px;
+}
+.fo-rate {opacity:.86;font-size:12px}
+.fo-rate[hidden],#purchase:not(:has(#summary:not([hidden]))) .fo-rate {display:none}
+.fo-rate button {color:inherit;background:none;border:none;text-decoration:underline;cursor:pointer}
+[data-inr]::after {
+  content:attr(data-inr);
+  display:block;
+  font-size:clamp(11px,.76em,17px);
+  font-weight:520;
+  line-height:1.4;
+  letter-spacing:0;
+  opacity:.87;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.fo-face .fo-amount {font-size:8.6cqw;top:44%}
+.fo-face .fo-caption {top:35%;font-size:3.5cqw}
+.fo-face .fo-amount::after {color:#d1fff2;font-size:4.6cqw;opacity:1}
+.fo-face .fo-platform {bottom:9%}
+.fo-wallet .fo-tabs::before {display:none}
+.fo-wallet .fo-tabs .fo-tab[aria-pressed=true] {background:var(--press);color:#071813}
+.fo-wallet .fo-tabs .fo-tab {font-size:clamp(10px,2.7vw,14px);min-width:0}
+.fo-wallet .fo-switch {gap:6px}
+.fo-wallet .fo-value {white-space:normal}
+.fo-wallet .fo-back .fo-value::after {font-size:3.2cqw}
+#bill strong {text-align:right;white-space:normal}
+#options .plan-price {white-space:normal}
+#options .plan-price::after {font-size:clamp(11px,2.8vw,14px)}
+.landing .stage #quickSizes button {padding-inline:clamp(5px,1.25vw,17px)}
+:is(.fo-wallet,.fo-face,.fo-back)[data-amount="100000"] {--tint:255 192 118;--gem:100% 100%}
+:is(.fo-wallet,.fo-face,.fo-back)[data-amount="250000"] {--tint:126 215 255;--gem:100% 0}
+:is(.fo-wallet,.fo-face,.fo-back)[data-amount="500000"] {--tint:255 212 109;--gem:100% 100%}
+@media(max-width:520px) {
+  .fo-wallet .fo-tabs .fo-tab {font-size:clamp(9px,2.6vw,12px)}
+  .fo-wallet .fo-prices .fo-value::after {font-size:10px}
+  #bill #total {font-size:23px}
+  .landing .stage #quickSizes button {font-size:11px;padding-inline:1.45vw}
+  [data-availability] {font-size:12px}
+}

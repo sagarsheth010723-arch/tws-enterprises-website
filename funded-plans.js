@@ -12,7 +12,8 @@ const FundedPlans = (() => {
   function figures(amount, order) {
     return [
       FundedOffer.legacy(order) ? ['Original deposit', '10%', amount / 10] :
-        ['One-time fee', (FundedOffer.price(amount,false,order).deposit * 100 / amount) + '%', FundedOffer.price(amount, false, order).deposit],
+        [order ? 'One-time fee' : FundedOffer.active() ? 'Founding fee' : 'One-time fee', '',
+          FundedOffer.price(amount,order ? FundedOffer.forOrder(order) : FundedOffer.active(),order).total],
       ['Daily risk limit', '5%', amount / 20],
       ['Overall loss limit', '20%', amount / 5]
     ];
@@ -41,7 +42,7 @@ const FundedPlans = (() => {
     logo.draggable = false;
     face.append(
       element('span', 'fo-waves'), element('span', 'fo-crystal'), logo,
-      element('span', 'fo-caption', 'Account size'),
+      element('span', 'fo-caption', FundedOffer.plans.get(amount)?.name || 'Account size'),
       element('b', 'fo-amount', money(amount)),
       element('span', 'fo-platform', 'MT5   /   USD')
     );
@@ -54,7 +55,7 @@ const FundedPlans = (() => {
       const row = element('span', 'fo-limit');
       const caption = element('span', 'fo-label', label + ' ');
       caption.append(element('span', 'fo-percent', percent));
-      row.append(caption, element('b', 'fo-value', money(value)));
+      row.append(caption, element('b', 'fo-value', !order && !percent && !FundedOffer.enabled() ? '—' : money(value)));
       list.append(row);
     }
     return list;
@@ -108,7 +109,7 @@ const FundedPlans = (() => {
           ? money(amount) + '. ' + figures(amount).map(([label, , v]) => label + ' ' + money(v)).join('. ') + '. Show front'
           : money(amount) + ' account. Show limits');
       };
-      const tab = button('fo-tab', 'Select ' + money(amount), money(amount));
+      const tab = button('fo-tab', 'Select ' + money(amount), '$'+amount/1000+'K');
       tab.onclick = () => select(index);
       stage.append(pass);
       tabs.append(tab);
@@ -127,8 +128,8 @@ const FundedPlans = (() => {
       cards.forEach(({pass, tab}, i) => {
         const slot = (i - active + amounts.length + 2) % amounts.length - 2;
         // Park the fourth card behind the deck instead of flying it across the front.
-        const hidden = Math.abs(slot) === 2;
-        pass.dataset.slot = slot;
+        const hidden = Math.abs(slot) >= 2;
+        pass.dataset.slot = hidden ? -2 : slot;
         pass.inert = hidden;
         pass.tabIndex = slot === 0 ? 0 : -1;
         pass.classList.remove('is-back');
@@ -240,6 +241,10 @@ const FundedPlans = (() => {
     }, {passive: false});
 
     select(Math.max(0, amounts.indexOf(initial)));
+    FundedOffer.bindExpiry(()=>{
+      prices.replaceChildren(metrics(amounts[active]));
+      cards.forEach(({pass},i)=>pass.querySelector('.fo-metrics').replaceWith(metrics(amounts[i])));
+    });
     return amount => {
       if (amounts.includes(amount)) select(amounts.indexOf(amount));
     };

@@ -43,7 +43,7 @@ function createFundedGateway({session, currentOrder}) {
 
   function eligible(order) {
     const user = session()?.auth.currentUser;
-    return user?.emailVerified && /^F3(NY)?_/.test(order?.id) && order?.uid === user.uid &&
+    return user?.emailVerified && FundedOffer.valid(order) && order?.uid === user.uid &&
       ['pending','approved'].includes(order.status) && order.accepted === true && order.depositStatus !== 'received' &&
       visitor.amounts.includes(order.amount) &&
       (!FundedOffer.promotional(order.id) || FundedOffer.forOrder(order));
@@ -93,7 +93,7 @@ function createFundedGateway({session, currentOrder}) {
           !/^order_[a-zA-Z0-9]+$/.test(result.order_id) ||
           !Number.isSafeInteger(result.amount) || result.amount <= 0 ||
           result.currency !== 'INR' || !Number.isFinite(result.usdInr) ||
-          (result.discountPercent ?? 0) !== (applied ? 30 : 0) ||
+          result.feeUsd !== expected || result.founding !== applied ||
           result.amount !== Math.round(Math.round(expected * 100) * Math.round(result.usdInr * 100) / 100) ||
           (state.quote && (state.quote.order_id !== result.order_id || state.quote.amount !== result.amount))) {
         throw new Error('Unable to confirm the INR amount.');
@@ -103,7 +103,7 @@ function createFundedGateway({session, currentOrder}) {
         state.quote = result;
         state.captured = true;
         state.phase = 'success';
-        state.message = 'Payment verified.';
+        state.message = result.requiresReview ? 'Payment under review. Contact support before retrying.' : 'Payment verified.';
       } else if (result.status === 'created' && path !== 'verify' && !state.pendingResponse && !state.captured) {
         await loadRazorpay();
         state.quote = result;
@@ -137,7 +137,7 @@ function createFundedGateway({session, currentOrder}) {
     const state = testState.get(order.id);
     if (state.busy || state.plan !== order.amount) return;
     if (checkStatus || state.pendingResponse || state.captured) return requestTest('status', order);
-    if (!state.quote) {
+    if (!state.quote || state.quote.status==='created') {
       await requestTest('checkout', order);
       if (!state.quote || state.captured || state.pendingResponse || gatewayOpen ||
           currentOrder()?.id !== order.id || !eligible(currentOrder())) return;
@@ -145,6 +145,11 @@ function createFundedGateway({session, currentOrder}) {
 
     // Open directly on the click, with the SDK loaded during the quote step.
     const quote = state.quote;
+    if (quote.expiresAt && quote.expiresAt<=FundedOffer.now()) {
+      state.message='Reservation expired. Reload to review the latest fee.';
+      drawTest(order);
+      return;
+    }
     let settled = false;
     function closeGateway(message) {
       if (settled) return;
@@ -158,7 +163,8 @@ function createFundedGateway({session, currentOrder}) {
       const gateway = new window.Razorpay({
         key: quote.key, order_id: quote.order_id, amount: quote.amount, currency: 'INR',
         name: 'FundedOne',
-        description: quote.discountPercent === 30 ? 'Payment · 30% off applied' : 'One-time account fee',
+        description: (quote.founding ? 'Founding 100 · ' : '') + FundedOffer.plans.get(order.amount).name + ' · One-time fee',
+        ...(quote.expiresAt ? {timeout:Math.ceil((quote.expiresAt-FundedOffer.now())/1000)} : {}),
         theme: {color: '#066643'},
         handler(response) {
           if (settled) return;
