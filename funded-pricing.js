@@ -83,7 +83,10 @@ const FundedOffer = (() => {
       if (version!==revision) return;
       info=null;
     }
-    timer=setTimeout(()=>refresh(),info ? Math.min(30000,end>now()?end-now()+1:30000) : 12000);
+    timer=setTimeout(()=>{
+      if (info?.active && now()>=end) notify();
+      refresh();
+    },info ? Math.min(30000,end>now()?end-now()+1:30000) : 12000);
     notify();
     if (!info) for (const el of document.querySelectorAll('[data-availability]'))
       el.textContent='Pricing unavailable. Retrying…';

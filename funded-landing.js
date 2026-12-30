@@ -11,7 +11,7 @@ for (const amount of plans) {
   const row = byId('comparison').insertRow();
   row.dataset.amount = amount;
   row.insertCell().textContent = FundedOffer.plans.get(amount).name + ' · ' + money(amount);
-  for (const [, , value] of FundedPlans.figures(amount)) row.insertCell().textContent = money(value);
+  for (const [, , value] of FundedPlans.figures(amount)) row.insertCell().textContent = value===null ? '—' : money(value);
   const buy = document.createElement('a');
   buy.href = FundedOffer.linkFor(amount);
   buy.textContent = 'Buy Account';
@@ -38,11 +38,10 @@ const selectPlan = FundedPlans.create(byId('wallet'), {
     for (const option of byId('quickSizes').children) {
       option.setAttribute('aria-pressed', Number(option.value) === amount);
     }
-    const [deposit, daily, overall] = FundedPlans.figures(amount);
+    const [deposit] = FundedPlans.figures(amount);
     byId('quickDeposit').textContent = FundedOffer.enabled() ? money(deposit[2]) : '—';
     byId('ruleSize').textContent = money(amount);
-    byId('riskDaily').textContent = money(daily[2]);
-    byId('riskOverall').textContent = money(overall[2]);
+    showLimits(amount);
     for (const link of document.querySelectorAll('[data-offer]')) link.href = FundedOffer.linkFor(amount);
     byId('planNotice').textContent = '';
     for (const row of byId('comparison').rows) {
@@ -50,9 +49,18 @@ const selectPlan = FundedPlans.create(byId('wallet'), {
     }
   }
 });
+function showLimits(amount) {
+  const t=FundedPlans.terms(amount);
+  byId('maxLoss').textContent=t.loss===null?'Fee paid':money(t.loss);
+  byId('minHold').textContent=t.hold;
+  byId('lossPause').textContent=t.cooldown;
+}
 FundedOffer.bindExpiry(()=>{
+  showLimits(selected);
   for (const row of byId('comparison').rows) {
-    row.cells[1].textContent = FundedOffer.enabled() ? money(FundedOffer.price(+row.dataset.amount).total) : '—';
+    FundedPlans.figures(+row.dataset.amount).forEach(([, , value],index)=>{
+      row.cells[index+1].textContent=value===null?'—':money(value);
+    });
   }
   byId('quickDeposit').textContent = FundedOffer.enabled() ? money(FundedOffer.price(selected).total) : '—';
 });
@@ -199,7 +207,7 @@ document.querySelectorAll('.steps>div').forEach((box,index)=>{
       ctx.textAlign='center';
       ctx.fillStyle='#abf9c0';
       ctx.font='600 26px Inter';
-      ctx.fillText(['5%','20%','15 min'][index-3],0,18);
+      ctx.fillText(['USD','MIN','PAUSE'][index-3],0,18);
       const angle=Math.PI*(.81+(t*.2%1)*1.38);
       ctx.beginPath();
       ctx.arc(0,9,74,angle-.12,angle);

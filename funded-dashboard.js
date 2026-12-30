@@ -1488,8 +1488,8 @@ function renderLiveScreen() {
   }
   if (page === 'rules') {
     renderShortcuts('Risk limits',[
-      ['5% daily loss limit','Based on the start-of-day balance','funded-policies.html#drawdown'],
-      ['20% overall loss limit','Based on the original account size','funded-policies.html#drawdown'],
+      ['Starter · Fee-based loss limit','15 min hold · 1 position · 10 trades per day','funded-policies.html#drawdown'],
+      ['Professional · 5% overall loss limit','5 min hold · 10 positions · Unlimited trades','funded-policies.html#drawdown'],
       ['Trading conduct','Order types, holding times and account rules','funded-policies.html#rules']
     ]);
     renderShortcuts('Account policies',[

@@ -15,16 +15,16 @@ if (/^FO[A-F0-9]{12}$/i.test(new URLSearchParams(location.search).get('ref'))) {
 <script>
 try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-theme')==='light') } catch {}
 </script>
-<link rel="stylesheet" href="fo-landing.css?v=founding100a">
+<link rel="stylesheet" href="fo-landing.css?v=series26b">
 
-<script defer src="funded-pricing.js?v=founding100a"></script>
-<script defer src="funded-plans.js?v=founding100a"></script>
-<script defer src="funded-landing.js?v=founding100a"></script>
-<script defer src="funded-experience.js?v=founding100a"></script>
-<script defer src="funded-currency.js?v=founding100a"></script>
-<script defer src="funded-popup.js?v=founding100a"></script>
-<style>@media(min-width:1000px) and (max-width:1350px){#nav:not(.open){gap:clamp(8px,1vw,14px);font-size:13px}}</style><link rel="stylesheet" href="fo-partner-entry.css?v=founding100a">
-<link rel="stylesheet" href="fo-founding.css?v=100">
+<script defer src="funded-pricing.js?v=series26b"></script>
+<script defer src="funded-plans.js?v=series26b"></script>
+<script defer src="funded-landing.js?v=series26b"></script>
+<script defer src="funded-experience.js?v=series26b"></script>
+<script defer src="funded-currency.js?v=series26b"></script>
+<script defer src="funded-popup.js?v=series26b"></script>
+<style>@media(min-width:1000px) and (max-width:1350px){#nav:not(.open){gap:clamp(8px,1vw,14px);font-size:13px}}</style><link rel="stylesheet" href="fo-partner-entry.css?v=series26b">
+<link rel="stylesheet" href="fo-founding.css?v=series26b">
 </head>
 <body class="landing">
 <a class="skip" href="#accounts">Skip to account plans</a>
@@ -48,7 +48,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <canvas id="currents" aria-hidden="true"></canvas>
 <div class="wrap hero-layout">
   <div class="intro">
-    <div class="kicker">FundedOne <span> / </span> Programme preview</div>
+    <div class="kicker">FundedOne <span> / </span> Instant accounts</div>
     <h1>Direct funding.<br><em>No challenge.</em></h1>
     <p>Choose an MT5 account from <span id="planRange">$10,000 to $500,000</span>. Keep 100% of eligible net profits after weekly review.</p>
     <div class="actions">
@@ -74,8 +74,8 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <div class="wrap stats">
 <div><strong>100%</strong><small>Eligible net profit share</small></div>
 <div><strong>Weekly</strong><small>Profit &amp; loss settlement</small></div>
-<div><strong>5%</strong><small>Daily Risk Limit</small></div>
-<div><strong>20%</strong><small>Overall loss limit</small></div>
+<div><strong>6</strong><small>Instant plans</small></div>
+<div><strong>MT5</strong><small>Trading platform</small></div>
 </div>
 <section class="wrap" id="partners" aria-labelledby="partnerTitle">
   <div class="partner-banner">
@@ -93,7 +93,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <h2>Choose your account size</h2>
 <p data-availability role="status">Checking plan availability…</p><div id="wallet"></div>
 <div class="plan-tools">
-  <p class="fo-risk">Daily risk is 5% of your start-of-day balance. The example uses the selected account size.</p>
+  
   <div class="plan-links">
     <a id="offer" data-campaign data-offer href="funded-payment.html" hidden>View founding fees →</a>
     <button id="sharePlan" type="button">Copy plan link</button>
@@ -104,7 +104,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
     <summary>Compare all accounts</summary>
     <div class="table">
       <table>
-        <thead><tr><th>Size</th><th>One-time fee</th><th>Daily risk (5%)</th><th>Overall limit (20%)</th><th>Account</th></tr></thead>
+        <thead><tr><th>Size</th><th>One-time fee</th><th>Max loss</th><th>Lock equity</th><th>Account</th></tr></thead>
         <tbody id="comparison"></tbody>
       </table>
     </div>
@@ -127,13 +127,13 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <h2>Know your limits</h2>
 <div class="risk-plan">Example for a <a href="#accounts" id="ruleSize"></a> account at its initial balance</div>
 <div class="steps">
-<div><h3>Daily risk limit · 5%</h3><strong id="riskDaily"></strong><p>The limit uses your start-of-day balance. Realised losses and losses on open trades count. Reaching it triggers square-off and a pause for the day.</p></div>
-<div><h3>Overall loss limit · 20%</h3><strong id="riskOverall"></strong><p>The overall limit uses your funded allocation. Reaching it locks the account. Review outstanding loss obligations and reset costs in the agreement.</p></div>
-<div><h3>Intraday trading</h3><strong>15 min</strong><p>Use one account. Close positions at least 15 minutes before the relevant market closes. Check holding periods and re-entry rules before trading.</p></div>
+<div><h3>Maximum loss</h3><strong id="maxLoss"></strong><p>Open and closed trades and charges count. A breach triggers account lock and position closure.</p></div>
+<div><h3>Minimum hold</h3><strong id="minHold"></strong><p>Applies to profitable and losing trades. A forced risk exit takes priority.</p></div>
+<div><h3>After three losses</h3><strong id="lossPause"></strong><p>Three consecutive losing trades pause new entries. You can still manage existing positions.</p></div>
 </div>
 <div class="rulelist">
-<div><b>5 minutes</b>Minimum initial hold</div><div><b>15 minutes</b>Minimum hold after same-instrument re-entry</div>
-<div><b>Market orders</b>For new positions</div><div><b>News trading</b>Allowed within limits</div>
+<div><b>NSE options</b>15-minute re-entry wait after a full exit</div><div><b>COMEX</b>No re-entry wait</div>
+<div><b>Starter</b>Intraday only</div><div><b>Professional</b>Intraday and swing</div>
 </div>
 <div class="rule-actions"><a class="more" href="funded-policies.html#rules">View the full rulebook →</a><a class="downloadRules" href="FundedOne-Trading-Rules-and-Terms.pdf" download>Previous deposit terms (PDF) ↓</a></div>
 </section>
@@ -159,20 +159,20 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <details data-group="Accounts"><summary>Does signing up give me MT5 access?</summary><p>Signup creates a website profile when enabled. TWS confirms trading access separately. Ask for the server, available instruments and session times at activation.</p></details>
 <details data-group="Accounts"><summary>Can I upgrade or reset my account?</summary><p>Ask support for an itemised quote. Earlier losses carry forward on upgrade. A reset or downgrade is available after overall lock. Both require a new fee and reset prior losses.</p></details>
 <details data-group="Accounts"><summary>How do I use an offer?</summary><p>Open the <a data-offer href="funded-payment.html">payment page</a> and choose your account size. During a promotion, the discount is applied to the one-time fee automatically. One offer per verified account across all six sizes. Complete payment within 10 minutes of reserving and by 31 Dec 2026, 11:59 PM IST. Standard fees apply after 100 paid members or the deadline, whichever comes first.</p></details>
-<details data-group="Trading"><summary>How is daily risk calculated?</summary><p>Use 5% of the start-of-day balance including the effect of realised and floating losses on equity. A $9,800 opening balance gives $490 of daily risk.</p></details>
-<details data-group="Trading"><summary>Can I trade during news releases?</summary><p>Yes, within the holding, session and risk limits. Spreads and slippage can increase during news.</p></details>
-<details data-group="Trading"><summary>Can I scalp or re-enter a trade?</summary><p>Scalping is prohibited. Hold the first trade for at least five minutes and hold any re-entry in the same instrument for at least 15 minutes. Early exits void profits, including automatic exits.</p></details>
-<details data-group="Trading"><summary>Can I hold a trade overnight?</summary><p>No. Close all positions at least 15 minutes before the relevant market closes. Check holiday schedules.</p></details>
-<details data-group="Trading"><summary>Are bots or copy trading allowed?</summary><p>The draft rules prohibit automated execution, copy trading and account sharing. <a href="funded-policies.html#rules">Read trading rules →</a></p></details>
+<details data-group="Trading"><summary>How does the loss limit work?</summary><p>Starter accounts lock when net losses reach the fee paid. Pro and Titan lock at 5% of the initial allocation. Floating losses and trading charges count.</p></details>
+<details data-group="Trading"><summary>Can I trade during news releases?</summary><p>Starter accounts cannot open trades from 15 minutes before until 15 minutes after scheduled high-impact news. Professional accounts can trade within risk limits.</p></details>
+<details data-group="Trading"><summary>Can I scalp or re-enter a trade?</summary><p>Scalping is prohibited. Minimum holding is 15 minutes for Starter and 5 minutes for Professional. Both series must wait 15 minutes to re-enter the same NSE option contract after fully closing it. COMEX has no re-entry delay.</p></details>
+<details data-group="Trading"><summary>Can I hold a trade overnight?</summary><p>Pro and Titan allow overnight and weekend holds until the monthly contract cutoff. Starter trades must close at least 15 minutes before market close.</p></details>
+<details data-group="Trading"><summary>Are bots or copy trading allowed?</summary><p>The trading rules prohibit automated execution, copy trading and account sharing. <a href="funded-policies.html#rules">Read trading rules →</a></p></details>
 <details data-group="Payouts"><summary>When can I request a withdrawal?</summary><p>Request any eligible amount on Saturday only. Approved withdrawals go to your verified bank account within 24–48 hours of the request, subject to compliance review.</p></details>
 <details data-group="Payouts"><summary>What does 100% profit share cover?</summary><p>Eligible realised net profits after charges, prior losses and trade review. The funded allocation is excluded.</p></details>
-<details data-group="Payouts"><summary>Can losses exceed my fee?</summary><p>Yes. The 20% overall loss threshold is higher than the one-time fee. You must settle any loss above that threshold. Confirm how your fee is applied before payment.</p></details>
+<details data-group="Payouts"><summary>Can losses exceed my fee?</summary><p>Yes. Professional limits are based on allocation. For either series, execution gaps can cause losses beyond the lock threshold. Review excess loss obligations before purchase.</p></details>
 <details data-group="Payouts"><summary>How do I dispute an adjustment?</summary><p>Contact TWS with the statement period and order IDs. Ask for an itemised explanation and the applicable rule.</p></details>
 <details data-group="Refunds"><summary>Can I cancel an unused account?</summary><p>Email from your registered address before any trade. Within seven calendar days of purchase, you get the fee paid back. Confirm late refund terms with TWS before purchase. Executed trades end eligibility. <a href="funded-policies.html#refunds">Review refund conditions →</a></p></details>
 <details data-group="Refunds"><summary>What if I paid twice?</summary><p>Send the dates, amounts and masked transaction references to support for reconciliation. Keep your payment credentials private.</p></details>
 </div></section>
 <section class="wrap" id="policies">
-<div class="kicker">FundedOne · Drafts for review</div><h2>Programme policies</h2><a class="downloadRules" href="FundedOne-Trading-Rules-and-Terms.pdf" download>Previous deposit terms (PDF) ↓</a>
+<div class="kicker">FundedOne</div><h2>Programme policies</h2><a class="downloadRules" href="FundedOne-Trading-Rules-and-Terms.pdf" download>Previous deposit terms (PDF) ↓</a>
 <div class="docs"><a href="funded-policies.html#drawdown"><b>Risk limits</b><small>Daily risk, equity and account lock</small></a><a href="funded-policies.html#security"><b>Account security</b><small>Devices, login restrictions and review</small></a><a href="funded-policies.html#changes"><b>Account changes</b><small>Reset, upgrade and downgrade</small></a><a href="funded-policies.html#terms"><b>Terms &amp; Conditions</b><small>Access, account activation and changes</small></a><a href="funded-policies.html#rules"><b>Trading Rules</b><small>Orders, holding periods and restrictions</small></a><a href="funded-policies.html#payouts"><b>Payout Policy</b><small>Weekly review and profit sharing</small></a><a href="funded-policies.html#refunds"><b>Refund Policy</b><small>Cancellation, fees and payment errors</small></a><a href="funded-policies.html#privacy"><b>Privacy Policy</b><small>Personal information and your choices</small></a><a href="funded-policies.html#risk"><b>Risk Disclosure</b><small>Loss exposure and execution risks</small></a></div>
 </section>
 </main>
@@ -180,7 +180,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <div class="wrap"><a href="funded-affiliate-signup.html">Join Affiliate Program ↗</a></div>
 <div class="wrap closing"><a href="#overview" aria-label="FundedOne home"><img alt="FundedOne" src="fo-brand-720.webp" width="1800" height="320"></a><a class="btn" href="#accounts">Explore plans <span>↑</span></a></div>
 <div class="wrap"><a href="#policies">Programme policies ↑</a><a href="FundedOne-Trading-Rules-and-Terms.pdf" download>Previous deposit terms (PDF) ↓</a><a href="https://twsenterprises.in/">← TradeWithSaagar</a><a href="funded-policies.html#risk">Risk disclosure →</a><a href="https://twsenterprises.in/contact.html">Contact us →</a>
-<small>TWS Enterprises · Programme preview. Trading involves substantial risk. Leverage can magnify losses and execution prices can move beyond loss thresholds. Returns are never guaranteed. Availability depends on eligibility, applicable permissions and the final written agreement.</small></div>
+<small>TWS Enterprises · Instant accounts. Trading involves substantial risk. Leverage can magnify losses and execution prices can move beyond loss thresholds. Returns are never guaranteed. Availability depends on eligibility, applicable permissions and the final written agreement.</small></div>
 </footer>
 
 </body>

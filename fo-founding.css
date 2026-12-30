@@ -50,3 +50,83 @@
   .landing .stage #quickSizes button {font-size:11px;padding-inline:1.45vw}
   [data-availability] {font-size:12px}
 }
+
+/* Plan-specific trading terms */
+.plan-terms {
+  --rule-accent:var(--mint,var(--green,#33cb98));
+  width:min(100%,960px);
+  margin:26px auto 16px;
+  text-align:left;
+  border:1px solid color-mix(in srgb,currentColor 16%,transparent);
+  background:linear-gradient(125deg,#2dd8a00d,transparent 55%);
+  border-radius:20px;
+  overflow:hidden;
+  color:inherit;
+  font:480 14px/1.55 Inter,Arial,sans-serif;
+}
+.plan-terms .rule-title {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:18px 5%;background:#27cd9514;font-size:clamp(16px,2.2vw,22px);font-weight:680;
+}
+.plan-terms .rule-title span {font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.plan-terms table {width:100%;min-width:0;table-layout:fixed;border-spacing:0;border-collapse:collapse;color:inherit}
+.plan-terms caption {text-align:left;padding:18px 5% 9px;font-weight:680;font-size:16px}
+.plan-terms table :is(th,td) {
+  white-space:normal;overflow-wrap:anywhere;vertical-align:top;text-align:left;
+  padding:11px 5%;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 11%,transparent);
+  background:none;text-transform:none;letter-spacing:normal;font:inherit;color:inherit;
+}
+.plan-terms table th {width:40%;padding-right:0;font-weight:560;opacity:.8}
+.plan-terms table tr:nth-child(2) td,.plan-terms table tr:nth-child(3) td {font-weight:700;background:#2dd8a00a}
+.plan-terms .rule-note {font-size:13px;line-height:1.6;margin:16px 5% 6px;color:inherit;opacity:.82}
+.plan-terms > a {display:inline-block;margin:6px 5% 18px;color:inherit;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:550px){
+  .plan-terms{font-size:13px}
+  .plan-terms table :is(th,td){padding:10px 4%}
+  .plan-terms table th {padding-right:0;width:37%}
+  .fo-wallet .fo-prices .fo-value {font-size:clamp(13px,3.9vw,17px)}
+}
+/* Founding pass */
+#newYear {width:min(540px,94vw);background:#031411;border-color:#65ebba52;scrollbar-width:thin}
+#newYear .launch-pass {
+  position:relative;text-align:center;padding:28px clamp(18px,4vw,38px) 22px;
+  background:radial-gradient(ellipse 70% 42% at 52% 33%,#0d754e91,transparent),linear-gradient(165deg,#0b2820,#03100f 68%);
+}
+#newYear .launch-pass img {display:block;filter:brightness(0) invert(1);margin:auto;width:142px}
+.pass-art {width:min(85%,335px);margin:34px auto 35px;filter:drop-shadow(0 19px 13px #0009);perspective:850px}
+.pass-foil {
+  display:flex;position:relative;aspect-ratio:2.22;isolation:isolate;overflow:hidden;
+  transform:rotate(-7deg) rotateY(-9deg);
+  border-radius:11px;border:1px solid #cdffde;
+  box-shadow:inset 0 0 0 4px #00472e,inset 0 0 0 5px #bcffcfba;
+  background:repeating-radial-gradient(ellipse at 50% 200%,#a9ffcc26 0 .6px,transparent 1px 4px),
+    linear-gradient(116deg,#002f22,#089662 18%,#003627 36%,#005b41 59%,#21b378 83%,#043a2a);
+  mask:radial-gradient(circle 12px at left,transparent 96%,black) left/51% 100% no-repeat,
+       radial-gradient(circle 12px at right,transparent 96%,black) right/51% 100% no-repeat;
+}
+.pass-foil::after {content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fff6,transparent 64%);transform:translateX(-110%)}
+.pass-price {width:81%;display:grid;align-content:center;gap:3px;container-type:inline-size}
+.pass-price span {color:#ddffee;text-transform:uppercase;font:650 5cqw/1.4 Inter,sans-serif;letter-spacing:.22em;text-shadow:0 1px 2px #0008}
+.pass-price b {font:800 31cqw/1 Inter,sans-serif;letter-spacing:-.07em;color:transparent;background:linear-gradient(#fff,#b1c7c2 46%,#fff 55%,#a1bcb2);background-clip:text;filter:drop-shadow(0 3px 2px #001e1b)}
+.pass-stub {flex:1;border-left:2px dashed #b0ffdb92;display:grid;place-items:center}
+.pass-stub i {width:46%;height:65%;background:repeating-linear-gradient(#ebffec 0 2px,transparent 2px 4px,#ebffec 4px 5px,transparent 5px 9px,#ebffec 9px 13px,transparent 13px 16px)}
+#newYear #offerTitle {font:700 clamp(22px,5.5vw,32px)/1.12 Inter,sans-serif;letter-spacing:-.045em;margin:0;color:#fff}
+#newYear #offerTitle em {font-style:normal;color:#71ffbc}
+#newYear #offerDetails {font-size:14px;line-height:1.5;color:#d2e8e1;margin:10px auto 19px}
+#newYear .pass-end {font-size:12px;color:#b1cdc2;border-top:1px solid #adffe12b;padding-top:17px}
+#newYear .promo-clock {font-size:22px;letter-spacing:.02em;font-weight:600;font-variant-numeric:tabular-nums;white-space:pre;color:#fff;margin:5px auto 15px}
+#newYear .launch-pass a {display:flex;justify-content:center;align-items:center;gap:15px;padding:15px;border-radius:14px;font-size:16px;font-weight:700;color:#012a19;background:linear-gradient(105deg,#9cffbb,#41eac3);box-shadow:0 8px 32px #16e99024}
+#newYear .launch-pass a:hover {filter:brightness(1.1)}
+#newYear .launch-pass small {display:block;font-size:11px;color:#a0bab3;margin:16px auto 0}
+@media(prefers-reduced-motion:no-preference){
+  #newYear[open] .pass-foil {animation:passEnter .65s cubic-bezier(.22,.95,.34,1.22) both}
+  #newYear[open] .pass-foil::after {animation:passSweep 5s .65s infinite}
+  .plan-terms .rule-title {animation:passTitle .25s ease-out}
+}
+@keyframes passEnter {from {opacity:0;transform:translateY(24px) rotate(4deg) scale(.88)}}
+@keyframes passSweep {40%,100% {transform:translateX(110%)}}
+@keyframes passTitle {from {opacity:.55;transform:translateY(3px)}}
+@media(max-height:650px){
+  #newYear .pass-art {width:200px;margin:19px auto}
+  #newYear .launch-pass {padding-block:19px}
+}

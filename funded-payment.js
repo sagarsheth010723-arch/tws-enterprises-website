@@ -47,6 +47,7 @@
     if (!current) window.dispatchEvent(new Event('clear-quote'));
     const applied = current ? FundedOffer.forOrder(current) : active;
     const price = FundedOffer.price(selected, applied,current);
+    FundedPlans.rules(el('selectedTerms'),selected,current);
     const previous = el('allocation').textContent;
     for (const {button, label, amount} of options) {
       const discounted = amount === selected ? applied : active;

@@ -6,42 +6,21 @@
   offer.setAttribute('aria-labelledby', 'offerTitle');
   offer.setAttribute('aria-describedby', 'offerDetails');
   offer.innerHTML = `
-    <div class="promo-panel">
+    <div class="launch-pass">
       <button type="button" aria-label="Close offer" autofocus>×</button>
-      <div class="promo-art">
-        <img class="promo-bull" src="fo-bull-960.webp" alt="" fetchpriority="high">
-        <img class="promo-logo" src="fo-brand-720.webp" alt="FundedOne">
-        <div class="promo-event">Founding 100</div>
-        <h2 id="offerTitle"><span>$49</span></h2>
-        <p id="offerDetails">Starting fee · First 100 members</p>
-        <p class="promo-plans">MT5 accounts from <strong>$10,000 to $500,000</strong></p>
-      </div>
-      <ul class="promo-perks">
-        <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg>
-          <div>No evaluation<small>Direct funding model</small></div>
-        </li>
-        <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
-          <div>No challenges<small>No profit targets</small></div>
-        </li>
-        <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg>
-          <div>Weekly settlements<small>Profit &amp; loss every Saturday</small></div>
-        </li>
-        <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v17h18M6 15l5-5 4 3 6-8m-6 0h6v6"/></svg>
-          <div>100% profit share<small>Eligible net profits after review</small></div>
-        </li>
-      </ul>
-      <div class="promo-action">
-        <div class="promo-deadline">
-          <div>Ends 31 Dec 2026 · 11:59 PM IST</div>
-          <div class="promo-clock" aria-hidden="true"></div>
+      <img src="fo-brand-720.webp" width="154" alt="FundedOne">
+      <div class="pass-art" aria-hidden="true">
+        <div class="pass-foil">
+          <div class="pass-price"><span>Founding 100</span><b>$49</b><span>Starting fee</span></div>
+          <div class="pass-stub"><i></i></div>
         </div>
-        <a data-offer href="funded-payment.html">Choose your plan <span aria-hidden="true">→</span></a>
       </div>
-      <div class="promo-note">Discount applied automatically at checkout.</div>
+      <h2 id="offerTitle">Instant funding from <em>$49</em></h2>
+      <p id="offerDetails">$10,000 to $500,000 accounts · First 100 paid members</p>
+      <div class="pass-end">Ends 31 Dec 2026, 11:59 PM IST or when all spots sell out</div>
+      <div class="promo-clock" role="timer" aria-label="Time remaining"></div>
+      <a href="#accounts">Explore plans &amp; rules <span aria-hidden="true">→</span></a>
+      <small>Powered by TWS Enterprises Pvt. Ltd. · Trading involves risk. T&amp;C apply.</small>
     </div>`;
 
   document.body.append(offer);
@@ -57,14 +36,15 @@
   }
   function show() {
     if (!FundedOffer.active() || offer.open) return;
-    offer.querySelector('a').href = document.querySelector('.mini-offer')?.href || 'funded-payment.html';
+    if (location.hash && location.hash!=='#overview') return;
     offer.showModal();
     document.dispatchEvent(new Event('funded-offer-visibility'));
-    tick();
     clearInterval(timer);
     timer = setInterval(tick, 1000);
+    tick();
   }
 
+  offer.querySelector('a').onclick = () => offer.close();
   offer.querySelector('button').onclick = () => offer.close();
   offer.onclick = event => { if (event.target === offer) offer.close(); };
   offer.onclose = () => {

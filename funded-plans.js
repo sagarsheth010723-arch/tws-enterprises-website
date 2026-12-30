@@ -9,14 +9,73 @@ const FundedPlans = (() => {
   const money = amount => dollars.format(amount);
   const motionOff = () => reduced.matches || document.documentElement.hasAttribute('data-paused');
 
+  function terms(amount, order) {
+    const plan = FundedOffer.plans.get(amount);
+    const pro = amount >= 250000;
+    const fee = order?.feeUsd ?? (FundedOffer.enabled() ? FundedOffer.price(amount).total : null);
+    const loss = pro ? amount * .05 : fee;
+    return {
+      name:plan.name, series:pro ? 'Professional' : 'Starter', pro, fee, loss,
+      floor:loss===null ? null : amount-loss, reset:plan.regular,
+      hold:pro ? '5 minutes' : '15 minutes', cooldown:pro ? '60 minutes' : '120 minutes'
+    };
+  }
+
   function figures(amount, order) {
+    if (order && !/^F4F?_/.test(order.id)) {
+      const old=FundedOffer.price(amount,FundedOffer.forOrder(order),order);
+      return [[FundedOffer.legacy(order)?'Original deposit':'Original fee','',old.total],
+        ['Original daily limit','5%',amount/20],['Original overall limit','20%',amount/5]];
+    }
+    const t=terms(amount,order);
     return [
-      FundedOffer.legacy(order) ? ['Original deposit', '10%', amount / 10] :
-        [order ? 'One-time fee' : FundedOffer.active() ? 'Founding fee' : 'One-time fee', '',
-          FundedOffer.price(amount,order ? FundedOffer.forOrder(order) : FundedOffer.active(),order).total],
-      ['Daily risk limit', '5%', amount / 20],
-      ['Overall loss limit', '20%', amount / 5]
+      [!order && FundedOffer.active() ? 'Founding fee' : 'One-time fee','',t.fee],
+      ['Max loss',t.pro ? '5%' : '',t.loss],
+      ['Lock equity','',t.floor]
     ];
+  }
+
+  function rules(host, amount, order) {
+    if (!host) return;
+    const t=terms(amount,order);
+    const signature=[amount,t.fee,t.loss].join('/');
+    if (host.dataset.signature===signature) return;
+    host.dataset.signature=signature;
+    const title=element('div','rule-title',t.name+' · '+money(amount));
+    title.append(element('span','',t.series+' Series'));
+    title.setAttribute('aria-live','polite');
+    const table=element('table','');
+    table.append(element('caption','','Trading rules'));
+    const rows=[
+      ['Trading style',t.pro?'Intraday and swing':'Intraday only'],
+      ['Maximum loss', (t.loss===null?'Fee paid':money(t.loss))+(t.pro?' · 5% of allocation':' · Purchase fee')],
+      ['Account locks at', t.floor===null?'Allocation less fee paid':money(t.floor)+' equity or below'],
+      ['Minimum hold',t.hold+' on winning and losing trades'],
+      ['Open positions',t.pro?'Up to 10':'1 at a time'],
+      ['Daily trades',t.pro?'Unlimited':'Up to 10'],
+      ['After 3 consecutive losses',t.cooldown+' without new entries'],
+      ['NSE options', 'Wait 15 minutes after fully closing the same contract before re-entry, in either direction.'],
+      ['COMEX','No re-entry wait. The loss cooldown still applies.'],
+      ['High-impact news',t.pro?'Trading allowed within risk limits.':'No new entries from 15 minutes before until 15 minutes after a scheduled release.'],
+      ['Overnight & weekends', t.pro?'Allowed through the monthly contract’s last trading cutoff, subject to market hours.':'Close at least 15 minutes before the market closes.'],
+      ['Reactivation',money(t.reset)+' · Regular fee'],
+      ['Profit share & settlement','100% of eligible net profits · Weekly review']
+    ];
+    const body=element('tbody','');
+    for (const [label,value] of rows) {
+      const row=element('tr','');
+      const heading=element('th','',label);
+      heading.scope='row';
+      row.append(heading,element('td','',value));
+      body.append(row);
+    }
+    table.append(body);
+    const note=element('p','rule-note','Realised and floating P&L and charges count toward equity throughout the hold. At the limit, trading locks and all positions are submitted for closure, even during the minimum hold. Gaps or illiquidity can delay execution and increase losses.');
+    const link=element('a','','Full trading rules ↗');
+    link.href='funded-policies.html#rules';
+    link.target='_blank';
+    link.rel='noopener';
+    host.replaceChildren(title,table,note,link);
   }
 
   function element(tag, name, text) {
@@ -55,7 +114,7 @@ const FundedPlans = (() => {
       const row = element('span', 'fo-limit');
       const caption = element('span', 'fo-label', label + ' ');
       caption.append(element('span', 'fo-percent', percent));
-      row.append(caption, element('b', 'fo-value', !order && !percent && !FundedOffer.enabled() ? '—' : money(value)));
+      row.append(caption, element('b', 'fo-value', value===null ? '—' : money(value)));
       list.append(row);
     }
     return list;
@@ -90,6 +149,8 @@ const FundedPlans = (() => {
     strip.append(prices, buy);
     root.append(stage, hint, arrows, strip);
     host.replaceChildren(root);
+    const panel=element('div','plan-terms');
+    host.after(panel);
 
     let active = -1;
     const cards = amounts.map((amount, index) => {
@@ -106,7 +167,7 @@ const FundedPlans = (() => {
         const flipped = pass.classList.toggle('is-back');
         hint.textContent = flipped ? 'Flip back to account size' : prompt;
         pass.setAttribute('aria-label', flipped
-          ? money(amount) + '. ' + figures(amount).map(([label, , v]) => label + ' ' + money(v)).join('. ') + '. Show front'
+          ? money(amount) + '. ' + figures(amount).map(([label, , v]) => label + ' ' + (v===null?'pending':money(v))).join('. ') + '. Show front'
           : money(amount) + ' account. Show limits');
       };
       const tab = button('fo-tab', 'Select ' + money(amount), '$'+amount/1000+'K');
@@ -147,6 +208,7 @@ const FundedPlans = (() => {
             {duration: 270, delay: i * 42, fill: 'backwards', easing: 'ease-out'});
         }
       }
+      rules(panel,amount);
       onSelect?.(amount);
     }
 
@@ -242,6 +304,7 @@ const FundedPlans = (() => {
 
     select(Math.max(0, amounts.indexOf(initial)));
     FundedOffer.bindExpiry(()=>{
+      rules(panel,amounts[active]);
       prices.replaceChildren(metrics(amounts[active]));
       cards.forEach(({pass},i)=>pass.querySelector('.fo-metrics').replaceWith(metrics(amounts[i])));
     });
@@ -250,5 +313,5 @@ const FundedPlans = (() => {
     };
   }
 
-  return {create, front, metrics, figures};
+  return {create, front, metrics, figures, rules, terms};
 })();
