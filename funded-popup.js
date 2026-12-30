@@ -11,11 +11,11 @@
       <img src="fo-brand-720.webp" width="154" alt="FundedOne">
       <div class="pass-art" aria-hidden="true">
         <div class="pass-foil">
-          <div class="pass-price"><span>Founding 100</span><b>$49</b><span>Starting fee</span></div>
+          <div class="pass-price"><span>Founding 100</span><b>$99</b><span>Starting fee</span></div>
           <div class="pass-stub"><i></i></div>
         </div>
       </div>
-      <h2 id="offerTitle">Practice plans from <em>$49</em></h2>
+      <h2 id="offerTitle">Practice plans from <em>$99</em></h2>
       <p id="offerDetails">$10,000 to $500,000 virtual accounts · First 100 paid members</p>
       <div class="pass-end">Ends 31 Dec 2026, 11:59 PM IST or when all spots sell out</div>
       <div class="promo-clock" role="timer" aria-label="Time remaining"></div>

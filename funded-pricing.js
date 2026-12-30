@@ -3,8 +3,8 @@
 const FundedOffer = (() => {
   const api = 'https://fundedone-payment-backend.onrender.com/';
   const catalog = [
-    ['Ignite',10000,49,99], ['Prime',25000,99,149], ['Elite',50000,199,299],
-    ['Apex',100000,299,499], ['Pro',250000,449,799], ['Titan',500000,799,1099]
+    ['Ignite',10000,99,99], ['Prime',25000,149,149], ['Elite',50000,249,299],
+    ['Apex',100000,349,499], ['Pro',250000,599,799], ['Titan',500000,799,1099]
   ];
   const plans = new Map(catalog.map(([name,size,offer,regular])=>[size,{name,offer,regular}]));
   const end = Date.parse('2027-01-01T00:00:00+05:30');

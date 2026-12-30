@@ -84,7 +84,7 @@
     if (!current) window.dispatchEvent(new Event('clear-quote'));
     const applied = current ? FundedOffer.forOrder(current) : active;
     const plan = FundedOffer.plans.get(selected);
-    const price = FundedOffer.bundle(plan,applied,quantity,resets);
+    const price = current?.pack || FundedOffer.bundle(plan,applied,quantity,resets);
     const ready = FundedOffer.enabled() || !!current;
     el('packPicker').disabled=placing;
     el('packHelp').textContent='Each '+plan.name+' account has a separate login and risk limits.';
@@ -98,12 +98,13 @@
     el('reviewChoice').textContent=plan.name+' · '+accountLabel;
     el('reviewCost').textContent=complete?'Paid':ready?money(price.total):'—';
     for (const level of [0,...quantities]) {
-      const cover=FundedOffer.bundle(plan,applied,quantity,level);
+      const cover=level===resets ? price : FundedOffer.bundle(plan,applied,quantity,level);
       el('cover'+level).setAttribute('aria-pressed',String(resets===level));
       el('extra'+level).textContent=ready?(level?'+':'')+money(cover.protection):'—';
     }
     for (const count of quantities) {
-      const base=FundedOffer.bundle(plan,applied,count);
+      const base=count===quantity && current?.pack
+        ? {total:current.pack.subtotal} : FundedOffer.bundle(plan,applied,count);
       el('pack'+count).setAttribute('aria-pressed',String(quantity===count));
       el('pack'+count).setAttribute('aria-label',count+(count===1?' account':' accounts')+(ready?', '+money(base.total):''));
       el('cost'+count).textContent=ready?money(base.total):'—';
@@ -120,7 +121,7 @@
     const previous = el('total').textContent;
     for (const {button, label, amount} of options) {
       const discounted = amount === selected ? applied : active;
-      const due = money(FundedOffer.price(amount, discounted).total);
+      const due = money(amount===selected && current?.pack ? price.accountFees[0] : FundedOffer.price(amount, discounted).total);
       button.setAttribute('aria-pressed', String(amount === selected));
       button.setAttribute('aria-label', FundedOffer.plans.get(amount).name+', '+money(amount)+' account'+(ready?', '+due+' fee':''));
       label.textContent = FundedOffer.enabled() || complete ? due + ' fee' : '—';
@@ -129,7 +130,8 @@
     if (location.protocol !== 'file:') history.replaceState(null,'','funded-payment.html'+selectionQuery());
     el('back').href = signedIn ? 'funded-dashboard.html#overview' : 'funded.html?plan=' + selected + '#accounts';
     el('back').textContent = signedIn ? '← Dashboard' : '← Back to plans';
-    el('ticket').hidden = el('savingLine').hidden = !applied;
+    el('ticket').hidden = !applied;
+    el('savingLine').hidden = !applied || !price.foundingSavings;
     el('deadline').textContent = complete ? 'Paid' : current?.expiresAt ? 'Reserved until '+new Date(current.expiresAt).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})+' IST' : '10 min hold · Ends 31 Dec 2026, 11:59 PM IST';
 
     el('feeLabel').textContent = plan.name+' · '+quantity+' × '+money(plan.regular);

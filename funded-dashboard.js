@@ -729,7 +729,7 @@ function summary(amount, order) {
   byId('priceNote').textContent = order ? (order.founding ? 'Founding 100' : 'Previous offer') :
     'First 100 members · 31 Dec 2026, 11:59 PM IST';
   if (order?.pack) {
-    byId('appliedPrice').hidden=false;
+    byId('appliedPrice').hidden=!discount;
     byId('savedUsd').previousElementSibling.textContent='Total savings';
     byId('priceNote').textContent=order.quantity+' × '+money(amount)+' · '+order.pack.accountFees.map(money).join(' + ')+
       (order.resets?' · Protection '+money(order.pack.protection)+' ('+order.resets+' resets each)':'');
