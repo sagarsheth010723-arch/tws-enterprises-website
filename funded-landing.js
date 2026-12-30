@@ -12,6 +12,9 @@ for (const amount of plans) {
   row.dataset.amount = amount;
   row.insertCell().textContent = FundedOffer.plans.get(amount).name + ' · ' + money(amount);
   for (const [, , value] of FundedPlans.figures(amount)) row.insertCell().textContent = value===null ? '—' : money(value);
+  const t=FundedPlans.terms(amount);
+  row.insertCell().textContent=t.pro?'No daily cap':'1% · '+money(t.daily);
+  row.insertCell().textContent=t.drawdown+'% static';
   const buy = document.createElement('a');
   buy.href = FundedOffer.linkFor(amount);
   buy.textContent = 'Buy Account';
@@ -51,7 +54,7 @@ const selectPlan = FundedPlans.create(byId('wallet'), {
 });
 function showLimits(amount) {
   const t=FundedPlans.terms(amount);
-  byId('maxLoss').textContent=t.loss===null?'Fee paid':money(t.loss);
+  byId('maxLoss').textContent=t.drawdown+'% · '+money(t.loss);
   byId('minHold').textContent=t.hold;
   byId('lossPause').textContent=t.cooldown;
 }

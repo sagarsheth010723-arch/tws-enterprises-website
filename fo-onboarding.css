@@ -446,3 +446,24 @@ body { --finish-ease: cubic-bezier(.16,.8,.23,1); --card-depth: 0 16px 38px -24p
 }
 
 }
+
+#welcome {animation:enter .35s ease-out}
+#welcome .choice {align-items:flex-start;padding:17px;margin:14px 0;line-height:1.6}
+#welcome .choice input {margin-top:3px}
+#welcome strong {display:inline-block;font-size:12px;color:#a5c8bd;margin-left:5px}
+#signedAs {overflow-wrap:anywhere;margin-top:-12px}
+#begin {width:100%;background:#6bf1bf;color:#06251b;font-weight:650}
+#begin:disabled {cursor:default}
+#permissions {margin-top:24px;animation:enter .3s ease-out}
+.trader-setup :is(label,select,input){min-width:0}
+.trader-setup #summary {overflow-wrap:anywhere}
+.trader-setup article {background:linear-gradient(155deg,#112823,#0b1718 55%);border-color:#294940}
+.trader-setup .choice:hover {background-color:#16382f}
+.trader-setup .choice:has(:focus-visible){outline:2px solid #87fbd6}
+@media(prefers-reduced-motion:reduce){#welcome,#permissions{animation:none}}
+
+.trader-setup form h3.wide{margin:8px 0 0;border-bottom:1px solid #32504a;padding-bottom:9px;color:#7deac2;font-size:15px}
+.trader-setup #summary{display:grid;grid-template-columns:1fr 2fr;gap:12px;background:#091817;border:1px solid #304a45;border-radius:16px;padding:18px;font-size:14px}
+#summary dt{color:#aac4be}
+#summary dd{margin:0;text-align:right}
+@media(max-width:470px){.trader-setup #summary{grid-template-columns:1fr;gap:4px}#summary dd{text-align:left;margin-bottom:10px}}

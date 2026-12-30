@@ -3,92 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Login | FundedOne</title>
+<title>Get Started | FundedOne</title>
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://fundedone-payment-backend.onrender.com" crossorigin>
-<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js">
-<link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js">
-<style>
-@font-face{font-family:Inter;src:url(inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
-:root{--emblem:url(fo-emblem-780.webp);color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:#030905;color:white;font:15px/1.5 Inter,Arial,sans-serif}
-header,main{display:flex;align-items:center;justify-content:space-between;margin:auto;width:min(1150px,92%)}
-header{margin:16px auto;background:#fff;border-radius:60px;padding:16px 26px;color:#0e2316}
-header img{width:190px;display:block;height:auto}
-a,button{font:inherit;color:#81f9a7;text-decoration:none;font-weight:600;cursor:pointer}
-header a{color:#102518;font-size:14px}
-main{min-height:calc(100svh - 120px);padding:28px 0;gap:5%}
-.visual{flex:1;position:relative;perspective:1100px}
-.glass{width:100%;aspect-ratio:1;background:var(--emblem) center/cover;mix-blend-mode:screen;mask-image:radial-gradient(ellipse,#000 57%,transparent 75%);animation:float 6s ease-in-out infinite}
-.visual:before{content:'';position:absolute;inset:-8% 0;border-radius:50%;background:radial-gradient(#0bb85d44,transparent 68%)}
-article{width:min(480px,48%);background:linear-gradient(137deg,#172a20,#08120e 65%);padding:clamp(23px,3vw,44px);border-radius:28px;border:1px solid #ceffe239;box-shadow:inset 0 1px #ffffff22,0 30px 90px #0007;animation:enter .65s ease-out}
-.signup .visual{order:2}
-.signup article{--offset:-24px}
-h1{font-size:clamp(29px,3vw,42px);letter-spacing:-.05em;margin:0 0 10px;line-height:1.15}
-p{color:#c6d2cb;font-size:14px}
-input{display:block;width:100%;background:#060e09;border:1px solid #b4f9cf40;border-radius:12px;padding:14px;color:white;font:16px Inter,sans-serif;margin-top:7px}
-input:focus{outline:2px solid #55fe97;box-shadow:0 0 18px #48fd7520}
-label{display:block;margin-top:18px;font-size:14px}
-button{background:none;border:0;padding:0;font-size:13px}
-#forgot{display:block;margin:12px 0 0 auto}
-#toggle{position:absolute;right:15px;top:50%;transform:translateY(-50%)}
-#password{padding-right:70px}
-.secret{position:relative}
-.primary{width:100%;padding:14px;margin-top:22px;font-size:16px;border-radius:50px;background:linear-gradient(120deg,#baffcf,#48ed85,#a8fddd);background-size:180%;color:#031208;transition:.35s}
-.primary:hover{background-position:100%;transform:translateY(-2px);box-shadow:0 8px 24px #26f57027}
-.primary:disabled{opacity:.65;cursor:wait}
-#status{color:#ffe1a6;overflow-wrap:anywhere}
-#profile{overflow-wrap:anywhere}
-.switch{text-align:center;margin-bottom:0}
-@keyframes enter{from{opacity:0;transform:perspective(950px) translateX(var(--offset,24px)) rotateY(12deg)}}
-@keyframes float{50%{transform:translateY(-8px) rotateY(9deg)}}
-@media(max-width:760px){
-header img{width:40vw}header{padding:12px 16px}header a{font-size:12px}
-main{flex-direction:column;justify-content:center;min-height:auto;padding:0 0 24px}
-article{width:min(100%,480px)}.visual,.signup .visual{order:0;flex:none;width:145px}
-}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.foBrand{display:block;line-height:0}
-
-.foBrand img{display:block;height:auto!important;max-width:100%;object-fit:contain;aspect-ratio:1800/320}
-.downloadRules{display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:650;color:#0a3019;background:#91f7ac;min-height:44px;border-radius:28px;padding:11px 19px;text-decoration:none}
-.downloadRules:hover{background:#cbffd7;color:#082312;text-decoration:none}
-</style>
-<style>#preview{margin-top:14px}#preview[hidden]{display:none}#selection{color:#98f3b8;font-weight:650}</style><link rel="stylesheet" href="fo-access.css?v=series26b">
-
-<script defer src="funded-session.js?v=series26b"></script>
-<script defer src="funded-pricing.js?v=series26b"></script>
-<script defer src="funded-plans.js?v=cards26c"></script>
-<script defer src="funded-auth.js?v=series26b"></script>
-<script defer src="funded-currency.js?v=series26b"></script>
-<script defer src="funded-experience.js?v=series26b"></script>
-<link rel="stylesheet" href="fo-founding.css?v=cards26c">
+<link rel="stylesheet" href="fo-entry.css?v=entry30">
+<script defer src="funded-session.js?v=entry30"></script>
+<script defer src="funded-pricing.js?v=entry30"></script>
+<script defer src="funded-referral.js?v=entry30"></script>
+<script defer src="funded-auth.js?v=entry30"></script>
 </head>
-<body class="auth-page login">
-<header><a href="funded.html"><picture class="foBrand"><source type="image/webp" srcset="fo-brand-720.webp"><img alt="FundedOne | Trade • Scale • Withdraw" src="fundedone-logo.png" width="1800" height="320" decoding="async"></picture></a><button type="button" data-mode aria-label="Switch theme">☀</button><a href="funded.html">← FundedOne</a></header>
-<main><div class="visual" data-glass aria-hidden="true"><div class="glass"></div></div>
-<article data-glass>
-<div id="access">
-<div class="auth-tabs" aria-label="Trader access">
-  <a href="funded-login.html" target="_blank" rel="noopener">Log in</a>
-  <a href="funded-signup.html" target="_blank" rel="noopener">Sign up</a>
-</div>
-<h1>Welcome back</h1>
-<p>Use your FundedOne details here. Keep your MT5 credentials private.</p>
-<p id="selection" hidden></p><form id="auth" method="post">
-<label>Email address<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
-<label for="password">Password</label>
-<div class="secret"><input required id="password" type="password" placeholder="Enter your password" autocomplete="current-password"><button type="button" id="toggle">Show</button></div>
-<button id="forgot" type="button">Forgot password?</button>
-<button class="primary" id="submit" type="submit">Login →</button>
-</form><button type="button" id="google" class="primary"><span aria-hidden="true">G</span>Continue with Google</button><button id="preview" class="primary" hidden>Open demo dashboard →</button>
-<p class="switch">New to FundedOne? <a href="funded-signup.html" target="_blank" rel="noopener">Sign up →</a></p>
-</div>
-<div id="profile" hidden><h1>Your profile</h1><p id="identity"></p><a href="funded.html#accounts">Explore account plans →</a><button id="logout" class="primary">Log out</button></div>
-<p id="status" role="status">Connecting…</p>
-<p class="switch"><a href="funded-policies.html#terms">Terms</a> · <a href="funded-policies.html#privacy">Privacy policy</a></p></article></main>
-
-</body>
-</html>
+<body>
+<header><a href="funded.html"><img src="fo-brand-720.webp" alt="FundedOne" width="172"></a>
+<a href="funded.html#accounts">← Back to plans</a></header>
+<main>
+<article>
+<small>TRADER ACCESS</small>
+<h1>Get started<span>.</span></h1>
+<p>Use Google to create your FundedOne profile or return to your dashboard.</p>
+<aside id="invitation" hidden>
+<div>Referral code <span>· Locked</span></div>
+<strong id="partnerCode"></strong>
+<div id="inviteStatus" role="status"></div>
+</aside>
+<p id="selection" hidden></p>
+<button id="google" disabled><span aria-hidden="true">G</span>Create or sign in with Google</button>
+<div role="status" id="status">Connecting…</div>
+<details><summary>Already registered with a password?</summary>
+<form id="auth">
+<label>Email address<input type="email" autocomplete="email" id="email" required></label>
+<label>Password<input type="password" autocomplete="current-password" id="password" required></label>
+<button id="submit" disabled>Continue with email</button>
+<button type="button" id="forgot" disabled>Reset password</button>
+</form></details>
+<footer><a href="funded-policies.html#terms">Terms of service</a><a href="funded-policies.html#privacy">Privacy policy</a></footer>
+</article>
+<div class="vista"><small>FUNDEDONE &nbsp; / &nbsp; MT5</small>
+<h2>Practice at<br>your pace.</h2>
+<p>Six simulated account sizes.<br>Track your progress with virtual funds.</p></div>
+</main>
+</body></html>

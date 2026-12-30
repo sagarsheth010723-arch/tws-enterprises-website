@@ -13,9 +13,11 @@ const FundedPlans = (() => {
     const plan = FundedOffer.plans.get(amount);
     const pro = amount >= 250000;
     const fee = order?.feeUsd ?? (FundedOffer.enabled() ? FundedOffer.price(amount).total : null);
-    const loss = pro ? amount * .05 : fee;
+    const drawdown = pro ? 7.5 : 4;
+    const loss = amount * drawdown / 100;
+    const daily = pro ? null : amount / 100;
     return {
-      name:plan.name, series:pro ? 'Professional' : 'Starter', pro, fee, loss,
+      name:plan.name, series:pro ? 'Professional' : 'Starter', pro, fee, loss, drawdown, daily,
       floor:loss===null ? null : amount-loss, reset:plan.regular,
       hold:pro ? '5 minutes' : '15 minutes', cooldown:pro ? '60 minutes' : '120 minutes'
     };
@@ -30,7 +32,7 @@ const FundedPlans = (() => {
     const t=terms(amount,order);
     return [
       [!order && FundedOffer.active() ? 'Founding fee' : 'One-time fee','',t.fee],
-      ['Max loss',t.pro ? '5%' : '',t.loss],
+      ['Max loss',t.drawdown+'%',t.loss],
       ['Lock equity','',t.floor]
     ];
   }
@@ -38,17 +40,31 @@ const FundedPlans = (() => {
   function rules(host, amount, order) {
     if (!host) return;
     const t=terms(amount,order);
-    const signature=[amount,t.fee,t.loss].join('/');
+    const signature=String(amount);
     if (host.dataset.signature===signature) return;
     host.dataset.signature=signature;
     const top=element('div','rule-top');
     const title=element('strong','rule-name',t.name+' · '+money(amount));
     title.setAttribute('aria-live','polite');
     top.append(title,element('span','rule-series',t.series+' Series'));
+    const risk=element('div','risk-pair');
+    const daily=element('div','risk-day');
+    daily.append(
+      element('span','','Daily loss limit'),
+      element('strong','',t.pro?'No daily cap':'1% · '+money(t.daily)),
+      element('p','',t.pro?'The total limit applies at all times, including overnight.':'Day one example. At 1% of the day’s opening balance, positions close and trading pauses until the next trading day. No reset fee.')
+    );
+    const overall=element('div','risk-all');
+    overall.append(
+      element('span','','Static drawdown'),
+      element('strong','',t.drawdown+'% · '+money(t.loss)),
+      element('p','','At '+money(t.floor)+' equity or below, positions close and the account locks. The floor stays fixed as profits grow.')
+    );
+    risk.append(daily,overall);
     const stats=element('dl','rule-stats');
     const items=[
       ['session','Trading style',t.pro?'Intraday + swing':'Intraday only'],
-      ['time','Minimum hold',t.pro?'5 min':'15 min'],
+      ['time','Minimum hold',t.hold.replace(' minutes',' min')],
       ['stack','Open positions',t.pro?'Up to 10':'1 at a time'],
       ['bars','Daily trades',t.pro?'Unlimited':'Up to 10']
     ];
@@ -70,9 +86,11 @@ const FundedPlans = (() => {
       ['COMEX','No re-entry delay. The loss cooldown still applies.'],
       ['High-impact news',t.pro?'Trading allowed within risk limits.':'No fresh entries from 15 minutes before to 15 minutes after a scheduled release.'],
       ['Holding period',t.pro?'Overnight and weekend holds allowed until the monthly contract cutoff.':'Close at least 15 minutes before the market closes.'],
-      ['Risk exits','Minimum hold applies to gains and losses. A forced risk exit takes priority.'],
+      ['Early exits','The hold applies to winning and losing trades. Protective stop-loss and forced risk exits can close a position sooner.'],
+      ['Order types','Market entries only. Stop-loss and take-profit orders are allowed on open trades.'],
+      ['Trading conduct','No scalping, automated trading, copying, account sharing or hedging the same instrument.'],
       ['Loss cooldown','Manage or close existing positions during the pause. New entries resume once all restrictions clear.'],
-      ['Reactivation',money(t.reset)+' at the regular fee.']
+      ['Reactivation','After an overall lock, contact support to reactivate at the regular fee of '+money(t.reset)+'.']
     ];
     const table=element('table','');
     const body=element('tbody','');
@@ -91,12 +109,8 @@ const FundedPlans = (() => {
     link.rel='noopener';
     const footer=element('div','rule-bottom');
     footer.append(extra,link);
-    const basis=t.pro?'5% of the starting balance':'the purchase fee';
-    const limits=host.id==='selectedTerms' && t.loss!==null
-      ? 'Max loss '+money(t.loss)+' · Lock equity '+money(t.floor)+'. '
-      : '';
-    const note=element('p','rule-disclosure',limits+'The virtual loss limit equals '+basis+'. Open and closed P&L and charges count toward equity. When equity reaches or falls below the lock level, trading locks and all open positions are submitted for closure.');
-    host.replaceChildren(top,stats,pause,footer,note);
+    const note=element('p','rule-disclosure','Virtual equity includes open and closed P&L and charges. An overall lock overrides a daily pause. Reactivation costs '+money(t.reset)+' after an overall lock.');
+    host.replaceChildren(top,risk,stats,pause,footer,note);
   }
 
   function element(tag, name, text) {
@@ -192,6 +206,7 @@ const FundedPlans = (() => {
           : money(amount) + ' account. Show limits');
       };
       const tab = button('fo-tab', 'Select ' + money(amount), '$'+amount/1000+'K');
+      tab.append(element('span','tier-name',FundedOffer.plans.get(amount).name));
       tab.onclick = () => select(index);
       stage.append(pass);
       tabs.append(tab);

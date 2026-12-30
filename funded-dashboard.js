@@ -1059,7 +1059,7 @@ const pnl = value=>(value<0?'−':value>0?'+':'')+money(Math.abs(value));
 const pct = value=>Math.round(value*100)+'%';
 const statusColor = value=>value<0?'loss':'gain';
 const link = (page,label)=>'<a href="#'+page+'">'+label+' →</a>';
-const rulesFile = 'FundedOne-Trading-Rules-and-Terms.pdf';
+const rulesFile = 'funded-policies.html#rules';
 // Demo-only records. The authenticated backend will supply the owner's record.
 const demoLogins = new Map([
   ['FO-10284', {login:'10284', server:'FundedOne-Demo', password:'Example-Only-10284'}]
@@ -1488,12 +1488,12 @@ function renderLiveScreen() {
   }
   if (page === 'rules') {
     renderShortcuts('Risk limits',[
-      ['Starter · Fee-based loss limit','15 min hold · 1 position · 10 trades per day','funded-policies.html#drawdown'],
-      ['Professional · 5% overall loss limit','5 min hold · 10 positions · Unlimited trades','funded-policies.html#drawdown'],
+      ['Starter · 1% daily pause · 4% static drawdown','15 min hold · 1 position · 10 trades per day','funded-policies.html#drawdown'],
+      ['Professional · No daily cap · 7.5% static drawdown','5 min hold · 10 positions · Unlimited trades','funded-policies.html#drawdown'],
       ['Trading conduct','Order types, holding times and account rules','funded-policies.html#rules']
     ]);
     renderShortcuts('Account policies',[
-      ['Weekly settlement','Payout schedule and eligibility','funded-policies.html#payouts'],
+      ['Simulation results','Weekly performance and virtual balances','funded-policies.html#payouts'],
       ['Account changes','Resets, upgrades and downgrades','funded-policies.html#changes'],
       ['Fees and refunds','Eligibility and cancellation terms','funded-policies.html#refunds']
     ]);
@@ -1510,7 +1510,10 @@ function renderLiveScreen() {
     const weeks = weeklyResults();
     if (weeks.length) renderWeeklyStats(weeks);
   }
-  if (page === 'withdraw') liveRequestForm('withdrawal');
+  if (page === 'withdraw') {
+    add(screenContent,'p','Practice balances and trading results are virtual and cannot be withdrawn. For access fees, see Fees & refunds.');
+    liveRequestForm('withdrawal');
+  }
   if (page === 'deposit') liveRequestForm('refund');
   if (page === 'help') {
     liveRequestForm('support');
@@ -1631,7 +1634,7 @@ function renderScreen(){
       <p>Eligible requests must be sent from the registered email address.</p><div class="buttons">${eligible?'<a href="mailto:director@twsenterprises.in?subject=FundedOne%20refund%20enquiry">Email support ↗</a>':''}<a href="funded-policies.html#refunds" target="_blank">Refund terms ↗</a></div></article>`,
     transactions:()=>'<article><h2>Transaction history</h2>'+table(['Type','Amount','Status'],events)+'<p>Preview ledger · No funds transferred.</p><button onclick="window.print()">Print / Save PDF</button></article>',
     docs:()=>`<article><h2>Programme documents</h2><p>Draft for review</p>
-      <a class="action" href="${rulesFile}" download>Download rules & terms ↓</a>
+      <a class="action" href="${rulesFile}" target="_blank">View rules & terms ↗</a>
       ${Object.entries({terms:'Account terms',rules:'Trading rules',payouts:'Profit retention & payouts',refunds:'Refund policy',privacy:'Privacy policy',risk:'Risk disclosure'}).map(([id,label])=>`<a class="line" href="funded-policies.html#${id}" target="_blank">${label} ↗</a>`).join('')}
       <p>Signed trader and profit-sharing agreements are pending issuance.</p>
       <div class="buttons">${link('transactions','Transactions')}${link('settlement','Statements')}${link('cert','Certificates')}</div></article>`,

@@ -88,7 +88,6 @@
     el('gateway').hidden = !payable;
     el('requestLink').hidden = !current;
     el('next').hidden = !!current || direct || loading;
-    el('newTrader').hidden = signedIn || loading;
     if (current) {
       resume = false;
       el('requestLink').textContent='View purchase request →';
@@ -108,8 +107,7 @@
     const query = '?plan=' + selected;
     const checkout = 'funded-dashboard.html' + query + '#checkout';
     link.href = signedIn ? checkout : 'funded-login.html' + query + '&from=offer';
-    el('signup').href = 'funded-signup.html' + query + '&from=offer';
-    link.textContent = signedIn ? 'Complete your details →' : 'Log in to continue →';
+    link.textContent = signedIn ? 'Complete your details →' : 'Get Started →';
     note.textContent = loading ? 'Loading checkout…' : direct ? 'Confirm the final INR amount in Razorpay.' :
       signedIn ? 'Complete your profile once to pay.' : 'Sign in to pay in INR.';
     if (resume && signedIn && !loading && !profileReady) {

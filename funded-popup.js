@@ -15,8 +15,8 @@
           <div class="pass-stub"><i></i></div>
         </div>
       </div>
-      <h2 id="offerTitle">Instant funding from <em>$49</em></h2>
-      <p id="offerDetails">$10,000 to $500,000 accounts · First 100 paid members</p>
+      <h2 id="offerTitle">Practice plans from <em>$49</em></h2>
+      <p id="offerDetails">$10,000 to $500,000 virtual accounts · First 100 paid members</p>
       <div class="pass-end">Ends 31 Dec 2026, 11:59 PM IST or when all spots sell out</div>
       <div class="promo-clock" role="timer" aria-label="Time remaining"></div>
       <a href="#accounts">Explore plans &amp; rules <span aria-hidden="true">→</span></a>

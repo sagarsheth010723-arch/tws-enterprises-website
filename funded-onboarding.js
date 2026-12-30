@@ -16,12 +16,31 @@ function show(step) {
   });
   $('#step').textContent = 'STEP ' + (step+1) + ' OF 4';
   $('progress').value = step+1;
-  $('h2').textContent = steps[step].textContent;
-  $('#back').hidden = !step;
+  $('form h2').textContent = steps[step].textContent;
+  $('#back').hidden = false;
   $('#next').textContent = step === 3 ? 'Submit →' : 'Continue →';
   $('#error').textContent = '';
-  $('#summary').textContent = fields.fullName.value + ' · ' + fields.email.value + ' · ' + visitor.money(+fields.plan.value);
-  $('h2').focus({preventScroll:true});
+  if (step === 3) {
+    const summary = $('#summary');
+    summary.replaceChildren();
+    const plan = Number(fields.plan.value);
+    const items = [
+      ['Full name', fields.fullName.value],
+      ['Email', fields.email.value],
+      ['WhatsApp', fields.phone.value],
+      ['Residence', [fields.city.value,fields.state.value,fields.country.value].join(', ')],
+      ['Preferred plan', FundedOffer.plans.get(plan).name + ' · ' + visitor.money(plan)],
+      ['Marketing updates', $('#marketingOptIn').checked ? 'Opted in' : 'Off']
+    ];
+    for (const [label,value] of items) {
+      const term = document.createElement('dt');
+      const description = document.createElement('dd');
+      term.textContent = label;
+      description.textContent = value;
+      summary.append(term,description);
+    }
+  }
+  $('form h2').focus({preventScroll:true});
   window.scrollTo(0,0);
 }
 function question(step,key,title,choices) {
@@ -191,10 +210,6 @@ function populate(q) {
   setupBirthPicker(fields.dob);
   for (const plan of visitor.amounts) fields.plan.add(new Option(FundedOffer.plans.get(plan).name+' · '+visitor.money(plan),plan));
   fields.plan.value = visitor.plan || '';
-  const regions = new Intl.DisplayNames(['en'],{type:'region'});
-  for (const code of 'IN AE AU BD CA DE FR GB ID JP LK MY NP NZ PK QA SA SG US ZA'.split(' ')) {
-    $('#countries').append(new Option(regions.of(code)));
-  }
   for (const state of 'Andhra Pradesh|Arunachal Pradesh|Assam|Bihar|Chhattisgarh|Goa|Gujarat|Haryana|Himachal Pradesh|Jharkhand|Karnataka|Kerala|Madhya Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Punjab|Rajasthan|Sikkim|Tamil Nadu|Telangana|Tripura|Uttar Pradesh|Uttarakhand|West Bengal|Delhi|Chandigarh|Jammu and Kashmir|Ladakh|Puducherry|Andaman and Nicobar Islands|Lakshadweep|Dadra and Nagar Haveli and Daman and Diu'.split('|')) {
     $('#states').append(new Option(state));
   }
@@ -213,14 +228,43 @@ function populate(q) {
 function dashboard(plan) {
   location.replace('funded-dashboard.html' + (plan ? '?plan='+plan : '') + '#overview');
 }
-$('#back').onclick = () => show(index-1);
+const country = $('#residence');
+const terms = $('#serviceTerms');
+function syncPermissions() {
+  $('#permissions').hidden = !country.value;
+  $('#begin').disabled = !country.value || !terms.checked;
+}
+function welcome() {
+  form.hidden = true;
+  $('ol').hidden = true;
+  $('#welcome').hidden = false;
+  $('#residenceTitle').focus();
+  syncPermissions();
+}
+country.onchange = syncPermissions;
+terms.onchange = syncPermissions;
+$('#begin').onclick = () => {
+  if (!country.reportValidity() || !terms.reportValidity()) return;
+  fields.country.value = country.value;
+  if (['+91',''].includes(fields.phone.value.trim())) fields.phone.value = country.value === 'India' ? '+91 ' : '';
+  if (country.value === 'India') fields.state.setAttribute('list','states');
+  else fields.state.removeAttribute('list');
+  $('#welcome').hidden = true;
+  $('ol').hidden = false;
+  form.hidden = false;
+  show(0);
+};
+$('#back').onclick = () => index ? show(index-1) : welcome();
 let saving = false;
 form.onsubmit = async event => {
   event.preventDefault();
-  if (saving) return;
+  if (saving || form.hidden) return;
+  if (!terms.checked || !country.value || fields.country.value !== country.value) return welcome();
   const data = new FormData(form);
   const answers = Object.fromEntries(data);
   for (const key of ['markets','goals','consent']) answers[key] = data.getAll(key);
+  answers.serviceTerms = terms.checked;
+  answers.marketingOptIn = $('#marketingOptIn').checked;
   answers.plan = Number(answers.plan);
   answers.phone = answers.phone.replace(/[ ()-]/g,'');
   fields.phone.setCustomValidity(/^\+[1-9]\d{6,14}$/.test(answers.phone) ? '' : 'Enter your number including + and country code.');
@@ -272,9 +316,14 @@ async function start() {
   $('#logout').onclick = () => session.sdk.signOut(session.auth);
   const result = await visitor.onboarding(user);
   if (result.complete) return dashboard(visitor.plan || result.plan);
+  if (!result.countries?.length) {
+    $('#loading').textContent = 'Registration update in progress. Please reload shortly.';
+    return;
+  }
+  for (const name of result.countries) country.add(new Option(name,name));
+  $('#signedAs').textContent = 'Signed in as ' + user.email;
   populate(result.questions);
   $('#loading').hidden = true;
-  form.hidden = false;
-  show(0);
+  welcome();
 }
 start().catch(()=>{ $('#loading').textContent = 'Unable to load your profile. Reload to try again.'; });

@@ -18,13 +18,13 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <link rel="stylesheet" href="fo-landing.css?v=series26b">
 
 <script defer src="funded-pricing.js?v=series26b"></script>
-<script defer src="funded-plans.js?v=cards26c"></script>
-<script defer src="funded-landing.js?v=series26b"></script>
+<script defer src="funded-plans.js?v=entry30"></script>
+<script defer src="funded-landing.js?v=entry30"></script>
 <script defer src="funded-experience.js?v=series26b"></script>
 <script defer src="funded-currency.js?v=series26b"></script>
-<script defer src="funded-popup.js?v=series26b"></script>
+<script defer src="funded-popup.js?v=entry30"></script>
 <style>@media(min-width:1000px) and (max-width:1350px){#nav:not(.open){gap:clamp(8px,1vw,14px);font-size:13px}}</style><link rel="stylesheet" href="fo-partner-entry.css?v=series26b">
-<link rel="stylesheet" href="fo-founding.css?v=cards26c">
+<link rel="stylesheet" href="fo-founding.css?v=entry30">
 </head>
 <body class="landing">
 <a class="skip" href="#accounts">Skip to account plans</a>
@@ -38,8 +38,8 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <header>
 <div class="wrap bar">
 <a class="brand" href="https://twsenterprises.in/" aria-label="FundedOne by TradeWithSaagar, home"><picture class="foBrand"><source type="image/webp" srcset="fo-brand-720.webp"><img alt="FundedOne | Trade • Scale • Withdraw" src="fundedone-logo.png" width="1800" height="320" decoding="async"></picture></a>
-<nav id="nav" aria-label="FundedOne"><a href="#overview" aria-current="location">Overview</a><a href="#accounts">Accounts</a><a href="#process">How it works</a><a href="#rules">Rules</a><a href="#payouts">Payouts</a><a href="funded-affiliate-signup.html">Affiliates</a><a href="#faq">Help</a><a href="#policies">Policies</a></nav>
-<div class="access"><button id="appearance" type="button" aria-label="Switch theme">☼</button><a href="funded-login.html" target="_blank" rel="noopener">Log in</a><a class="btn" href="funded-signup.html" target="_blank" rel="noopener">Sign up <span>→</span></a></div>
+<nav id="nav" aria-label="FundedOne"><a href="#overview" aria-current="location">Overview</a><a href="#accounts">Accounts</a><a href="#process">How it works</a><a href="#rules">Rules</a><a href="#payouts">Results</a><a href="funded-affiliate-signup.html">Affiliates</a><a href="#faq">Help</a><a href="#policies">Policies</a></nav>
+<div class="access"><button id="appearance" type="button" aria-label="Switch theme">☼</button><a class="btn" href="funded-login.html">Get Started <span>→</span></a></div>
 <button id="menu" aria-label="Navigation menu" aria-controls="nav" aria-expanded="false"><span>Menu</span><i aria-hidden="true"></i></button>
 </div>
 </header>
@@ -49,8 +49,8 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <div class="wrap hero-layout">
   <div class="intro">
     <div class="kicker">FundedOne <span> / </span> Instant accounts</div>
-    <h1>Direct funding.<br><em>No challenge.</em></h1>
-    <p>Choose an MT5 account from <span id="planRange">$10,000 to $500,000</span>. Keep 100% of eligible net profits after weekly review.</p>
+    <h1>Practice trading.<br><em>No challenge.</em></h1>
+    <p>Choose an MT5 account from <span id="planRange">$10,000 to $500,000</span>. Practice with virtual funds and simulated prices. No cash payouts.</p>
     <div class="actions">
       <a class="btn" href="#accounts">Explore plans <span>↓</span></a>
       <a class="quiet" href="#process">How it works <span>→</span></a>
@@ -72,8 +72,8 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <button id="motion" aria-label="Pause animations">Ⅱ</button>
 </section>
 <div class="wrap stats">
-<div><strong>100%</strong><small>Eligible net profit share</small></div>
-<div><strong>Weekly</strong><small>Profit &amp; loss settlement</small></div>
+<div><strong>Virtual</strong><small>Practice capital</small></div>
+<div><strong>Weekly</strong><small>Performance review</small></div>
 <div><strong>6</strong><small>Instant plans</small></div>
 <div><strong>MT5</strong><small>Trading platform</small></div>
 </div>
@@ -90,8 +90,8 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 </section>
 <section class="wrap" id="accounts">
 <div class="kicker">Account plans</div>
-<h2>Choose your account size</h2>
-<p data-availability role="status">Checking plan availability…</p><div id="wallet"></div>
+<h2>Choose your practice account</h2>
+<p data-availability role="status">Checking plan availability…</p><div class="plan-layout"><div id="wallet"></div></div>
 <div class="plan-tools">
   
   <div class="plan-links">
@@ -104,22 +104,22 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
     <summary>Compare all accounts</summary>
     <div class="table">
       <table>
-        <thead><tr><th>Size</th><th>One-time fee</th><th>Max loss</th><th>Lock equity</th><th>Account</th></tr></thead>
+        <thead><tr><th>Size</th><th>One-time fee</th><th>Max loss</th><th>Lock equity</th><th>Daily loss (day 1)</th><th>Drawdown</th><th>Account</th></tr></thead>
         <tbody id="comparison"></tbody>
       </table>
     </div>
-    <p>Each MT5 plan includes intraday trading and weekly settlement. There are no evaluation phases or profit targets.</p>
-    <p>Confirm access to NSE equity, futures and options, MCX Mini, energies, MCX Main and COMEX with TWS. Sign in or create a profile to review a plan. Checkout is in preview.</p>
+    <p>Each simulated MT5 plan includes intraday practice and weekly performance review. There are no evaluation phases or profit targets.</p>
+    <p>Confirm access to NSE equity, futures and options, MCX Mini, energies, MCX Main and COMEX with TWS. Sign in or create a profile to review a plan.</p>
   </details>
 </div>
 </section>
 <section class="wrap" id="process">
 <div class="kicker">How it works</div>
-<h2>From signup to settlement</h2>
+<h2>From signup to practice</h2>
 <div class="steps">
 <div><h3>Choose a plan</h3><p>Compare the fee and loss limits. Ask the team for the agreement and check which instruments are available to you.</p></div>
 <div><h3>Review the rules</h3><p>Complete payment and mandatory KYC verification. Once activated, monitor open positions and close intraday trades before the cut-off.</p></div>
-<div><h3>Review your statement</h3><p>Check weekly gains, losses and charges. Request eligible payouts on Saturday, subject to trade review.</p></div>
+<div><h3>Review your statement</h3><p>Check weekly gains, losses and charges. Review your simulated results each week.</p></div>
 </div>
 </section>
 <section class="wrap" id="rules">
@@ -128,7 +128,7 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 <div class="risk-plan">Example for a <a href="#accounts" id="ruleSize"></a> account at its initial balance</div>
 <div class="steps">
 <div><h3>Maximum loss</h3><strong id="maxLoss"></strong><p>Open and closed trades and charges count. A breach triggers account lock and position closure.</p></div>
-<div><h3>Minimum hold</h3><strong id="minHold"></strong><p>Applies to profitable and losing trades. A forced risk exit takes priority.</p></div>
+<div><h3>Minimum hold</h3><strong id="minHold"></strong><p>Applies to profitable and losing trades. Protective stops and forced exits take priority.</p></div>
 <div><h3>After three losses</h3><strong id="lossPause"></strong><p>Three consecutive losing trades pause new entries. You can still manage existing positions.</p></div>
 </div>
 <div class="rulelist">
@@ -139,48 +139,47 @@ try { document.documentElement.classList.toggle('day',localStorage.getItem('fo-t
 </section>
 <section class="wrap" id="payouts">
 <div class="reward">
-<div><div class="kicker">Saturday payouts</div><h2>Weekly<br>settlement</h2>
-<p>Review the closed trades on your statement. Check charges, past losses and any adjustments before requesting a payout.</p>
-<a class="more" href="funded-policies.html#payouts">Read the payout policy →</a></div>
+<div><div class="kicker">Performance review</div><h2>Weekly<br>results</h2>
+<p>Review the closed trades on your statement. Check charges, past losses and any adjustments when reviewing your virtual P&amp;L.</p>
+<a class="more" href="funded-policies.html#payouts">Learn about virtual results →</a></div>
 <div class="receipt" data-glass><small>ILLUSTRATIVE WEEK · USD</small>
 <div class="row"><span>Closed trading profit</span><b>$420</b></div>
 <div class="row"><span>Example charges</span><b>−$20</b></div>
 <div class="row"><span>Unrecovered loss</span><b>−$100</b></div>
-<div class="row"><span>Eligible net profit</span><b>$300</b></div>
-<small>Example only. Actual settlements depend on trade review and your agreement.</small></div>
+<div class="row"><span>Virtual net profit</span><b>$300</b></div>
+<small>Example only. Practice results have no cash value.</small></div>
 </div></section>
 <section class="wrap" id="faq">
 <div class="faq-tools"><div class="kicker">Help centre</div><h2>Trader FAQs</h2>
 <input type="search" id="findFaq" placeholder="Search by keyword, e.g. re-entry" aria-label="Search frequently asked questions">
-<div class="filters" role="group" aria-label="FAQ topics"><button aria-pressed="true">All</button><button aria-pressed="false">Accounts</button><button aria-pressed="false">Trading</button><button aria-pressed="false">Payouts</button><button aria-pressed="false">Refunds</button></div>
+<div class="filters" role="group" aria-label="FAQ topics"><button aria-pressed="true">All</button><button aria-pressed="false">Accounts</button><button aria-pressed="false">Trading</button><button aria-pressed="false">Results</button><button aria-pressed="false">Refunds</button></div>
 </div><div class="faq-list"><p id="noMatches" hidden>No matches in this topic. Try All or <a href="https://twsenterprises.in/contact.html">contact TWS →</a>.</p>
 <details data-group="Accounts"><summary>Which account sizes can I choose?</summary><p>Choose from six instant accounts from $10,000 to $500,000. <a href="#accounts">Compare plans →</a></p></details>
 <details data-group="Accounts"><summary>Is there a challenge or profit target?</summary><p>There is no evaluation phase or profit target. Eligibility checks and acceptance of the written agreement come before activation.</p></details>
 <details data-group="Accounts"><summary>Does signing up give me MT5 access?</summary><p>Signup creates a website profile when enabled. TWS confirms trading access separately. Ask for the server, available instruments and session times at activation.</p></details>
 <details data-group="Accounts"><summary>Can I upgrade or reset my account?</summary><p>Ask support for an itemised quote. Earlier losses carry forward on upgrade. A reset or downgrade is available after overall lock. Both require a new fee and reset prior losses.</p></details>
 <details data-group="Accounts"><summary>How do I use an offer?</summary><p>Open the <a data-offer href="funded-payment.html">payment page</a> and choose your account size. During a promotion, the discount is applied to the one-time fee automatically. One offer per verified account across all six sizes. Complete payment within 10 minutes of reserving and by 31 Dec 2026, 11:59 PM IST. Standard fees apply after 100 paid members or the deadline, whichever comes first.</p></details>
-<details data-group="Trading"><summary>How does the loss limit work?</summary><p>Starter accounts lock when net losses reach the fee paid. Pro and Titan lock at 5% of the initial allocation. Floating losses and trading charges count.</p></details>
+<details data-group="Trading"><summary>How does the loss limit work?</summary><p>Starter pauses for the day at 1% of the opening balance. Its fixed overall limit is 4% of the initial balance. Pro and Titan have a fixed 7.5% overall limit with no daily cap. Open and closed P&amp;L and charges count. The overall limit takes priority.</p></details>
 <details data-group="Trading"><summary>Can I trade during news releases?</summary><p>Starter accounts cannot open trades from 15 minutes before until 15 minutes after scheduled high-impact news. Professional accounts can trade within risk limits.</p></details>
 <details data-group="Trading"><summary>Can I scalp or re-enter a trade?</summary><p>Scalping is prohibited. Minimum holding is 15 minutes for Starter and 5 minutes for Professional. Both series must wait 15 minutes to re-enter the same NSE option contract after fully closing it. COMEX has no re-entry delay.</p></details>
 <details data-group="Trading"><summary>Can I hold a trade overnight?</summary><p>Pro and Titan allow overnight and weekend holds until the monthly contract cutoff. Starter trades must close at least 15 minutes before market close.</p></details>
 <details data-group="Trading"><summary>Are bots or copy trading allowed?</summary><p>The trading rules prohibit automated execution, copy trading and account sharing. <a href="funded-policies.html#rules">Read trading rules →</a></p></details>
-<details data-group="Payouts"><summary>When can I request a withdrawal?</summary><p>Request any eligible amount on Saturday only. Approved withdrawals go to your verified bank account within 24–48 hours of the request, subject to compliance review.</p></details>
-<details data-group="Payouts"><summary>What does 100% profit share cover?</summary><p>Eligible realised net profits after charges, prior losses and trade review. The funded allocation is excluded.</p></details>
-<details data-group="Payouts"><summary>Can losses exceed my fee?</summary><p>Yes. Professional limits are based on allocation. For either series, execution gaps can cause losses beyond the lock threshold. Review excess loss obligations before purchase.</p></details>
-<details data-group="Payouts"><summary>How do I dispute an adjustment?</summary><p>Contact TWS with the statement period and order IDs. Ask for an itemised explanation and the applicable rule.</p></details>
+<details data-group="Results"><summary>Can I withdraw simulated profits?</summary><p>No. The fee provides educational access. Balances and results are virtual, with no real-money trading or cash payouts.</p></details>
+<details data-group="Results"><summary>Will I owe trading losses?</summary><p>No. Simulated losses affect the practice account only. Reactivation after an overall lock is optional and costs the regular fee.</p></details>
+<details data-group="Results"><summary>How do I dispute an adjustment?</summary><p>Contact TWS with the statement period and order IDs. Ask for an itemised explanation and the applicable rule.</p></details>
 <details data-group="Refunds"><summary>Can I cancel an unused account?</summary><p>Email from your registered address before any trade. Within seven calendar days of purchase, you get the fee paid back. Confirm late refund terms with TWS before purchase. Executed trades end eligibility. <a href="funded-policies.html#refunds">Review refund conditions →</a></p></details>
 <details data-group="Refunds"><summary>What if I paid twice?</summary><p>Send the dates, amounts and masked transaction references to support for reconciliation. Keep your payment credentials private.</p></details>
 </div></section>
 <section class="wrap" id="policies">
 <div class="kicker">FundedOne</div><h2>Programme policies</h2><a class="downloadRules" href="FundedOne-Trading-Rules-and-Terms.pdf" download>Previous deposit terms (PDF) ↓</a>
-<div class="docs"><a href="funded-policies.html#drawdown"><b>Risk limits</b><small>Daily risk, equity and account lock</small></a><a href="funded-policies.html#security"><b>Account security</b><small>Devices, login restrictions and review</small></a><a href="funded-policies.html#changes"><b>Account changes</b><small>Reset, upgrade and downgrade</small></a><a href="funded-policies.html#terms"><b>Terms &amp; Conditions</b><small>Access, account activation and changes</small></a><a href="funded-policies.html#rules"><b>Trading Rules</b><small>Orders, holding periods and restrictions</small></a><a href="funded-policies.html#payouts"><b>Payout Policy</b><small>Weekly review and profit sharing</small></a><a href="funded-policies.html#refunds"><b>Refund Policy</b><small>Cancellation, fees and payment errors</small></a><a href="funded-policies.html#privacy"><b>Privacy Policy</b><small>Personal information and your choices</small></a><a href="funded-policies.html#risk"><b>Risk Disclosure</b><small>Loss exposure and execution risks</small></a></div>
+<div class="docs"><a href="funded-policies.html#drawdown"><b>Risk limits</b><small>Daily risk, equity and account lock</small></a><a href="funded-policies.html#security"><b>Account security</b><small>Devices, login restrictions and review</small></a><a href="funded-policies.html#changes"><b>Account changes</b><small>Reset, upgrade and downgrade</small></a><a href="funded-policies.html#terms"><b>Terms &amp; Conditions</b><small>Access, account activation and changes</small></a><a href="funded-policies.html#rules"><b>Trading Rules</b><small>Orders, holding periods and restrictions</small></a><a href="funded-policies.html#payouts"><b>Simulation policy</b><small>Weekly performance review</small></a><a href="funded-policies.html#refunds"><b>Refund Policy</b><small>Cancellation, fees and payment errors</small></a><a href="funded-policies.html#privacy"><b>Privacy Policy</b><small>Personal information and your choices</small></a><a href="funded-policies.html#risk"><b>Risk Disclosure</b><small>Loss exposure and execution risks</small></a></div>
 </section>
 </main>
 <footer>
 <div class="wrap"><a href="funded-affiliate-signup.html">Join Affiliate Program ↗</a></div>
 <div class="wrap closing"><a href="#overview" aria-label="FundedOne home"><img alt="FundedOne" src="fo-brand-720.webp" width="1800" height="320"></a><a class="btn" href="#accounts">Explore plans <span>↑</span></a></div>
 <div class="wrap"><a href="#policies">Programme policies ↑</a><a href="FundedOne-Trading-Rules-and-Terms.pdf" download>Previous deposit terms (PDF) ↓</a><a href="https://twsenterprises.in/">← TradeWithSaagar</a><a href="funded-policies.html#risk">Risk disclosure →</a><a href="https://twsenterprises.in/contact.html">Contact us →</a>
-<small>TWS Enterprises · Instant accounts. Trading involves substantial risk. Leverage can magnify losses and execution prices can move beyond loss thresholds. Returns are never guaranteed. Availability depends on eligibility, applicable permissions and the final written agreement.</small></div>
+<small>TWS Enterprises · Educational simulation only. Prices are not real-time. Virtual balances and results cannot be withdrawn.</small></div>
 </footer>
 
 </body>
