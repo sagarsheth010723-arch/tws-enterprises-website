@@ -22,6 +22,8 @@ async function route(user) {
     statusText.textContent = 'Verify your email using the link in your inbox, then try again.';
     return;
   }
+  const invite=new URLSearchParams(location.search).get('invite');
+  if (/^[a-f0-9]{20}$/.test(invite)) return location.replace('funded-offer.html?id='+invite);
   statusText.textContent = 'Opening your profile…';
   const profile = await visitor.onboarding(user);
   if (auth.currentUser?.uid !== user.uid) return;

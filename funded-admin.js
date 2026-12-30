@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const {money} = visitor;
-const titles = {overview:'Overview',orders:'Purchase requests',accounts:'Trading accounts',clients:'Traders',withdrawal:'Withdrawals',refund:'Refunds',settlements:'Weekly settlements',support:'Support tickets'};
+const titles = {private:'Private offers',overview:'Overview',orders:'Purchase requests',accounts:'Trading accounts',clients:'Traders',withdrawal:'Withdrawals',refund:'Refunds',settlements:'Weekly settlements',support:'Support tickets'};
 const sources = ['users','orders','tradingAccounts','portalRequests','settlements'];
 const records = Object.fromEntries(sources.map(name => [name, []]));
 const loaded = new Set();
@@ -82,7 +82,7 @@ async function update(name,row,changes,guard,el) {
 function actionTick(parent,tip,action) { return button(parent,'✓',action,'tick',tip); }
 function orderActions(parent,row) {
   const action=node(parent,'div','','actions');
-  if (/^(?:F3(?:NY)?|F4F?)_/.test(row.id) && row.depositStatus !== 'received') {
+  if (/^(?:F3(?:NY)?|F4F?|FP)_/.test(row.id) && row.depositStatus !== 'received') {
     node(action,'span',row.paymentReview ? 'Review payment '+row.reviewPaymentId : row.status === 'rejected' ? 'Declined' : 'Awaiting Razorpay payment','muted');
     return;
   }
@@ -112,6 +112,7 @@ function drawOrders(parent,limit) {
     const t=cell(); traderCell(t,row.uid); node(t,'small',row.id,'muted');
     node(cell(),'div',(row.quantity || 1)+' × '+currency(row.amount));
     const dep = cell();
+    if(row.privateId) node(dep,'small','Private · '+describeRisk(row.riskTerms),'muted');
     const applied = FundedOffer.forOrder(row);
     const invalid = FundedOffer.promotional(row.id) && !applied;
     node(dep,'div',invalid ? 'Offer expired' : currency(FundedOffer.price(row.amount, applied, row).total));
@@ -122,7 +123,7 @@ function drawOrders(parent,limit) {
       if (row.resets) node(dep,'small','Protection: '+currency(row.pack.protection)+' · '+row.resets+' per account','muted');
     }
     badge(dep,row.depositStatus||'unconfirmed');
-    badge(cell(),/^(?:F3(?:NY)?|F4F?)_/.test(row.id) && row.status !== 'rejected' ?
+    badge(cell(),/^(?:F3(?:NY)?|F4F?|FP)_/.test(row.id) && row.status !== 'rejected' ?
       (row.depositStatus === 'received' ? 'paid' : 'unpaid') : row.status);
     node(cell(),'div',date(row.createdAt));
     const actions = cell();
@@ -289,7 +290,9 @@ function render() {
   const pending=records.orders.filter(r=>r.status==='pending').length;
   $('order-badge').textContent=loaded.has('orders')?pending||'':'';
   ['withdrawal','refund','support'].forEach(type=>{$(type+'-badge').textContent=loaded.has('portalRequests')?count(type)||'':'';});
+  if (page==='private' && $('privateForm')) return;
   $('view').replaceChildren();
+  if (page==='private') return privatePanel(adminUser);
   if(page==='overview'){
     const hero=node($('view'),'div','','hero');node(hero,'h2','Manage FundedOne');node(hero,'p','Track payments, assign MT5 accounts and manage trader finance from one workspace.');
     const metrics=node($('view'),'div','','metric-grid');

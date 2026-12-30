@@ -227,6 +227,7 @@ function populate(q) {
 }
 function dashboard(plan) {
   const params=new URLSearchParams(location.search);
+  if (/^[a-f0-9]{20}$/.test(params.get('invite'))) return location.replace('funded-offer.html?id='+params.get('invite'));
   if (plan && plan===visitor.plan && params.get('from')==='offer') {
     const pack='&qty='+(Number(params.get('qty')) || 1)+'&resets='+(Number(params.get('resets')) || 0);
     return location.replace(FundedOffer.linkFor(plan)+pack);

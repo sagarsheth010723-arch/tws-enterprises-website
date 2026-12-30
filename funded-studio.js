@@ -3,6 +3,7 @@
   const toggle = document.getElementById(admin ? 'rail' : 'collapse');
   const key = admin ? 'fo-admin-rail' : 'fo-trader-rail';
   const paths = {
+    private:'M3 12V4h8l10 10-8 8zM8 8h.1',
     overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
     orders:'M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 12h4',
     accounts:'M3 4h18v13H3zM8 21h8M12 17v4M6 13l4-4 3 2 5-5',

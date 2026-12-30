@@ -24,6 +24,10 @@ const FundedPlans = (() => {
   }
 
   function figures(amount, order) {
+    if (order?.privateId) return [
+      ['Private fee','',order.feeUsd],['Max loss','',order.riskTerms.maxLossUsd],
+      ['Lock equity','',order.riskTerms.lockEquityUsd]
+    ];
     if (order && !/^F4F?_/.test(order.id)) {
       const old=FundedOffer.price(amount,FundedOffer.forOrder(order),order);
       return [[FundedOffer.legacy(order)?'Original deposit':'Original fee','',old.total],

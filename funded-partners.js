@@ -142,7 +142,7 @@ function partnerOverview(p,paid,share,sales){
 }
 function ledger(sales,admin){
   return table([...(admin?['Partner']:[]),'Client','Purchase · IST','Account size','Fee paid','Refund','Rate','Commission'],
-    sales.map(s=>[...(admin?[partnerName(s.owner)]:[]),s.client,date(s.at),(s.quantity || 1)+' × $'+s.plan.toLocaleString('en-US')+' · '+money(s.size),s.feeUsd?'$'+s.feeUsd+' · '+money(s.fee):money(s.fee),money(s.refunded),rate(s.bps),money(s.reward)]),
+    sales.map(s=>s.privateSale && !admin ? ['Private',date(s.at),'—','—','—','—',money(s.reward)] : [...(admin?[partnerName(s.owner)]:[]),s.client,date(s.at),(s.quantity || 1)+' × $'+s.plan.toLocaleString('en-US')+' · '+money(s.size),s.feeUsd?'$'+s.feeUsd+' · '+money(s.fee):money(s.fee),money(s.refunded),rate(s.bps),money(s.reward)]),
     'Verified purchases will appear here.');
 }
 function partnerName(id){

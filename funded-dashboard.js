@@ -578,6 +578,7 @@ function updateOverview() {
     const details = add(row, 'div', '');
     add(details, 'small', eligible(order) ? 'Payment due' : order.depositStatus === 'received' ? 'Paid' : String(order.status || 'pending'));
     add(details, 'strong', (order.quantity || 1)+' × '+money(order.amount)+' practice account');
+    if (order.privateId) add(details,'p','Private offer · '+describeRisk(order.riskTerms));
     if (order.resets) add(details,'span','Protection · '+order.resets+' prepaid reset(s) per account');
     if (order.paidPaise) {
       const inr=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'});
@@ -611,7 +612,7 @@ function paymentLink(id) {
 }
 
 function purchaseState(order) {
-  if (order.founding && !order.paymentReview && order.depositStatus!=='received' && !FundedOffer.valid(order)) {
+  if ((order.founding || order.privateId) && !order.paymentReview && order.depositStatus!=='received' && !FundedOffer.valid(order)) {
     return ['expired','Reservation expired','Choose a plan to check current pricing.'];
   }
   if (order.paymentReview) return ['pending','Payment under review','Contact support before retrying.'];
@@ -733,6 +734,7 @@ function summary(amount, order) {
     byId('priceNote').textContent=order.quantity+' × '+money(amount)+' · '+order.pack.accountFees.map(money).join(' + ')+
       (order.resets?' · Protection '+money(order.pack.protection)+' ('+order.resets+' resets each)':'');
   }
+  if (order?.privateId) byId('priceNote').textContent+=' · '+describeRisk(order.riskTerms);
   byId('changePlan').href = applied ? FundedOffer.linkFor(amount) : '#plans';
   if (chosen.dataset.amount !== String(amount)) {
     chosen.dataset.amount = amount;

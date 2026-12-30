@@ -9,9 +9,9 @@ const FundedOffer = (() => {
   const plans = new Map(catalog.map(([name,size,offer,regular])=>[size,{name,offer,regular}]));
   const end = Date.parse('2027-01-01T00:00:00+05:30');
   const oldEnd = Date.parse('2027-01-02T00:00:00+05:30');
-  const revised = id => /^F4F?_/.test(id);
+  const revised = id => /^(?:F4F?|FP)_/.test(id);
   const promotional = id => /^(NY27_|F2NY_|F3NY_|F4F_)/.test(id);
-  const legacy = order => order && !/^(F2_|F2NY_|F3_|F3NY_|F4F?_)/.test(order.id);
+  const legacy = order => order && !/^(F2_|F2NY_|F3_|F3NY_|F4F?_|FP_)/.test(order.id);
   const linkFor = plan => 'funded-payment.html?plan=' + plan;
   let info, offset = 0, user, revision = 0, timer;
   const now = () => Date.now()+offset;
@@ -60,7 +60,7 @@ const FundedOffer = (() => {
     return revised(row?.id) && !row.paymentReview && (!row.expiresAt || row.expiresAt>now());
   }
   function openRequest(orders, amount, quantity=1, resets=0) {
-    return orders.find(row=>row.amount===amount && (row.quantity ?? 1)===quantity &&
+    return orders.find(row=>!row.privateId && row.amount===amount && (row.quantity ?? 1)===quantity &&
       (row.resets ?? 0)===resets && valid(row) && row.founding===active() &&
       row.depositStatus!=='received' && row.accepted && ['approved','pending'].includes(row.status));
   }
@@ -129,9 +129,9 @@ const FundedOffer = (() => {
       throw error;
     }
   }
-  if (!location.pathname.endsWith('funded-admin.html')) {
+  if (!/funded-(admin|offer)\.html$/.test(location.pathname)) {
     refresh();
     document.addEventListener('visibilitychange',()=>{if (!document.hidden) refresh();});
   }
-  return {plans,bundle,end,now,active,enabled,valid,price,forOrder,promotional,legacy,openRequest,linkFor,bindExpiry,refresh,create};
+  return {call,plans,bundle,end,now,active,enabled,valid,price,forOrder,promotional,legacy,openRequest,linkFor,bindExpiry,refresh,create};
 })();
