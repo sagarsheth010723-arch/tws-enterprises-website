@@ -112,7 +112,7 @@ function drawOrders(parent,limit) {
     const t=cell(); traderCell(t,row.uid); node(t,'small',row.id,'muted');
     node(cell(),'div',(row.quantity || 1)+' × '+currency(row.amount));
     const dep = cell();
-    if(row.privateId) node(dep,'small','Private · '+describeRisk(row.riskTerms),'muted');
+    if(row.riskTerms) node(dep,'small',(row.privateId?'Private · ':'')+describeRisk(row.riskTerms),'muted');
     const applied = FundedOffer.forOrder(row);
     const invalid = FundedOffer.promotional(row.id) && !applied;
     node(dep,'div',invalid ? 'Offer expired' : row.feePaise ? privateINR(row.feePaise) : currency(FundedOffer.price(row.amount, applied, row).total));
@@ -155,7 +155,13 @@ function mtFields(parent,account={}) {
   node(parent,'p',account.id?'Leave password blank to keep the existing password.':'The assigned trader can view these credentials in their portal. Enter actual broker credentials.','note');
 }
 function assign(order,slot) {
-  openEditor('Assign MT5 '+slot+' · '+traderLabel(order.uid),parent=>mtFields(parent),async values=>{
+  openEditor('Assign MT5 '+slot+' · '+traderLabel(order.uid),parent=>{
+    if(order.riskTerms) {
+      node(parent,'p',describeRisk(order.riskTerms),'note');
+      node(parent,'p','Verify the limits in your broker setup. Assigning a login only shares credentials.','note');
+    }
+    mtFields(parent);
+  },async values=>{
     if(!values.login || !values.server || !values.password) throw new Error('Complete all three MT5 fields.');
     if (records.tradingAccounts.some(a=>a.login===values.login && a.server===values.server)) {
       throw new Error('Use separate MT5 credentials for each account.');
