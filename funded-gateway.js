@@ -118,6 +118,7 @@ function createFundedGateway({session, currentOrder, testing=false}) {
         delete state.pendingResponse;
         state.quote = result;
         state.captured = true;
+        if (!result.requiresReview) window.dispatchEvent(new Event('funded-receipt'));
         state.phase = 'success';
         state.message = testing
           ? (result.requiresReview ? 'Test capture flagged for review.' : 'Test payment verified. No money debited.')

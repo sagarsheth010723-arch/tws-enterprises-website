@@ -18,8 +18,8 @@
 <script defer src="funded-pricing.js?v=vipmode1"></script>
 <script defer src="funded-experience.js?v=series26b"></script>
 <script defer src="funded-plans.js?v=live31"></script>
-<script defer src="funded-gateway.js?v=fixedinr1"></script>
-<script defer src="funded-private.js?v=fixedinr1"></script><script defer src="funded-dashboard.js?v=fixedinr1"></script>
+<script defer src="funded-gateway.js?v=receipt1"></script>
+<script defer src="funded-private.js?v=receipt1"></script><script defer src="funded-dashboard.js?v=receipt1"></script>
 
 <script defer src="funded-finder.js?v=series26b"></script>
 <script defer src="funded-currency.js?v=release31"></script>
@@ -27,6 +27,19 @@
 <link rel="stylesheet" href="fo-studio.css?v=series26b">
 <link rel="stylesheet" href="fo-nova.css?v=series26b">
 <link rel="stylesheet" href="fo-founding.css?v=private1">
+<style>
+#paymentReceipts { margin: 0 0 18px; display: grid; gap: 10px; }
+#paymentReceipts[hidden] { display: none; }
+#paymentReceipts .receipt {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px;
+  padding: 16px 20px; border: 1px solid #32b68b66; border-radius: 16px;
+  background: linear-gradient(115deg,#31cc991c,transparent);
+}
+#paymentReceipts .trial { border-color:#dbab505c; background:linear-gradient(115deg,#dbab501c,transparent); }
+#paymentReceipts strong { font-size: 17px; margin-right: auto; }
+#paymentReceipts span { font-size: 13px; }
+#paymentReceipts a { color: inherit; text-decoration: underline; }
+</style>
 </head>
 <body class="portal">
 <p id="loading" role="status">Opening your dashboard…</p>
@@ -124,6 +137,7 @@
   </div>
 </div>
 <p id="message" role="status"></p>
+<div id="paymentReceipts" hidden aria-label="Plan payment history"></div>
 <ol id="flow" aria-label="Account purchase" hidden>
   <li>Plan</li><li>Details</li><li>Review</li><li>Payment</li>
 </ol>

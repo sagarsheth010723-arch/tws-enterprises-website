@@ -63,6 +63,7 @@ function privatePanel(identity) {
     fields.packageFee.max=rupees?'':String(plan.regular);
     const fee=Number(fields.packageFee.value);
     const vip=fields.kind.value==='VIP';
+    fields.packageFee.placeholder=vip && rupees ? 'Minimum ₹1' : '';
     $('vipLimits').hidden=$('vipPayment').hidden=fields.paymentMode.disabled=!vip;
     const testing=vip && fields.paymentMode.value==='test';
     form.querySelector('button').textContent=testing?'Create test VIP link →':'Create private link(s) →';

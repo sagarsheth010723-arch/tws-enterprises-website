@@ -506,6 +506,62 @@ function plans() {
   });
 }
 
+let testReceipts=[];
+let receiptsUnavailable=false;
+let loadingReceipts=false;
+
+function planLabel(order) {
+  const name=FundedOffer.plans.get(order.amount)?.name;
+  return (order.quantity || 1)+' × '+(name ? name+' · ' : '')+money(order.amount);
+}
+
+function renderReceipts() {
+  const root=byId('paymentReceipts');
+  root.replaceChildren();
+  root.hidden=true;
+  if (!live || !['overview','accounts'].includes(page)) return;
+  const overview=page==='overview';
+  const paid=orders.filter(order=>order.depositStatus==='received' && !order.paymentReview && !order.testMode)
+    .sort((a,b)=>(b.paidAt?.seconds || 0)-(a.paidAt?.seconds || 0));
+  if (overview && paid.length) {
+    const card=add(root,'div','');
+    card.className='receipt';
+    add(card,'strong',planLabel(paid[0]));
+    add(card,'span','Purchased'+(paid[0].paidPaise ? ' · '+privateINR(paid[0].paidPaise) : ''));
+    add(card,'a','Purchase history →').href='#accounts';
+  }
+  for (const test of overview ? testReceipts.slice(0,1) : testReceipts) {
+    const card=add(root,'div','');
+    card.className='receipt trial';
+    add(card,'strong','TEST · '+planLabel(test));
+    add(card,'span','Test payment '+privateINR(test.feePaise)+' · ₹0 debited · No account issued');
+    add(card,'span',new Date(test.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST');
+    if (overview) add(card,'a','View history →').href='#accounts';
+  }
+  if (receiptsUnavailable) {
+    const retry=add(root,'button','Could not load test payments. Retry');
+    retry.onclick=loadTestReceipts;
+  }
+  root.hidden=!root.childElementCount;
+}
+
+async function loadTestReceipts() {
+  const user=live?.auth.currentUser;
+  if (!user || user.uid!==uid || loadingReceipts) return;
+  loadingReceipts=true;
+  try {
+    const result=await FundedOffer.call('private',user,{action:'testReceipts'});
+    if (live.auth.currentUser?.uid!==user.uid) return;
+    testReceipts=result.receipts;
+    receiptsUnavailable=false;
+  } catch {
+    receiptsUnavailable=true;
+  } finally {
+    loadingReceipts=false;
+    renderReceipts();
+  }
+}
+
 function sortedOrders() {
   return [...orders].sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 }
@@ -566,6 +622,7 @@ function updateOverview() {
   }
   const required = [...personal.querySelectorAll('[required]')];
   const progress = Math.round(required.filter(field=>profile[field.name]).length / required.length * 100);
+  renderReceipts();
   const purchases = sortedOrders();
   renderDashboard(progress,purchases);
   byId('orders').replaceChildren();
@@ -577,7 +634,7 @@ function updateOverview() {
     row.append(thumbnail);
     const details = add(row, 'div', '');
     add(details, 'small', eligible(order) ? 'Payment due' : order.depositStatus === 'received' ? 'Paid' : String(order.status || 'pending'));
-    add(details, 'strong', (order.quantity || 1)+' × '+money(order.amount)+' live account');
+    add(details, 'strong', planLabel(order)+' live account');
     if (order.privateId) add(details,'p','Private offer · '+describeRisk(order.riskTerms));
     if (order.resets) add(details,'span','Protection · '+order.resets+' prepaid reset(s) per account');
     if (order.paidPaise) {
@@ -804,6 +861,7 @@ function route() {
   }
   if (!Object.hasOwn(titles,page)) page = 'overview';
   if (mode !== 'new' && ['plans','checkout','review'].includes(page)) page = 'accounts';
+  renderReceipts();
   if (page === 'review' && !reviewReady) page = 'checkout';
   if (['checkout','review'].includes(page) && !selected) page = 'plans';
   const checkout = page === 'checkout' || page === 'review';
@@ -1024,6 +1082,10 @@ async function start() {
         else if(['alerts','withdraw','deposit','transactions','settlement','help'].includes(page))refreshLiveRecords();
       }
     },e=>notify('Unable to load '+name+': '+e.code));
+    loadTestReceipts();
+    document.addEventListener('visibilitychange',()=>{
+      if (!document.hidden) loadTestReceipts();
+    });
     watch('orders',rows=>{orders.splice(0,orders.length,...rows)});
     watch('tradingAccounts',rows=>{liveAccounts=rows});
     watch('portalRequests',rows=>{liveRequests=rows});

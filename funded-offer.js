@@ -47,7 +47,7 @@
   if(!offer){
     el('loading').textContent=({'Test captured':'Test payment verified. No money was debited.',Purchased:'Your payment is confirmed.',Review:'Payment under review. Contact support before paying again.',
       Revoked:'This invitation is closed.',Expired:'This invitation has expired.'})[status] || 'Invitation unavailable.';
-    el('dashboard').hidden=testing;
+    el('dashboard').hidden=testing && status!=='Test captured';
     return;
   }
   const start=performance.now();
@@ -84,6 +84,7 @@
   el('notes').textContent=r.notes;
   el('loading').hidden=true;
   el('terms').hidden=false;
+  window.addEventListener('funded-receipt',()=>{el('dashboard').hidden=false;});
   let order,expired=false;
   const gateway=createFundedGateway({testing,session:()=>session,currentOrder:()=>order});
   function tick(){
@@ -111,7 +112,7 @@
       el('notice').textContent='';
       el('claim').hidden=true;
       el('gateway').hidden=false;
-      el('dashboard').hidden=testing;
+      el('dashboard').hidden=true;
       await gateway.pay();
     } catch (error) {
       el('notice').textContent=error.message;
