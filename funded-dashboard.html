@@ -40,7 +40,11 @@
 #paymentReceipts span { font-size: 13px; }
 #paymentReceipts a { color: inherit; text-decoration: underline; }
 </style>
-</head>
+<style>
+#f1Soon{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex:none;white-space:nowrap;color:#042d23;background:#65efba;border:1px solid #2ac28b;border-radius:9px;padding:5px 12px;line-height:1.1;font:800 12px/1.1 Arial;letter-spacing:.6px;cursor:default}
+#f1Soon small{font:600 10px/1.2 Arial;letter-spacing:0;color:#174736}
+@media(max-width:560px){header:has(#f1Soon){gap:4px!important;flex-wrap:wrap}#f1Soon{padding:4px 6px;font-size:10px}}
+</style></head>
 <body class="portal">
 <p id="loading" role="status">Opening your dashboard…</p>
 <div id="workspace" hidden>
@@ -97,6 +101,7 @@
 <button class="finder-trigger" type="button" aria-haspopup="dialog" aria-label="Find a page"><span>Find a page</span><kbd>Ctrl K</kbd></button>
 <button id="theme" data-icon="sun" aria-label="Switch theme"></button>
 <a data-icon="bell" href="#alerts" aria-label="Notifications"></a>
+<span id="f1Soon" aria-label="F1 TRADE Coming Soon">F1 TRADE<small>Coming Soon</small></span>
 <div class="account-switch">
   <button type="button" id="accountToggle" class="person" aria-label="Account menu" aria-controls="accountPanel" aria-expanded="false">
     <span id="displayName">Trader</span>
