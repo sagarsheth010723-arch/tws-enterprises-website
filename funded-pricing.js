@@ -8,7 +8,7 @@ const FundedOffer = (() => {
   const plans = new Map(catalog.map(([name,size,offer,regular])=>[size,{name,offer,regular}]));
   const end = Date.parse('2027-01-01T00:00:00+05:30');
   const oldEnd = Date.parse('2027-01-02T00:00:00+05:30');
-  const revised = id => /^(?:F4F?|FP)_/.test(id);
+  const revised = id => /^(?:F4F?|FP|FT)_/.test(id);
   const promotional = id => /^(NY27_|F2NY_|F3NY_|F4F_)/.test(id);
   const legacy = order => order && !/^(F2_|F2NY_|F3_|F3NY_|F4F?_|FP_)/.test(order.id);
   const linkFor = plan => 'funded-payment.html?plan=' + plan;

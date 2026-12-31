@@ -26,16 +26,26 @@
     }
   });
   const api=(action,extra)=>FundedOffer.call('private',user,{action,id,...extra});
-  const {offer,status,now}=await api('view');
+  const result=await api('view');
+  const {offer,status,now}=result;
+  const testing=offer?.testMode===true || result.testMode===true;
+  if(testing){
+    el('testBanner').hidden=false;
+    el('agreement').textContent=' I understand this is a test payment only.';
+    el('feeDetails').textContent='This test uses your FundedOne sign-in and profile. Only the payment is in Test Mode.';
+    el('claim').textContent='Open Razorpay Test Mode →';
+    el('payTest').textContent='Test payment';
+    el('checkTest').textContent='Check test payment';
+  }
   if(!offer){
-    el('loading').textContent=({Purchased:'Your payment is confirmed.',Review:'Payment under review. Contact support before paying again.',
+    el('loading').textContent=({'Test captured':'Test payment verified. No money was debited.',Purchased:'Your payment is confirmed.',Review:'Payment under review. Contact support before paying again.',
       Revoked:'This invitation is closed.',Expired:'This invitation has expired.'})[status] || 'Invitation unavailable.';
-    el('dashboard').hidden=false;
+    el('dashboard').hidden=testing;
     return;
   }
   const start=performance.now();
   const plan=FundedOffer.plans.get(offer.amount);
-  el('kind').textContent=(offer.kind==='VIP'?'VIP':'Private')+' invitation'+(offer.code?' · '+offer.code+' applied':'');
+  el('kind').textContent=(testing?'TEST · ':'LIVE · ')+(offer.kind==='VIP'?'VIP':'Private')+' invitation'+(offer.code?' · '+offer.code+' applied':'');
   el('welcome').textContent='Welcome'+(offer.name?', '+offer.name:'')+'.';
   el('plan').textContent=offer.quantity+' × '+plan.name+' · '+money(offer.amount)+' each';
   el('special').textContent=money(offer.feeUsd);
@@ -62,7 +72,7 @@
   el('loading').hidden=true;
   el('terms').hidden=false;
   let order,expired=false;
-  const gateway=createFundedGateway({session:()=>session,currentOrder:()=>order});
+  const gateway=createFundedGateway({testing,session:()=>session,currentOrder:()=>order});
   function tick(){
     const seconds=Math.ceil((offer.expiresAt-now-performance.now()+start)/1000);
     expired=seconds<=0;
@@ -84,9 +94,11 @@
       const profile=await visitor.onboarding(user);
       if(!profile.complete) return location.replace('funded-onboarding.html?invite='+id+'&plan='+offer.amount);
       ({order}=await api('claim',{accepted:true}));
+      if (!!order.testMode!==testing || order.id!==(testing?'FT_':'FP_')+id) throw Error('Invitation mode mismatch.');
       el('notice').textContent='';
       el('claim').hidden=true;
-      el('gateway').hidden=el('dashboard').hidden=false;
+      el('gateway').hidden=false;
+      el('dashboard').hidden=testing;
       await gateway.pay();
     } catch (error) {
       el('notice').textContent=error.message;

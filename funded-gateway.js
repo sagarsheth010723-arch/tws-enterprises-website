@@ -1,7 +1,9 @@
 'use strict';
 
 // Both payment views use the same quote validation, verification and retry state.
-function createFundedGateway({session, currentOrder}) {
+function createFundedGateway({session, currentOrder, testing=false}) {
+  const mode=testing?'test':'live';
+  const keyPattern=testing?/^rzp_test_[a-zA-Z0-9]+$/:/^rzp_live_[a-zA-Z0-9]+$/;
   const byId = id => document.getElementById(id);
   let razorpayLoader;
   async function paymentAPI(path, orderId, extra = {}) {
@@ -12,7 +14,7 @@ function createFundedGateway({session, currentOrder}) {
       body:JSON.stringify({...extra,orderId})
     });
     if (session()?.auth.currentUser?.uid !== user.uid) throw Error("Sign in again to check payment.");
-    if (!response.ok || result.mode !== 'live') throw new Error(result.error || 'Payment service unavailable');
+    if (!response.ok || result.mode !== mode) throw new Error(result.error || 'Payment service unavailable');
     return result;
   }
   function loadRazorpay() {
@@ -43,7 +45,7 @@ function createFundedGateway({session, currentOrder}) {
 
   function eligible(order) {
     const user = session()?.auth.currentUser;
-    return user?.emailVerified && FundedOffer.valid(order) && order?.uid === user.uid &&
+    return user?.emailVerified && !!order?.testMode===testing && FundedOffer.valid(order) && order?.uid === user.uid &&
       ['pending','approved'].includes(order.status) && order.accepted === true && order.depositStatus !== 'received' &&
       visitor.amounts.includes(order.amount) &&
       (!FundedOffer.promotional(order.id) || FundedOffer.forOrder(order));
@@ -67,7 +69,7 @@ function createFundedGateway({session, currentOrder}) {
     const pay = byId('payTest');
     pay.hidden = captured || !!state.pendingResponse;
     pay.disabled = busy;
-    pay.textContent = state.busy || (quote ? 'Pay ' + inr.format(quote.amount / 100) : 'Make Payment');
+    pay.textContent = state.busy || (testing ? 'Test payment · ₹0 debit' : quote ? 'Pay ' + inr.format(quote.amount / 100) : 'Make Payment');
     pay.setAttribute('aria-busy', String(busy));
     byId('checkTest').disabled = busy;
   }
@@ -98,7 +100,7 @@ function createFundedGateway({session, currentOrder}) {
       }
       const applied = FundedOffer.forOrder(order);
       const expected = FundedOffer.price(order.amount, applied, order).total;
-      if (!/^rzp_live_[a-zA-Z0-9]+$/.test(result.key) ||
+      if (!keyPattern.test(result.key) ||
           !/^order_[a-zA-Z0-9]+$/.test(result.order_id) ||
           !Number.isSafeInteger(result.amount) || result.amount <= 0 ||
           result.currency !== 'INR' || !Number.isFinite(result.usdInr) ||
@@ -114,7 +116,9 @@ function createFundedGateway({session, currentOrder}) {
         state.quote = result;
         state.captured = true;
         state.phase = 'success';
-        state.message = result.requiresReview ? 'Payment under review. Contact support before retrying.' : 'Payment verified.';
+        state.message = testing
+          ? (result.requiresReview ? 'Test capture flagged for review.' : 'Test payment verified. No money debited.')
+          : result.requiresReview ? 'Payment under review. Contact support before retrying.' : 'Payment verified.';
       } else if (result.status === 'created' && path !== 'verify' && !state.pendingResponse && !state.captured) {
         await loadRazorpay();
         state.quote = result;
@@ -173,7 +177,7 @@ function createFundedGateway({session, currentOrder}) {
     try {
       const gateway = new window.Razorpay({
         key: quote.key, order_id: quote.order_id, amount: quote.amount, currency: 'INR',
-        name: 'FundedOne',
+        name: testing ? 'FundedOne TEST' : 'FundedOne',
         description: (quote.founding ? 'Founding 100 · ' : '') + (order.quantity || 1)+' × '+FundedOffer.plans.get(order.amount).name +
           (order.resets ? ' · '+order.resets+' resets each' : ''),
         ...(quote.expiresAt ? {timeout:Math.ceil((quote.expiresAt-FundedOffer.now())/1000)} : {}),

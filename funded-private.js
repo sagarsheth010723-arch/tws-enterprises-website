@@ -16,6 +16,12 @@ function privatePanel(identity) {
   form.id='privateForm';
   form.innerHTML=`
     <label>Offer type<select name="kind"><option>Personal</option><option>Group</option><option>VIP</option></select></label>
+    <label id="vipPayment" hidden>Razorpay mode
+      <select name="paymentMode" required disabled>
+        <option value="">Choose a payment mode</option>
+        <option value="test">Test Mode · ₹0 debit</option>
+        <option value="live">Live Mode · real payment</option>
+      </select></label>
     <label>Trading plan<select name="amount"></select></label>
     <label class="inv-wide"><span id="recipientHint">Email, optional name</span><textarea name="recipients" required rows="2" placeholder="client@example.com, Client name"></textarea></label>
     <label>Final package fee (USD)<input name="feeUsd" required type="number" min="1" step="0.01"></label>
@@ -47,10 +53,15 @@ function privatePanel(identity) {
   }
   function preview(){
     const plan=FundedOffer.plans.get(Number(fields.amount.value));
-    $('vipLimits').hidden=fields.kind.value!=='VIP';
+    const vip=fields.kind.value==='VIP';
+    $('vipLimits').hidden=$('vipPayment').hidden=fields.paymentMode.disabled=!vip;
+    const testing=vip && fields.paymentMode.value==='test';
+    form.querySelector('button').textContent=testing?'Create test VIP link →':'Create private link(s) →';
     $('recipientHint').textContent=fields.kind.value==='Group'?'Up to 50 recipients · one email, optional name per line':'Email, optional name';
-    $('invSummary').textContent=(1+Number(fields.extra.value))+' × '+plan.name+' · Regular fee per account '+visitor.money(plan.regular)+
-      ' · Total payable '+visitor.money(Number(fields.feeUsd.value))+' · No additional offer or combo discounts';
+    const hint = testing ? 'TEST · No debit, trading account or commission. ' :
+      vip && !fields.paymentMode.value ? 'Select Test or Live. ' : 'LIVE · Real payment. ';
+    $('invSummary').textContent=hint+(1+Number(fields.extra.value))+' × '+plan.name+' · Regular fee per account '+visitor.money(plan.regular)+
+      (testing?' · Test amount ':' · Total payable ')+visitor.money(Number(fields.feeUsd.value))+' · No additional offer or combo discounts';
   }
   let requestId=crypto.randomUUID();
   fields.amount.onchange=()=>{defaults();preview();};
@@ -88,6 +99,7 @@ function privatePanel(identity) {
       node(who,'strong',row.name||row.kind);
       node(who,'div',row.email);
       const offer=cell();
+      node(offer,'strong',row.testMode?'TEST MODE · ₹0 debit':'LIVE MODE');
       node(offer,'strong',row.quantity+' × '+visitor.money(row.amount)+' for '+visitor.money(row.feeUsd));
       node(offer,'div',row.kind+' · '+row.resets+' resets each · '+row.code);
       const details=node(offer,'details');
@@ -130,12 +142,18 @@ function privatePanel(identity) {
     submit.disabled=true;
     message.textContent='Creating invitations…';
     try {
-      const result=await api({...payload,action:'create',requestId});
+      const testing=payload.kind==='VIP' && payload.paymentMode==='test';
+      if (payload.kind==='VIP' && !testing && (payload.paymentMode!=='live' ||
+        !confirm('Create a LIVE invitation? The recipient will pay real money.'))) {
+        message.textContent='No invitation created.';
+        return;
+      }
+      const result=await api({...payload,action:testing?'createTest':'create',requestId});
       form.reset();
       requestId=crypto.randomUUID();
       defaults();
       preview();
-      message.textContent=result.ids.length+' created. Copy the links below.';
+      message.textContent=(testing?'TEST · ':'LIVE · ')+result.ids.length+' created. Copy the links below.';
       searchBox.value='';
       await load(false);
       if(root.isConnected) history.root.scrollIntoView({block:'start'});

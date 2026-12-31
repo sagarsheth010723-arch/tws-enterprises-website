@@ -6,13 +6,17 @@
 <link rel="stylesheet" href="fo-private.css?v=1">
 <script defer src="funded-connection.js?v=release31"></script>
 <script defer src="funded-session.js?v=release31"></script>
-<script defer src="funded-pricing.js?v=release31"></script>
-<script defer src="funded-gateway.js?v=release31"></script>
-<script defer src="funded-offer.js?v=1"></script>
+<script defer src="funded-pricing.js?v=vipmode1"></script>
+<script defer src="funded-gateway.js?v=vipmode1"></script>
+<script defer src="funded-offer.js?v=vipmode1"></script>
 </head>
 <body class="invite">
 <header><a href="funded.html"><img src="fo-brand-720.webp" alt="FundedOne" width="164"></a><button id="switch" hidden>Switch account</button></header>
 <main>
+<div hidden id="testBanner" role="status" style="background:#ffdf8c;color:#231806;padding:16px;border-radius:12px;margin-bottom:18px">
+  <strong>RAZORPAY TEST MODE · ₹0 debit</strong><br>
+  Use test payment details only. No funded account or referral commission will be issued.
+</div>
 <div id="loading" role="status">Checking your invitation…</div>
 <a id="login" class="cta" hidden>Continue to sign in →</a>
 <section id="terms" hidden>
@@ -28,8 +32,8 @@
 <h2>Your trading terms</h2>
 <div id="limits"></div>
 <p id="notes"></p>
-<p>The one-time fee covers the live trading plan after verification. You keep 100% of eligible net profits. Trading losses can lock the account. FundedOne does not charge you for those losses. The final INR fee appears in Razorpay.</p>
-<label id="consent"><input type="checkbox" id="accept"> I accept this offer and the <a target="_blank" rel="noopener" href="funded-policies.html#terms">terms</a>, <a target="_blank" rel="noopener" href="funded-policies.html#refunds">refund policy</a> and <a target="_blank" rel="noopener" href="funded-policies.html#risk">risk disclosure</a>.</label>
+<p id="feeDetails">The one-time fee covers the live trading plan after verification. You keep 100% of eligible net profits. Trading losses can lock the account. FundedOne does not charge you for those losses. The final INR fee appears in Razorpay.</p>
+<label id="consent"><input type="checkbox" id="accept"><span id="agreement"> I accept this offer and the <a target="_blank" rel="noopener" href="funded-policies.html#terms">terms</a>, <a target="_blank" rel="noopener" href="funded-policies.html#refunds">refund policy</a> and <a target="_blank" rel="noopener" href="funded-policies.html#risk">risk disclosure</a>.</span></label>
 <button class="cta" id="claim" disabled>Claim private offer →</button>
 <div id="gateway" hidden>
 <div id="quote" hidden><strong id="inr"></strong><p id="rate"></p></div>
