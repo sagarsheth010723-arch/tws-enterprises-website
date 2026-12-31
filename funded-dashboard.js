@@ -588,7 +588,7 @@ function updateOverview() {
     const date = liveDate(order.createdAt);
     const applied = FundedOffer.forOrder(order);
     const invalid = FundedOffer.promotional(order.id) && !applied;
-    const price = money(FundedOffer.price(order.amount, applied, order).total) + ' fee' + (applied ? (order.founding ? ' · Founding 100' : ' · 30% off') : '');
+    const price = (order.feePaise ? privateINR(order.feePaise) : money(FundedOffer.price(order.amount, applied, order).total)) + ' fee' + (applied ? (order.founding ? ' · Founding 100' : ' · 30% off') : '');
     add(details, 'span', invalid ? 'Offer expired' : price + ' · ' + deposit + ' · ' + date);
     if (order.depositStatus === 'received') {
       const assigned = liveAccounts.filter(account => account.orderId === order.id).length;
@@ -734,13 +734,20 @@ function summary(amount, order) {
     byId('priceNote').textContent=order.quantity+' × '+money(amount)+' · '+order.pack.accountFees.map(money).join(' + ')+
       (order.resets?' · Protection '+money(order.pack.protection)+' ('+order.resets+' resets each)':'');
   }
+  if (order?.feePaise) {
+    byId('netUsd').textContent=privateINR(order.feePaise);
+    byId('appliedPrice').hidden=true;
+    byId('priceNote').textContent=order.quantity+' × '+money(amount)+' · Fixed INR fee';
+  }
   if (order?.privateId) byId('priceNote').textContent+=' · '+describeRisk(order.riskTerms);
   byId('changePlan').href = applied ? FundedOffer.linkFor(amount) : '#plans';
   if (chosen.dataset.amount !== String(amount)) {
     chosen.dataset.amount = amount;
     chosen.replaceChildren(FundedPlans.front(amount));
   }
-  byId('limits').replaceChildren(FundedPlans.metrics(amount, order));
+  const limits=FundedPlans.metrics(amount, order);
+  if (order?.feePaise) limits.querySelector('.fo-value').textContent=privateINR(order.feePaise);
+  byId('limits').replaceChildren(limits);
   byId('changePlan').hidden = page === 'payment';
 }
 

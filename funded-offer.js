@@ -48,9 +48,14 @@
   el('kind').textContent=(testing?'TEST · ':'LIVE · ')+(offer.kind==='VIP'?'VIP':'Private')+' invitation'+(offer.code?' · '+offer.code+' applied':'');
   el('welcome').textContent='Welcome'+(offer.name?', '+offer.name:'')+'.';
   el('plan').textContent=offer.quantity+' × '+plan.name+' · '+money(offer.amount)+' each';
-  el('special').textContent=money(offer.feeUsd);
+  const inrFee=paise=>'₹'+(paise/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+  el('special').textContent=offer.feePaise?inrFee(offer.feePaise):money(offer.feeUsd);
+  if(offer.feePaise) el('special').style.fontSize='clamp(26px, 6vw, 52px)';
   const regular=plan.regular*offer.quantity;
-  if(regular>offer.feeUsd) el('regular').textContent=money(regular);
+  if(offer.feePaise) {
+    const regularPaise=regular*offer.feeRatePaise;
+    if(regularPaise>offer.feePaise) el('regular').textContent=inrFee(regularPaise);
+  } else if(regular>offer.feeUsd) el('regular').textContent=money(regular);
   el('benefits').textContent=[offer.quantity>1?(offer.quantity-1)+' extra account(s) free':'One account',
     offer.resets?offer.resets+' resets included per account':'No prepaid resets'].join(' · ');
   el('until').textContent='Expires '+new Date(offer.expiresAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST';

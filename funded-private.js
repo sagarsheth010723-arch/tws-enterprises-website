@@ -1,5 +1,9 @@
 'use strict';
 
+function privateINR(paise) {
+  return '₹'+(paise/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+}
+
 function describeRisk(r) {
   return [
     'Max loss '+visitor.money(r.maxLossUsd)+' · Lock at '+visitor.money(r.lockEquityUsd),
@@ -24,7 +28,8 @@ function privatePanel(identity) {
       </select></label>
     <label>Trading plan<select name="amount"></select></label>
     <label class="inv-wide"><span id="recipientHint">Email, optional name</span><textarea name="recipients" required rows="2" placeholder="client@example.com, Client name"></textarea></label>
-    <label>Final package fee (USD)<input name="feeUsd" required type="number" min="1" step="0.01"></label>
+    <label>Fee currency<select name="currency"><option value="INR">INR (₹)</option><option value="USD">USD ($)</option></select></label>
+    <label><span id="feeLabel">Final package fee (INR)</span><input name="packageFee"  required type="number" min="1" step="0.01"></label>
     <label>Free additional accounts<select name="extra"><option>0</option><option>1</option><option>2</option></select></label>
     <label>Included resets per account<select name="resets"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
     <label>Valid for (hours)<input name="hours" type="number" required min="1" max="8760" value="24"></label>
@@ -46,13 +51,17 @@ function privatePanel(identity) {
   for (const [size,plan] of FundedOffer.plans) fields.amount.add(new Option(plan.name+' · '+visitor.money(size),size));
   function defaults(){
     const plan=FundedOffer.plans.get(Number(fields.amount.value));
-    fields.feeUsd.max=plan.regular;
+
     const pro=Number(fields.amount.value)>=250000;
     const limits=pro?[7.5,0,5,10,0,60]:[4,1,15,1,10,120];
     ['drawdown','daily','hold','positions','trades','pause'].forEach((k,i)=>fields[k].value=limits[i]);
   }
   function preview(){
     const plan=FundedOffer.plans.get(Number(fields.amount.value));
+    const rupees=fields.currency.value==='INR';
+    $('feeLabel').textContent='Final package fee ('+fields.currency.value+')';
+    fields.packageFee.max=rupees?'':String(plan.regular);
+    const fee=Number(fields.packageFee.value);
     const vip=fields.kind.value==='VIP';
     $('vipLimits').hidden=$('vipPayment').hidden=fields.paymentMode.disabled=!vip;
     const testing=vip && fields.paymentMode.value==='test';
@@ -61,10 +70,11 @@ function privatePanel(identity) {
     const hint = testing ? 'TEST · No debit, trading account or commission. ' :
       vip && !fields.paymentMode.value ? 'Select Test or Live. ' : 'LIVE · Real payment. ';
     $('invSummary').textContent=hint+(1+Number(fields.extra.value))+' × '+plan.name+' · Regular fee per account '+visitor.money(plan.regular)+
-      (testing?' · Test amount ':' · Total payable ')+visitor.money(Number(fields.feeUsd.value))+' · No additional offer or combo discounts';
+      (testing?' · Test amount ':' · Total payable ')+(rupees?privateINR(Math.round(fee*100)):visitor.money(fee))+' · No additional offer or combo discounts';
   }
   let requestId=crypto.randomUUID();
   fields.amount.onchange=()=>{defaults();preview();};
+  fields.currency.onchange=()=>{fields.packageFee.value='';preview();};
   form.oninput=()=>{requestId=crypto.randomUUID();preview();};
   defaults();
   preview();
@@ -100,7 +110,7 @@ function privatePanel(identity) {
       node(who,'div',row.email);
       const offer=cell();
       node(offer,'strong',row.testMode?'TEST MODE · ₹0 debit':'LIVE MODE');
-      node(offer,'strong',row.quantity+' × '+visitor.money(row.amount)+' for '+visitor.money(row.feeUsd));
+      node(offer,'strong',row.quantity+' × '+visitor.money(row.amount)+' for '+(row.feePaise?privateINR(row.feePaise):visitor.money(row.feeUsd)));
       node(offer,'div',row.kind+' · '+row.resets+' resets each · '+row.code);
       const details=node(offer,'details');
       node(details,'summary','Trading terms');
@@ -136,7 +146,10 @@ function privatePanel(identity) {
   form.onsubmit=async event=>{
     event.preventDefault();
     const payload=Object.fromEntries(new FormData(form));
-    for(const k of ['amount','feeUsd','resets','hours','drawdown','daily','hold','positions','trades','pause']) payload[k]=Number(payload[k]);
+    if(payload.currency==='INR') payload.feePaise=Math.round(Number(payload.packageFee)*100);
+    else payload.feeUsd=Number(payload.packageFee);
+    delete payload.packageFee;
+    for(const k of ['amount','resets','hours','drawdown','daily','hold','positions','trades','pause']) payload[k]=Number(payload[k]);
     payload.quantity=1+Number(payload.extra);
     const submit=form.querySelector('button');
     submit.disabled=true;

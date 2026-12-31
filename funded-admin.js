@@ -115,10 +115,10 @@ function drawOrders(parent,limit) {
     if(row.privateId) node(dep,'small','Private · '+describeRisk(row.riskTerms),'muted');
     const applied = FundedOffer.forOrder(row);
     const invalid = FundedOffer.promotional(row.id) && !applied;
-    node(dep,'div',invalid ? 'Offer expired' : currency(FundedOffer.price(row.amount, applied, row).total));
+    node(dep,'div',invalid ? 'Offer expired' : row.feePaise ? privateINR(row.feePaise) : currency(FundedOffer.price(row.amount, applied, row).total));
     if (applied) node(dep,'small',row.founding ? 'Founding 100' : '30% off applied','muted');
     if (row.paidPaise) node(dep,'small','₹'+(row.paidPaise/100).toLocaleString('en-IN'),'muted');
-    if (row.pack) {
+    if (row.pack && !row.feePaise) {
       node(dep,'small','Accounts: '+row.pack.accountFees.map(money).join(' + '),'muted');
       if (row.resets) node(dep,'small','Protection: '+currency(row.pack.protection)+' · '+row.resets+' per account','muted');
     }

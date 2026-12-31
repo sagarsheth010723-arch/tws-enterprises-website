@@ -100,6 +100,9 @@ function createFundedGateway({session, currentOrder, testing=false}) {
       }
       const applied = FundedOffer.forOrder(order);
       const expected = FundedOffer.price(order.amount, applied, order).total;
+      const expectedPaise = order.privateId && order.feePaise != null
+        ? order.feePaise
+        : Math.round(Math.round(expected * 100) * Math.round(result.usdInr * 100) / 100);
       if (!keyPattern.test(result.key) ||
           !/^order_[a-zA-Z0-9]+$/.test(result.order_id) ||
           !Number.isSafeInteger(result.amount) || result.amount <= 0 ||
@@ -107,7 +110,7 @@ function createFundedGateway({session, currentOrder, testing=false}) {
           (result.quantity ?? 1) !== (order.quantity ?? 1) ||
           (result.resets ?? 0) !== (order.resets ?? 0) ||
           result.feeUsd !== expected || result.founding !== applied ||
-          result.amount !== Math.round(Math.round(expected * 100) * Math.round(result.usdInr * 100) / 100) ||
+          result.amount !== expectedPaise ||
           (state.quote && (state.quote.order_id !== result.order_id || state.quote.amount !== result.amount))) {
         throw new Error('Unable to confirm the INR amount.');
       }
