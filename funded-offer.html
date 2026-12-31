@@ -8,7 +8,8 @@
 <script defer src="funded-session.js?v=release31"></script>
 <script defer src="funded-pricing.js?v=vipmode1"></script>
 <script defer src="funded-gateway.js?v=fixedinr1"></script>
-<script defer src="funded-offer.js?v=fixedinr1"></script>
+<script defer src="funded-offer.js?v=welcome1"></script>
+<link rel="stylesheet" href="fo-welcome.css?v=1">
 </head>
 <body class="invite">
 <header><a href="funded.html"><img src="fo-brand-720.webp" alt="FundedOne" width="164"></a><button id="switch" hidden>Switch account</button></header>
@@ -18,7 +19,29 @@
   Use test payment details only. No funded account or referral commission will be issued.
 </div>
 <div id="loading" role="status">Checking your invitation…</div>
-<a id="login" class="cta" hidden>Continue to sign in →</a>
+<div id="arrival" hidden>
+  <div class="letter">
+    <small id="edition">Private invitation</small>
+    <h1>Welcome,<br><em id="salutation">honoured guest.</em></h1>
+    <p>We've prepared a personal offer for you. Sign in with the email address that received your invitation to reveal your plan, fee and trading terms.</p>
+    <a id="login" class="cta">Sign in to open invitation <span aria-hidden="true">→</span></a>
+    <details>
+      <summary>First time at FundedOne?</summary>
+      <p>Choose Google on the next screen and select your invited email. After sign-in, you'll return here to review your offer.</p>
+    </details>
+  </div>
+  <div class="stationery" aria-hidden="true">
+    <div class="envelope">
+      <div class="pass">
+        <img src="fo-brand-720.webp" alt="">
+        <b id="passTitle">Private</b>
+        <span>Member invitation</span>
+      </div>
+      <div class="fold"></div>
+      <div class="seal">F</div>
+    </div>
+  </div>
+</div>
 <section id="terms" hidden>
 <div class="cover">
 <small id="kind"></small>

@@ -127,7 +127,7 @@ function privatePanel(identity) {
       }
       if(row.status!=='Expired'){
         button(actions,'Copy link',async el=>{
-          const url='https://twsenterprises.in/funded-offer.html?id='+row.id;
+          const url='https://twsenterprises.in/funded-offer.html?id='+row.id+(row.kind==='VIP'?'#vip':'');
           try {await navigator.clipboard.writeText(url);el.textContent='Copied ✓';}
           catch {prompt('Copy invitation',url);}
         },'primary');

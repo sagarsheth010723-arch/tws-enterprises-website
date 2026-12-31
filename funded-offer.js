@@ -12,9 +12,16 @@
   await session.auth.authStateReady();
   const user=session.auth.currentUser;
   if(!user){
-    el('loading').textContent='Sign in with the email address that received this invitation.';
+    // The fragment controls the greeting only. Access and terms come from the verified offer.
+    if (location.hash === '#vip') {
+      el('edition').textContent='By invitation only';
+      el('salutation').textContent='VIP member.';
+      el('passTitle').textContent='VIP';
+    }
+    el('loading').hidden=true;
+    el('arrival').hidden=false;
     el('login').href=login;
-    el('login').hidden=false;
+
     return;
   }
   el('switch').hidden=false;
@@ -46,7 +53,8 @@
   const start=performance.now();
   const plan=FundedOffer.plans.get(offer.amount);
   el('kind').textContent=(testing?'TEST · ':'LIVE · ')+(offer.kind==='VIP'?'VIP':'Private')+' invitation'+(offer.code?' · '+offer.code+' applied':'');
-  el('welcome').textContent='Welcome'+(offer.name?', '+offer.name:'')+'.';
+  const guest = offer.name || (offer.kind==='VIP' ? 'VIP member' : '');
+  el('welcome').textContent=guest ? 'Welcome, '+guest+'.' : 'Welcome.';
   el('plan').textContent=offer.quantity+' × '+plan.name+' · '+money(offer.amount)+' each';
   const inrFee=paise=>'₹'+(paise/100).toLocaleString('en-IN',{maximumFractionDigits:2});
   el('special').textContent=offer.feePaise?inrFee(offer.feePaise):money(offer.feeUsd);
