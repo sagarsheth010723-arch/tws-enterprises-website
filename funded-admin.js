@@ -100,6 +100,10 @@ function orderActions(parent,row) {
     if (!loaded.has('tradingAccounts')) return;
     const accounts = records.tradingAccounts.filter(account=>account.orderId===row.id);
     for (let slot=1; slot<=(row.quantity || 1); slot++) {
+      if(/^(?:F4F?|FP)_/.test(row.id)){
+        button(action,'Activate OneTrade '+slot,el=>manageTrade(row.id,slot,true,el),'primary')
+        button(action,'Suspend OneTrade '+slot,el=>manageTrade(row.id,slot,false,el),'reject')
+      }
       const linked = accounts.find(account=>(account.slot || 1)===slot);
       if (linked) node(action,'span','MT5 '+slot+' assigned','muted');
       else button(action,'Assign MT5 '+slot,()=>assign(row,slot),'primary');
@@ -408,3 +412,24 @@ async function init(){
   }catch(error){gateStatus('Unable to connect to Firebase. Reload and try again.');}
 }
 init();
+
+async function manageTrade(order,slot,enable,el){
+ if(!adminUser||!confirm((enable?'Activate':'Suspend')+' OneTrade for '+order+' / slot '+slot+'?'))return
+ el.disabled=true
+ try{
+  const r=await fetch('https://fundedone-payment-backend.onrender.com/onetrade',{
+   method:'POST',headers:{Authorization:'Bearer '+await adminUser.getIdToken(),'Content-Type':'application/json'},
+   body:JSON.stringify({action:'manage',order,slot,enable}),signal:AbortSignal.timeout(15000)})
+  const result=await r.json()
+  if(!r.ok||result.active!==enable)throw Error(result.error||'Check order status')
+  announce('OneTrade '+order+' / '+slot+(enable?' activated. Reload the trader dashboard.':' suspended. Check any open positions.'))
+ }catch(e){announce(e.message||'Check OneTrade access',true)}finally{el.disabled=false}
+}
+for(const id of ['otEnable','otDisable']){
+ const el=$(id)
+ if(el)el.onclick=()=>{
+  const order=$('otTestId').value.trim()
+  if(!/^FT_[a-f0-9]{20}$/.test(order))return announce('Enter a test order starting with FT_',true)
+  manageTrade(order,Number($('otSlot').value),id==='otEnable',el)
+ }
+}

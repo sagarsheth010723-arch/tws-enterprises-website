@@ -11,7 +11,7 @@
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js">
 <link rel="stylesheet" href="fo-admin.css?v=series26b">
 <script defer src="funded-connection.js?v=release31"></script>
-<script defer src="funded-session.js?v=release31"></script><script defer src="funded-pricing.js?v=vipmode1"></script><script defer src="funded-private.js?v=receipt1"></script><script defer src="funded-admin.js?v=fixedinr1"></script>
+<script defer src="funded-session.js?v=release31"></script><script defer src="funded-pricing.js?v=vipmode1"></script><script defer src="funded-private.js?v=receipt1"></script><script defer src="funded-admin.js?v=ot22"></script>
 <script defer src="funded-studio.js?v=private1"></script><link rel="stylesheet" href="fo-founding.css?v=private1">
 <link rel="stylesheet" href="fo-private.css?v=1"></head>
 <body>
@@ -51,7 +51,14 @@
   <main class="main">
     <header><button id="rail" aria-label="Toggle sidebar">☰</button><button class="menu-toggle" id="menu" aria-label="Toggle navigation" aria-expanded="false">☰</button><div><small>FundedOne / Admin</small><h1 id="title">Overview</h1></div><div class="identity"><span class="dot"></span><span id="identity"></span></div></header>
     <div id="message" role="status" aria-live="polite" hidden></div>
-    <div id="view"></div>
+    <details style="margin:12px 0;padding:12px;border:1px solid #8caaa7;border-radius:12px">
+<summary>OneTrade · Test VIP access</summary>
+<p>Use the captured test payment ID starting with FT_. Live accounts are managed under Purchase requests.</p>
+<input id="otTestId" placeholder="FT_…" aria-label="Test order">
+<select id="otSlot" aria-label="Account slot"><option value="1">Slot 1</option><option value="2">Slot 2</option><option value="3">Slot 3</option></select>
+<button id="otEnable" type="button">Activate test</button>
+<button id="otDisable" type="button">Suspend test</button></details>
+<div id="view"></div>
   </main>
 </div>
 <dialog id="editor"><form id="editor-form"><div class="dialog-head"><h2 id="editor-title"></h2><button id="close-editor" type="button" aria-label="Close">×</button></div><div id="editor-body"></div><p id="editor-status" role="status"></p><div class="actions"><button type="button" id="cancel-editor">Cancel</button><button class="primary" id="save-editor">Save</button></div></form></dialog>

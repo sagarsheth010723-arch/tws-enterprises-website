@@ -19,7 +19,7 @@
 <script defer src="funded-experience.js?v=series26b"></script>
 <script defer src="funded-plans.js?v=live31"></script>
 <script defer src="funded-gateway.js?v=receipt1"></script>
-<script defer src="funded-private.js?v=receipt1"></script><script defer src="funded-dashboard.js?v=receipt1"></script>
+<script defer src="funded-private.js?v=receipt1"></script><script defer src="funded-dashboard.js?v=ot22"></script>
 
 <script defer src="funded-finder.js?v=series26b"></script>
 <script defer src="funded-currency.js?v=release31"></script>
@@ -40,11 +40,7 @@
 #paymentReceipts span { font-size: 13px; }
 #paymentReceipts a { color: inherit; text-decoration: underline; }
 </style>
-<style>
-#f1Soon{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex:none;white-space:nowrap;color:#042d23;background:#65efba;border:1px solid #2ac28b;border-radius:9px;padding:5px 12px;line-height:1.1;font:800 12px/1.1 Arial;letter-spacing:.6px;cursor:default}
-#f1Soon small{font:600 10px/1.2 Arial;letter-spacing:0;color:#174736}
-@media(max-width:560px){header:has(#f1Soon){gap:4px!important;flex-wrap:wrap}#f1Soon{padding:4px 6px;font-size:10px}}
-</style></head>
+</head>
 <body class="portal">
 <p id="loading" role="status">Opening your dashboard…</p>
 <div id="workspace" hidden>
@@ -99,9 +95,9 @@
     </div>
     <header>
 <button class="finder-trigger" type="button" aria-haspopup="dialog" aria-label="Find a page"><span>Find a page</span><kbd>Ctrl K</kbd></button>
+<a id="otOpen" hidden target="_blank" rel="noopener" style="border-radius:9px;padding:8px 12px;background:white;border:1px solid #cee2da;color:#074e3b;font:600 13px system-ui;white-space:nowrap">Open <img style="width:92px;vertical-align:middle" src="OneTrade-Logo-Light.png" alt="OneTrade"> ↗</a>
 <button id="theme" data-icon="sun" aria-label="Switch theme"></button>
 <a data-icon="bell" href="#alerts" aria-label="Notifications"></a>
-<span id="f1Soon" aria-label="F1 TRADE Coming Soon">F1 TRADE<small>Coming Soon</small></span>
 <div class="account-switch">
   <button type="button" id="accountToggle" class="person" aria-label="Account menu" aria-controls="accountPanel" aria-expanded="false">
     <span id="displayName">Trader</span>
@@ -146,6 +142,7 @@
 <ol id="flow" aria-label="Account purchase" hidden>
   <li>Plan</li><li>Details</li><li>Review</li><li>Payment</li>
 </ol>
+<div id="otStatus" role="status" style="padding:12px 16px;border-radius:12px;background:#0a322a;color:#e4fff4;font:14px/1.7 system-ui;margin:10px 0" hidden></div>
 <section id="screen"></section>
 <section id="overview" aria-label="Account overview">
   <div class="summit">

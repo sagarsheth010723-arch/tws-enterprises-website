@@ -1,0 +1,126 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>OneTrade • Markets</title><link rel="icon" href="OneTrade-Icon.png"><style>.identity{display:inline-flex;align-items:center;gap:6px}.identity img{width:156px;height:auto}.identity small{font:700 10px system-ui;color:#19b98d}.identity img+img,.light .identity img:first-child{display:none}.light .identity img+img{display:block}</style>
+<style>
+:root{color-scheme:dark;--bg:#090d10;--panel:#101619;--line:#243034;--fg:#eef4f8;--muted:#99acb6;--a:#49dfb8}
+.light{color-scheme:light;--bg:#f3f7fa;--panel:white;--line:#d8e4ea;--fg:#15232b;--muted:#526774;--a:#00795c}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px system-ui;font-variant-numeric:tabular-nums}
+header,nav,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 3vw;border-bottom:1px solid var(--line)}
+header{background:var(--panel)}strong{font:italic 900 21px Arial}b,a{color:var(--a)}button,input,select{padding:10px 15px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:inherit;font:inherit}button,select{cursor:pointer}button:hover,.on{color:var(--a);border-color:var(--a)}
+small,section,th{color:var(--muted)}main{margin:16px 3vw;overflow:auto;max-height:68vh;border-radius:10px;border:1px solid var(--line)}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:12px;text-align:right;border-bottom:1px solid var(--line)}th{position:sticky;top:0;background:var(--panel);font-size:12px}tr:hover,td.key{background:var(--panel);color:var(--a)}tr.near{outline:1px solid var(--a);outline-offset:-1px}td.warn{color:#e79741}footer{margin:0 3vw;color:var(--muted)}
+</style>
+<body style="visibility:hidden"><header><span class="identity"><img alt="OneTrade" src="OneTrade-Logo-Dark.png"><img alt="OneTrade" src="OneTrade-Logo-Light.png"><small>V20</small></span> / Markets <small>V20 · QUOTES</small><a id="returnDesk" style="margin-left:auto" href="funded-dashboard.html">Terminal</a><button id="theme">Light / Dark</button></header>
+<section id="health">Connecting…</section>
+<nav id="tabs"></nav>
+<section><input id="search" placeholder="Search symbol or strike"><select id="expiry"></select><label>MT5 lots <input id="lots" style="width:65px" type=number min=1 step=1 value=1></label><label><input id="freshOnly" type="checkbox"> Fresh quotes only</label><label id="nearBox">Strikes <select id="near"><option value="0">All</option><option value="5">Nearest ±5</option><option value="10">Nearest ±10</option></select></label><span id="reference"></span><span id="count"></span></section>
+<main><table><thead id="toprow"></thead><tbody id="data"></tbody></table></main>
+<footer>Choose CE or PE to open its chart • Broker snapshot • Age from MT5 tick time • Quotes over 15s hidden • Review = conflicting description or unclassified • Dates inferred from broker labels • Units = MT5 contract × lots</footer>
+<script src="funded-session.js?v=release31"></script>
+<script>
+(async function(){
+ const session19=await visitor.connect({authOnly:true})
+ await session19.auth.authStateReady()
+ const signed19=session19.auth.currentUser
+ const leave19=()=>location.replace('funded-login.html')
+ if(!signed19?.emailVerified)return leave19()
+ session19.sdk.onAuthStateChanged(session19.auth,u=>{if(u?.uid!==signed19.uid)leave19()})
+ addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+ async function fetch(path,opts={}){
+  const headers=new Headers(opts.headers)
+  headers.set('Authorization','Bearer '+await signed19.getIdToken())
+  const response=await window.fetch('https://onetrade.twsenterprises.in'+path,{...opts,credentials:'include',headers,redirect:'error'})
+  if([401,403].includes(response.status))location.replace('ot-session-ended.html')
+  return response
+ }
+ const info19=await fetch('/whoami')
+ if(!info19.ok)throw Error()
+ const own19=(await info19.json()).account
+ if(new URLSearchParams(location.search).get('desk')!==own19)return location.replace('ot-session-ended.html')
+ document.body.style.visibility='visible'
+
+const el=id=>document.getElementById(id)
+const deskId=new URLSearchParams(location.search).get('desk')
+if(/^FO[0-9]{4,8}$/.test(deskId))el('returnDesk').href='onetrade.html?desk='+deskId
+if(new URLSearchParams(location.search).get('desk')==='FO1002')el('returnDesk').href='onetrade.html?desk=FO1002'
+el('theme').onclick=()=>document.body.classList.toggle('light')
+let list=[],feeds={},group='NIFTY'
+function tab(g){
+ group=g;el('search').value=''
+ for(let b of el('tabs').children)b.classList.toggle('on',b.textContent===g)
+ let e=el('expiry');e.replaceChildren(new Option('All dates',''))
+ for(let d of new Set(list.filter(r=>r.group===g&&r.date).map(r=>r.date)))e.add(new Option(d,d))
+ e.hidden=e.length===1;draw()
+}
+function link(r,lots){
+ if(!r)return '—'
+ if(r.blocked){const badge=document.createElement('span');badge.className='warn';badge.textContent='Review ⓘ';badge.title=r.s+' · Broker label '+r.desc;return badge}
+ const a=document.createElement('a')
+ const desk='onetrade.html'
+ a.href=desk+'?desk='+encodeURIComponent(new URLSearchParams(location.search).get('desk')||'FO1001')+'&symbol='+encodeURIComponent('india:'+r.s)+'&lots='+(Number.isSafeInteger(lots)&&lots>0?lots:1)
+ a.textContent=r.side+' ↗';a.title=r.s;return a
+}
+function line(id,arr){
+ let tr=el(id).insertRow()
+ for(let v of arr){
+ let c=document.createElement(id==='data'?'td':'th');tr.append(c)
+ if(v instanceof Node)c.append(v);else c.textContent=v??'—'
+ if(v==='Review'||v==='Stale')c.className='warn'
+ if(id==='data'&&arr.length===14&&c.cellIndex===6)c.className='key'
+ }
+}
+function draw(){
+ const fx=group==='Global',q=feeds[fx?'global':'india']?.quotes||{}
+ const find=el('search').value.trim().toUpperCase(),lots=+el('lots').value
+ const units=r=>r&&!r.blocked&&Number.isSafeInteger(lots)&&lots>0?r.size*lots:'—'
+ el('lots').parentNode.hidden=fx
+ const isOption=['NIFTY','BANKNIFTY'].includes(group)
+ el('nearBox').hidden=!isOption
+ el('reference').textContent=''
+ const future=q[group+'JAN'],reference=future?.usableBook?(future.bid+future.ask)/2:null
+ const spreads=r=>{const x=r&&q[r.s];return r&&!r.blocked&&x?.usableBook?Number((x.ask-x.bid).toPrecision(8)):'—'}
+ const isFresh=r=>r&&!r.blocked&&q[r.s]?.usableBook
+ const rows=(fx?Object.keys(q).map(s=>({s})):list.filter(r=>r.group===group&&(!el('expiry').value||r.date===el('expiry').value))).filter(r=>r.s.toUpperCase().includes(find))
+ function book(r){
+ if(!r)return ['—','—','—']
+ if(r.blocked)return ['—','—','Review']
+ const x=q[r.s]
+ return !x?['—','—','No tick']:!x.usableBook?['—','—',x.age>15000?'Stale':'No BBO']:[Number(x.bid.toPrecision(12)),Number(x.ask.toPrecision(12)),(x.age/1000).toFixed(1)+'s']
+ }
+ el('toprow').replaceChildren();el('data').replaceChildren()
+ if(['NIFTY','BANKNIFTY'].includes(group)){
+ line('toprow',['CE chart','CE bid','CE ask','CE age','CE spread','CE units','Strike','Expiry','PE bid','PE ask','PE age','PE spread','PE units','PE chart'])
+ let pairs=new Map()
+ for(let r of rows){let k=r.date+'/'+r.strike;if(!pairs.has(k))pairs.set(k,{});pairs.get(k)[r.side]=r}
+ const all=[...pairs.values()].sort((a,b)=>(a.CE||a.PE).strike-(b.CE||b.PE).strike)
+ const strikes=[...new Set(all.map(p=>(p.CE||p.PE).strike))]
+ const nearest=reference==null||!strikes.length?null:strikes.reduce((a,b)=>Math.abs(b-reference)<Math.abs(a-reference)?b:a,strikes[0])
+ if(reference!=null&&nearest!=null)el('reference').textContent=group+'JAN futures mid '+reference.toFixed(2)+' · nearest strike '+nearest
+ else el('reference').textContent='Futures reference stale · all strikes available'
+ const n=+el('near').value,center=strikes.indexOf(nearest),allowed=n&&center>=0?new Set(strikes.slice(Math.max(0,center-n),center+n+1)):null
+ for(let p of all){
+ let r=p.CE||p.PE;if(allowed&&!allowed.has(r.strike)||el('freshOnly').checked&&!isFresh(p.CE)&&!isFresh(p.PE))continue
+ line('data',[link(p.CE,lots),...book(p.CE),spreads(p.CE),units(p.CE),r.strike,r.date,...book(p.PE),spreads(p.PE),units(p.PE),link(p.PE,lots)])
+ if(r.strike===nearest)el('data').lastElementChild.className='near'
+ }
+ }else{
+ line('toprow',fx?['Symbol','Bid','Ask','Age']:['Symbol','Broker label','Bid','Ask','Age','Contract','Tick','Min / step','Units','CCY'])
+ for(let r of rows.filter(r=>!el('freshOnly').checked||isFresh(r)))line('data',fx?[r.s,...book(r)]:[r.s,r.desc,...book(r),r.size,r.tick,r.min+' / '+r.step,units(r),r.ccy])
+ }
+ el('count').textContent=rows.length+' symbols · '+rows.filter(r=>r.blocked).length+' under review'
+ el('health').textContent=['india','global'].map(k=>k.toUpperCase()+'  ·  '+(feeds[k]?.offset!=null?'Bridge active / UTC offset '+feeds[k].offset+' min':'No bridge')).join('     |     ')
+}
+let catalogAt=Date.now()
+async function poll(){
+ if(Date.now()-catalogAt>5000){catalogAt=Date.now();try{list=await(await fetch('/catalog',{signal:AbortSignal.timeout(1800)})).json()}catch{}}
+ try{feeds=await (await fetch('/quotes',{signal:AbortSignal.timeout(1500)})).json()}catch{feeds={}}
+ if(!el('data').matches(':active'))draw();setTimeout(poll,900)
+}
+fetch('/catalog').then(r=>r.json()).then(a=>{
+ list=a
+ for(let g of ['NIFTY','BANKNIFTY','NSE EQUITY','MCX','NSE OPTIONS','Global']){
+ let b=document.createElement('button');b.textContent=g;b.onclick=()=>tab(g);el('tabs').append(b)
+ }
+ for(let id of ['search','lots','expiry','near','freshOnly'])el(id).oninput=draw
+ tab(group);poll()
+})
+
+})().catch(()=>{document.body.style.visibility='visible';document.body.textContent='OneTrade unavailable. Return to the FundedOne dashboard.'})
+</script></html>

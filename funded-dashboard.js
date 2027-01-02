@@ -1060,6 +1060,7 @@ async function start() {
     if (!await visitor.ready(signed, selected)) return;
     if (signed.uid !== session.auth.currentUser?.uid) return location.reload();
     live=session; uid=session.auth.currentUser.uid;
+    startOneTrade(session,signed);
     FundedOffer.refresh(session.auth.currentUser);
     const [p,b]=await Promise.all([live.fs.getDoc(ref('users')),live.fs.getDoc(ref('bankDetails'))]);
     profile=p.data()||{};bank=b.data()||{};
@@ -1098,7 +1099,10 @@ async function start() {
   } else if (sessionStorage.getItem('fundedDemo') !== 'preview') return login();
   byId('logout').onclick = async () => {
     try {
-      if (session) await session.sdk.signOut(session.auth);
+      if (session) {
+        try { await fetch('https://onetrade.twsenterprises.in/logout',{credentials:'include',method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(3500)}) } catch {}
+        await session.sdk.signOut(session.auth)
+      }
       sessionStorage.removeItem('fundedDemo');
       location.replace('funded-login.html');
     } catch { notify('Sign out failed. Please try again.'); }
@@ -1854,3 +1858,76 @@ start().catch(error => {
   retry.onclick = () => location.reload();
   status.append(retry);
 });
+
+async function startOneTrade(session,signed){
+ const link=byId('otOpen'),panel=byId('otStatus')
+ const original=link.innerHTML
+ const picker=document.createElement('select')
+ picker.setAttribute('aria-label','OneTrade test account')
+ picker.style.cssText='padding:9px;border-radius:9px;background:white;color:#074e3b;margin:6px'
+ picker.hidden=true
+ panel.before(picker)
+ let account,timer,busy=false
+ const present=()=>session.auth.currentUser?.uid===signed.uid
+ async function refresh(launch=false){
+  if(!present()||busy)return
+  clearTimeout(timer)
+  busy=true
+  picker.disabled=true
+  if(launch){
+   link.hidden=true
+   panel.hidden=false
+   panel.textContent='Checking OneTrade test access…'
+  }
+  try{
+   const headers={Authorization:'Bearer '+await signed.getIdToken(),'Content-Type':'application/json'}
+   if(launch){
+    const status=await fetch('https://fundedone-payment-backend.onrender.com/onetrade',{method:'POST',headers,body:JSON.stringify({action:'access'}),signal:AbortSignal.timeout(15000)})
+    if(!status.ok)throw Error('OneTrade service unavailable. Reload to retry.')
+    const access=await status.json()
+    if(!present())return
+    if(access.status!=='active'){
+     const latest=sortedOrders().find(o=>o.status!=='rejected'&&purchaseState(o)[0]!=='expired')
+     const paid=access.status==='pending'||latest?.depositStatus==='received'
+     const suspended=access.status==='suspended'
+     const label=suspended?'Trading disabled':paid?'Activation pending':latest?.paymentReview?'Payment under review':latest?'Payment pending':'Purchase Plan'
+     panel.textContent='OneTrade · '+label
+     link.textContent='OneTrade · '+label
+     link.hidden=false
+     link.removeAttribute('target')
+     link.href=suspended?'#help':paid?'#accounts':latest?paymentLink(latest.id):'#plans'
+     picker.hidden=true
+     timer=setTimeout(()=>refresh(true),60000)
+     return
+    }
+    if(picker.value)headers['X-OneTrade-Account']=picker.value
+    const r=await fetch('https://onetrade.twsenterprises.in/launch',{credentials:'include',method:'POST',headers,signal:AbortSignal.timeout(12000)})
+    if(!r.ok)throw Error(r.status===403?'OneTrade · Awaiting an approved test account.':'OneTrade service unavailable.')
+    const data=await r.json()
+    if(!present())return
+    account=data.account
+    picker.replaceChildren(...data.accounts.map(id=>new Option(data.labels?.[id]||id,id)))
+    picker.value=account
+    picker.hidden=data.accounts.length<2
+    delete headers['X-OneTrade-Account']
+   }
+   const r=await fetch('https://onetrade.twsenterprises.in/state?client='+encodeURIComponent(account),{credentials:'include',headers,signal:AbortSignal.timeout(6000)})
+   if(!r.ok)throw Error('OneTrade session changed. Reload to reconnect.')
+   const b=(await r.json()).account
+   if(!b||b.id!==account||!present())throw Error()
+   const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:b.scale?b.display:b.ccy}).format(n*(b.scale??1))
+   panel.textContent=[b.staging?'OneTrade · TEST':'OneTrade · Virtual',b.id,b.status,'Balance '+money(b.balance),'Equity '+money(b.equity),'Today '+money(b.today),b.stale?'Stale prices':''].filter(Boolean).join('  ·  ')
+   if(link.target!=='_blank'){link.innerHTML=original;link.target='_blank'}
+   link.href='onetrade.html?desk='+encodeURIComponent(account)
+   link.hidden=false
+   timer=setTimeout(()=>refresh(),5000)
+  }catch(e){
+   link.hidden=true
+   link.removeAttribute('href')
+   picker.hidden=true
+   panel.textContent=e.message.startsWith('OneTrade')?e.message:'OneTrade is unavailable. Reload to retry.'
+  }finally{busy=false;picker.disabled=false}
+ }
+ picker.onchange=()=>refresh(true)
+ await refresh(true)
+}
